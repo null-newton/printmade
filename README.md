@@ -54,7 +54,8 @@ Caching, so maps don't reload or redraw needlessly:
 **Personal** (personal data → art; shared themes, layout and controls in `src/posters/personal/`)
 
 - **Sound wave** (`#/sound-wave`): a voice note or song clip as bars, a smooth envelope,
-  dots or a circle, with optional player controls. Audio files (or a recording made in
+  dots, a circle, mirrored outlines, a single pen line, a gradient-filled landscape,
+  stacked ridges, a sunburst or a spiral, with optional player controls. Audio files (or a recording made in
   the page) are decoded in the browser into 4,000 loudness values; only those are saved
   with the design, never the sound. Any part of the clip can be shown.
 - **Name pattern** (`#/name-pattern`): a name or word hashed (cyrb128) into a seed that

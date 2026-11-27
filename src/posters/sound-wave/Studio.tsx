@@ -2,16 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FileUp, Mic, Square, X } from 'lucide-react'
 import { useCloudConfig } from '../../hooks/useCloudConfig'
 import { useT } from '../../i18n/LanguageContext'
-import { Field, Section, Segmented, Slider, Switch } from '../../components/controls'
-import { rgba } from '../star-map/render'
+import { Field, Section, Slider, Switch } from '../../components/controls'
 import { PosterStudio, type Preset } from '../shared/PosterStudio'
 import { usePosterFonts } from '../shared/fonts'
-import { ART_THEMES, artLayout, begin, finishPoster, fontOf, slug, type ArtPalette } from '../personal/art'
+import { ART_THEMES, slug, type ArtPalette } from '../personal/art'
 import { StyleStep, TextStep } from '../personal/ui'
 import { demoWave, fmtTime, readAudio, resample, type Wave } from './audio'
+import { renderWave, type Style, type WaveOptions } from './render'
 
 const APP_ID = 'sound-wave'
 const MAX_RECORD_S = 300
+const STYLES: Style[] = ['bars', 'smooth', 'dots', 'circle', 'mirror', 'line', 'gradient', 'ridges', 'sunburst', 'spiral']
 
 const STR = {
   en: {
@@ -25,6 +26,8 @@ const STR = {
     textLead: 'The title follows the file name until you change it. An emptied field is left off the poster.',
     subtitlePh: 'The first time you said our names', line: 'Detail line', linePh: 'e.g. Recorded 12 March 2026', showLength: 'Show the length',
     waveTitle: 'The wave', style: 'Style', bars: 'Bars', smooth: 'Smooth', dots: 'Dots', circle: 'Circle',
+    mirror: 'Mirror', lineStyle: 'Line', gradient: 'Gradient', ridges: 'Ridges', sunburst: 'Sunburst', spiral: 'Spiral',
+    detail: 'Detail', rows: 'Number of lines', turns: 'Turns', weight: 'Line weight',
     count: 'Number of bars', gap: 'Space between bars', round: 'Rounded ends', height: 'Height',
     player: 'Player controls', progress: 'Played so far',
     defaultTitle: 'Our song', footer: (n: number) => `${n} bars`,
@@ -40,143 +43,12 @@ const STR = {
     textLead: 'De titel volgt de bestandsnaam tot je hem aanpast. Een leeggemaakt veld komt niet op de poster.',
     subtitlePh: 'De eerste keer dat je onze namen zei', line: 'Detailregel', linePh: 'bv. Opgenomen op 12 maart 2026', showLength: 'Lengte tonen',
     waveTitle: 'De golf', style: 'Stijl', bars: 'Staven', smooth: 'Vloeiend', dots: 'Stippen', circle: 'Cirkel',
+    mirror: 'Spiegel', lineStyle: 'Lijn', gradient: 'Verloop', ridges: 'Heuvelrug', sunburst: 'Zonnestraal', spiral: 'Spiraal',
+    detail: 'Detail', rows: 'Aantal lijnen', turns: 'Windingen', weight: 'Lijndikte',
     count: 'Aantal staven', gap: 'Ruimte tussen staven', round: 'Afgeronde uiteinden', height: 'Hoogte',
     player: 'Spelerknoppen', progress: 'Al afgespeeld',
     defaultTitle: 'Ons lied', footer: (n: number) => `${n} staven`,
   },
-}
-
-type Style = 'bars' | 'smooth' | 'dots' | 'circle'
-
-interface WaveOptions {
-  values: number[]; style: Style; gap: number; round: boolean; height: number
-  player: boolean; progress: number; length: number
-  palette: ArtPalette; font: string; poster: boolean; frame: boolean
-  title: string; subtitle: string; lines: string[]
-}
-
-function renderWave(canvas: HTMLCanvasElement, width: number, height: number, o: WaveOptions, watermark?: string) {
-  const pal = o.palette
-  const ctx = begin(canvas, width, height, pal.bg)
-  const L = artLayout(canvas.width, canvas.height, o.poster)
-  const n = o.values.length
-  const played = (f: number) => o.player && f <= o.progress
-  const colorAt = (f: number) => (!o.player ? pal.ink : played(f) ? pal.ink : pal.soft)
-
-  if (o.style === 'circle') {
-    const R = Math.min(L.w, L.h) / 2
-    const r0 = R * (0.62 - 0.3 * o.height)
-    const cx = L.cx, cy = L.cy
-    const lw = ((2 * Math.PI * r0) / n) * (1 - o.gap)
-    ctx.lineWidth = Math.max(1, lw)
-    ctx.lineCap = o.round ? 'round' : 'butt'
-    const room = R - r0 - (o.round ? lw / 2 : 0)
-    o.values.forEach((v, i) => {
-      const a = -Math.PI / 2 + ((i + 0.5) / n) * Math.PI * 2
-      const len = Math.max(lw * 0.2, v * room)
-      ctx.strokeStyle = colorAt((i + 0.5) / n)
-      ctx.beginPath()
-      ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0)
-      ctx.lineTo(cx + Math.cos(a) * (r0 + len), cy + Math.sin(a) * (r0 + len))
-      ctx.stroke()
-    })
-    if (o.player) drawPlay(ctx, cx, cy, r0 * 0.42, pal)
-  } else {
-    const playerH = o.player ? Math.min(L.h * 0.2, L.w * 0.16) : 0
-    const waveH = Math.min((L.h - playerH) * 0.9, L.w * (0.2 + 0.5 * o.height))
-    const cy = L.y + (L.h - playerH) / 2 + (o.player ? playerH * 0.1 : 0)
-    const step = L.w / n
-    const bw = Math.max(1, step * (1 - o.gap))
-    if (o.style === 'bars') {
-      o.values.forEach((v, i) => {
-        const x = L.x + i * step + (step - bw) / 2
-        const h = Math.max(bw * (o.round ? 1 : 0.4), v * waveH)
-        ctx.fillStyle = colorAt((i + 0.5) / n)
-        ctx.beginPath()
-        ctx.roundRect(x, cy - h / 2, bw, h, o.round ? bw / 2 : 0)
-        ctx.fill()
-      })
-    } else if (o.style === 'dots') {
-      const d = bw
-      const pitch = d * (1 + o.gap * 0.8)
-      const maxDots = Math.max(1, Math.floor(waveH / 2 / pitch))
-      o.values.forEach((v, i) => {
-        const x = L.x + (i + 0.5) * step
-        const k = Math.round(v * maxDots)
-        ctx.fillStyle = colorAt((i + 0.5) / n)
-        for (let j = -k; j <= k; j++) {
-          ctx.beginPath()
-          if (o.round) ctx.arc(x, cy + j * pitch, d / 2, 0, Math.PI * 2)
-          else ctx.rect(x - d / 2, cy + j * pitch - d / 2, d, d)
-          ctx.fill()
-        }
-      })
-    } else {
-      // smooth: a mirrored filled envelope through the bar tops
-      const pts = o.values.map((v, i) => [L.x + (i + 0.5) * step, Math.max(waveH * 0.004, (v * waveH) / 2)] as const)
-      const shape = new Path2D()
-      shape.moveTo(L.x, cy)
-      const edge = (sign: number, list: readonly (readonly [number, number])[]) => {
-        for (let i = 0; i < list.length - 1; i++) {
-          const [x0, h0] = list[i], [x1, h1] = list[i + 1]
-          shape.quadraticCurveTo(x0, cy + sign * h0, (x0 + x1) / 2, cy + sign * (h0 + h1) / 2)
-        }
-        const [xl, hl] = list[list.length - 1]
-        shape.lineTo(xl, cy + sign * hl)
-      }
-      edge(-1, pts)
-      shape.lineTo(L.x + L.w, cy)
-      edge(1, [...pts].reverse())
-      shape.lineTo(L.x, cy)
-      shape.closePath()
-      const split = L.x + L.w * (o.player ? o.progress : 1)
-      ctx.save(); ctx.beginPath(); ctx.rect(L.x - 1, 0, split - L.x + 1, L.H); ctx.clip(); ctx.fillStyle = pal.ink; ctx.fill(shape); ctx.restore()
-      if (o.player) { ctx.save(); ctx.beginPath(); ctx.rect(split, 0, L.W, L.H); ctx.clip(); ctx.fillStyle = pal.soft; ctx.fill(shape); ctx.restore() }
-    }
-    if (o.player) drawPlayer(ctx, { x: L.x, y: cy + waveH / 2 + playerH * 0.3, w: L.w, h: playerH * 0.7 }, o, L.unit)
-  }
-  finishPoster(ctx, L, o, watermark)
-}
-
-function drawPlay(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, pal: ArtPalette) {
-  ctx.fillStyle = pal.accent
-  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill()
-  ctx.fillStyle = pal.bg
-  const s = r * 0.42
-  ctx.beginPath(); ctx.moveTo(x - s * 0.7, y - s); ctx.lineTo(x + s * 1.05, y); ctx.lineTo(x - s * 0.7, y + s); ctx.closePath(); ctx.fill()
-}
-
-/** A music-player bar under the wave: progress line, times and the three buttons. */
-function drawPlayer(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, o: WaveOptions, unit: number) {
-  const pal = o.palette
-  const font = fontOf(o.font)
-  const lw = Math.max(1, unit * 3)
-  const lineY = b.y
-  ctx.lineCap = 'round'
-  ctx.lineWidth = lw
-  ctx.strokeStyle = pal.soft
-  ctx.beginPath(); ctx.moveTo(b.x, lineY); ctx.lineTo(b.x + b.w, lineY); ctx.stroke()
-  const px = b.x + b.w * o.progress
-  ctx.strokeStyle = pal.ink
-  ctx.beginPath(); ctx.moveTo(b.x, lineY); ctx.lineTo(px, lineY); ctx.stroke()
-  ctx.fillStyle = pal.accent
-  ctx.beginPath(); ctx.arc(px, lineY, lw * 2.6, 0, Math.PI * 2); ctx.fill()
-
-  const size = Math.max(6, unit * 26)
-  ctx.font = `400 ${size}px ${font.body}`
-  ctx.fillStyle = rgba(pal.text, 0.75)
-  ctx.textBaseline = 'top'
-  ctx.textAlign = 'left'; ctx.fillText(fmtTime(o.length * o.progress), b.x, lineY + size * 0.8)
-  ctx.textAlign = 'right'; ctx.fillText(fmtTime(o.length), b.x + b.w, lineY + size * 0.8)
-
-  const cy = lineY + b.h * 0.62, r = Math.min(b.h * 0.3, unit * 48)
-  drawPlay(ctx, b.x + b.w / 2, cy, r, pal)
-  ctx.fillStyle = pal.ink
-  for (const dir of [-1, 1]) {
-    const x = b.x + b.w / 2 + dir * r * 3.2, s = r * 0.42
-    ctx.beginPath(); ctx.moveTo(x - dir * s, cy - s); ctx.lineTo(x + dir * s * 0.6, cy); ctx.lineTo(x - dir * s, cy + s); ctx.closePath(); ctx.fill()
-    ctx.fillRect(dir > 0 ? x + s * 0.6 : x - s * 0.6 - s * 0.3, cy - s, s * 0.3, s * 2)
-  }
 }
 
 export function Studio() {
@@ -188,6 +60,7 @@ export function Studio() {
     layout: 'poster' as 'poster' | 'art', frame: false,
     theme: 'paper', font: 'cormorant', colors: {} as Partial<ArtPalette>,
     style: 'bars' as Style, count: 110, gap: 0.4, round: true, height: 0.6, player: false, progress: 0.38,
+    weight: 0.35, rows: 22, turns: 6,
     paper: 'a3', dpi: 300, presets: [] as Preset[],
   })
   const set = <K extends keyof typeof config>(key: K, value: (typeof config)[K]) => setConfig((c) => ({ ...c, [key]: value }))
@@ -196,12 +69,17 @@ export function Studio() {
   const wave = config.wave ?? demo
   const start = Math.min(config.start, config.end - 0.01), end = Math.max(config.end, start + 0.01)
   const length = wave.duration * (end - start)
-  const values = useMemo(() => resample(wave.peaks, start, end, Math.round(config.count)), [wave, start, end, config.count])
+  const samples = config.style === 'ridges' ? Math.round(config.rows) * 72
+    : config.style === 'spiral' ? Math.round(config.turns) * 120
+      : config.style === 'mirror' || config.style === 'gradient' ? 110
+        : Math.round(config.count)
+  const values = useMemo(() => resample(wave.peaks, start, end, samples), [wave, start, end, samples])
   const theme = ART_THEMES[config.theme] ?? ART_THEMES.paper
   const autoTitle = wave.name || t.defaultTitle
 
   const options = useMemo((): WaveOptions => ({
     values, style: config.style, gap: config.gap, round: config.round, height: config.height,
+    weight: config.weight, rows: config.rows, turns: config.turns,
     player: config.player, progress: config.progress, length,
     palette: { ...theme.palette, ...config.colors }, font: config.font, poster: config.layout === 'poster', frame: config.frame,
     title: config.titleText ?? autoTitle, subtitle: config.subtitle,
@@ -260,6 +138,12 @@ export function Studio() {
     } catch { setProblem('mic') }
   }
 
+  const st = config.style
+  const gapped = st === 'bars' || st === 'dots' || st === 'circle' || st === 'sunburst'
+  const counted = gapped || st === 'line'
+  const rounded = st === 'bars' || st === 'dots' || st === 'circle'
+  const stroked = st === 'mirror' || st === 'line' || st === 'ridges'
+
   const steps = [
     {
       id: 'sound', label: t.steps.sound, content: (
@@ -312,12 +196,24 @@ export function Studio() {
       id: 'wave', label: t.steps.wave, content: (
         <Section>
           <h2 className="font-display text-3xl leading-none">{t.waveTitle}</h2>
-          <Field label={t.style}><Segmented value={config.style} onChange={(v) => set('style', v)} options={[['bars', t.bars], ['smooth', t.smooth], ['dots', t.dots], ['circle', t.circle]]} /></Field>
-          {config.style !== 'smooth' && <Slider label={t.count} value={config.count} min={24} max={config.style === 'dots' ? 120 : 320} step={1} onChange={(v) => set('count', v)} />}
-          {config.style !== 'smooth' && <Slider label={t.gap} value={config.gap} min={0} max={0.8} step={0.01} onChange={(v) => set('gap', v)} format={(v) => `${Math.round(v * 100)}%`} />}
+          <Field label={t.style}>
+            <div className="grid grid-cols-5 gap-1 rounded-2xl border border-line bg-white p-1">
+              {STYLES.map((v) => (
+                <button key={v} type="button" onClick={() => set('style', v)}
+                  className={`rounded-full px-1 py-1.5 text-xs font-semibold transition ${config.style === v ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}>
+                  {v === 'line' ? t.lineStyle : t[v]}
+                </button>
+              ))}
+            </div>
+          </Field>
+          {counted && <Slider label={st === 'line' ? t.detail : t.count} value={config.count} min={24} max={st === 'dots' ? 120 : 320} step={1} onChange={(v) => set('count', v)} />}
+          {st === 'ridges' && <Slider label={t.rows} value={config.rows} min={6} max={60} step={1} onChange={(v) => set('rows', v)} />}
+          {st === 'spiral' && <Slider label={t.turns} value={config.turns} min={2} max={14} step={1} onChange={(v) => set('turns', v)} />}
+          {gapped && <Slider label={t.gap} value={config.gap} min={0} max={0.8} step={0.01} onChange={(v) => set('gap', v)} format={(v) => `${Math.round(v * 100)}%`} />}
+          {stroked && <Slider label={t.weight} value={config.weight} min={0} max={1} step={0.01} onChange={(v) => set('weight', v)} format={(v) => `${Math.round(v * 100)}%`} />}
           <Slider label={t.height} value={config.height} min={0} max={1} step={0.01} onChange={(v) => set('height', v)} format={(v) => `${Math.round(v * 100)}%`} />
           <div className="divide-y divide-line rounded-xl border border-line bg-white px-4">
-            {config.style !== 'smooth' && <Switch checked={config.round} onChange={(v) => set('round', v)}>{t.round}</Switch>}
+            {rounded && <Switch checked={config.round} onChange={(v) => set('round', v)}>{t.round}</Switch>}
             <Switch checked={config.player} onChange={(v) => set('player', v)}>{t.player}</Switch>
           </div>
           {config.player && <Slider label={t.progress} value={config.progress} min={0} max={1} step={0.005} onChange={(v) => set('progress', v)} format={(v) => fmtTime(v * length)} />}
@@ -331,6 +227,6 @@ export function Studio() {
       steps={steps} draw={draw} loadingText={t.loading} background={options.palette.bg}
       momentKeys={['wave', 'start', 'end', 'titleText', 'subtitle', 'lineText', 'showLength']}
       fileName={`sound-wave-${slug(options.title, 'sound')}`} pdfTitle={options.title || 'Sound wave'}
-      footer={config.style !== 'smooth' ? t.footer(values.length) : null} />
+      footer={gapped ? t.footer(values.length) : null} />
   )
 }
