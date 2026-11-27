@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown, Heart, Map as MapIcon, Sparkles } from 'lucide-react'
 import { BRAND } from '../lib/brand'
 import { useLang } from '../i18n/LanguageContext'
@@ -40,16 +40,26 @@ export function BrandMark({ current }: { current: string }) {
         {COLLECTIONS.map((c) => {
           const Icon = ICONS[c.id]
           const here = active?.collection === c.id
+          // the open (hovered) collection takes the dark pill, as if you were on one of its pages;
+          // with nothing open it goes back to the collection you're in
+          const lit = (open ?? active?.collection) === c.id
           const items = POSTER_TYPES.filter((p) => p.collection === c.id)
           return (
-            <div key={c.id} className={here ? 'relative min-w-0' : 'relative shrink-0'} onPointerEnter={(e) => e.pointerType === 'mouse' && show(c.id)} onPointerLeave={(e) => e.pointerType === 'mouse' && hide()}>
+            <div key={c.id} className={lit ? 'relative min-w-0' : 'relative shrink-0'} onPointerEnter={(e) => e.pointerType === 'mouse' && show(c.id)} onPointerLeave={(e) => e.pointerType === 'mouse' && hide()}>
               <button type="button" aria-haspopup="menu" aria-expanded={open === c.id} onClick={() => (open === c.id ? setOpen(null) : show(c.id))}
                 onFocus={() => show(c.id)}
-                className={`flex min-w-0 max-w-full items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs sm:px-3 font-semibold transition ${here ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}>
-                <Icon className={`size-3.5 shrink-0 ${here ? 'hidden sm:block' : ''}`} />
-                <span className={here ? 'hidden sm:inline' : 'hidden md:inline'}>{c.name[lang]}</span>
-                {here && active && <span className="min-w-0 truncate font-medium opacity-75 sm:max-w-[9rem]"><span className="hidden sm:inline">· </span>{active.name[lang]}</span>}
-                <ChevronDown className={`size-3 shrink-0 transition ${here ? '' : 'hidden sm:block'} ${open === c.id ? 'rotate-180' : ''}`} />
+                className={`flex min-w-0 max-w-full items-center rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors duration-300 sm:px-3 ${lit ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}>
+                <Icon className={`size-3.5 shrink-0 ${here && lit ? 'hidden sm:block' : ''}`} />
+                {/* labels slide open and shut (grid 0fr ↔ 1fr) */}
+                <Reveal show={lit ? (here ? 'sm' : 'always') : 'md'}><span className="pl-1.5">{c.name[lang]}</span></Reveal>
+                {here && active && (
+                  <Reveal show={lit ? 'always' : 'never'} className="sm:max-w-[9rem]">
+                    <span className="block truncate pl-1.5 font-medium opacity-75 sm:pl-1"><span className="hidden sm:inline">· </span>{active.name[lang]}</span>
+                  </Reveal>
+                )}
+                <Reveal show={lit ? 'always' : 'sm'}>
+                  <ChevronDown className={`ml-1.5 size-3 transition-transform duration-300 ${open === c.id ? 'rotate-180' : ''}`} />
+                </Reveal>
               </button>
               {open === c.id && (
                 // pt bridges the gap so the pointer can travel from the button into the panel
@@ -72,5 +82,21 @@ export function BrandMark({ current }: { current: string }) {
         })}
       </nav>
     </div>
+  )
+}
+
+const REVEAL = {
+  always: 'grid-cols-[minmax(0,1fr)]',
+  never: 'grid-cols-[minmax(0,0fr)]',
+  sm: 'grid-cols-[minmax(0,0fr)] sm:grid-cols-[minmax(0,1fr)]',
+  md: 'grid-cols-[minmax(0,0fr)] md:grid-cols-[minmax(0,1fr)]',
+}
+
+/** Content that collapses to zero width and slides back open, from the given breakpoint up. */
+function Reveal({ show, className = '', children }: { show: keyof typeof REVEAL; className?: string; children: ReactNode }) {
+  return (
+    <span className={`grid min-w-0 transition-[grid-template-columns,opacity] duration-300 ease-out ${REVEAL[show]} ${className}`}>
+      <span className="min-w-0 overflow-hidden whitespace-nowrap">{children}</span>
+    </span>
   )
 }
