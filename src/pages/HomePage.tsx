@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { WandSparkles } from 'lucide-react'
 import { AccountMenu, AuthDialog, LanguageSwitch, LegalLinks, TermsDialog } from '../auth/AccountUI'
 import { useAuth } from '../auth/auth-context'
 import { useLang } from '../i18n/LanguageContext'
@@ -6,6 +7,9 @@ import { BrandMark } from '../components/BrandMark'
 import { BRAND } from '../lib/brand'
 import { COLLECTIONS, POSTER_TYPES } from '../posters/registry'
 import { MOCKUP_STYLE } from '../posters/print'
+
+/** Marks a collection as made with the generator, as opposed to premade designs. */
+const GENERATIVE = { en: 'Tool', nl: 'Tool' }
 
 const COUNT = { en: (n: number) => `${n} posters`, nl: (n: number) => `${n} posters` }
 
@@ -26,11 +30,9 @@ export function HomePage() {
       </header>
 
       <main className="stage-wall flex-1">
-        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-24">
-          <h1 className="text-center font-display text-6xl leading-none tracking-tight sm:text-8xl">{BRAND.name}</h1>
-          <p className="mt-4 text-center text-base text-muted sm:text-lg">{BRAND.tagline[lang]}</p>
-
-          <div className="mt-12 grid grid-cols-2 gap-4 sm:mt-16 sm:gap-6 lg:grid-cols-4">
+        <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-14">
+          <h1 className="sr-only">{BRAND.name}: {BRAND.tagline[lang]}</h1>
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {COLLECTIONS.map((c) => {
               const posters = POSTER_TYPES.filter((p) => p.collection === c.id)
               return (
@@ -40,9 +42,19 @@ export function HomePage() {
                       <img src={`/thumbs/${lang}/${posters[0]?.id}.jpg`} alt="" className="block aspect-[297/420] w-full object-cover" />
                     </span>
                   </span>
-                  <span className="mt-3 flex flex-col gap-0.5 px-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
-                    <span className="min-w-0 truncate font-display text-2xl leading-tight sm:text-3xl">{c.name[lang]}</span>
-                    <span className="shrink-0 text-xs text-muted">{COUNT[lang](posters.length)}</span>
+                  {/* name and count on the left, the tool badge in the tile's bottom-right corner */}
+                  <span className="mt-3 flex items-end justify-between gap-2 px-1">
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="truncate font-display text-2xl leading-tight sm:text-3xl">{c.name[lang]}</span>
+                      <span className="text-xs text-muted">{COUNT[lang](posters.length)}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center rounded-full border border-line bg-card/90 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-brass" title={GENERATIVE[lang]}>
+                      <WandSparkles className="size-3 shrink-0" />
+                      {/* the label slides open while the tile is hovered */}
+                      <span className="grid grid-cols-[minmax(0,0fr)] transition-[grid-template-columns] duration-300 ease-out group-hover:grid-cols-[minmax(0,1fr)]">
+                        <span className="min-w-0 overflow-hidden whitespace-nowrap"><span className="pl-1">{GENERATIVE[lang]}</span></span>
+                      </span>
+                    </span>
                   </span>
                 </a>
               )
