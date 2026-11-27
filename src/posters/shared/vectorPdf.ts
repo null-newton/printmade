@@ -1,5 +1,5 @@
 import type { GState as GStateT, jsPDF } from 'jspdf'
-import type { Font } from 'opentype.js'
+import type { Font, Glyph, PathCommand } from 'opentype.js'
 import { BRAND } from '../../lib/brand'
 
 /**
@@ -232,6 +232,31 @@ function fontSpec(css: string, normalized: string): FontSpec {
   s = { font, size: Number(m[2]) }
   specCache.set(css, s)
   return s
+}
+
+/**
+ * Glyph outlines for a run of text, y down, starting at (0, 0). opentype.js's shaping
+ * throws on some fonts (Great Vibes and Space Mono use GSUB lookups it doesn't support),
+ * so those fall back to plain glyph-by-glyph layout with kerning.
+ */
+const unshaped = new WeakSet<Font>()
+function outline(font: Font, text: string, size: number): { commands: PathCommand[]; advance: number } {
+  if (!unshaped.has(font)) {
+    try { return { commands: font.getPath(text, 0, 0, size).commands, advance: font.getAdvanceWidth(text, size) } }
+    catch { unshaped.add(font) }
+  }
+  const scale = size / font.unitsPerEm
+  const commands: PathCommand[] = []
+  let x = 0
+  let prev: Glyph | null = null
+  for (const ch of text) {
+    const g = font.charToGlyph(ch)
+    if (prev) x += font.getKerningValue(prev, g) * scale
+    commands.push(...g.getPath(x, 0, size).commands)
+    x += (g.advanceWidth ?? 0) * scale
+    prev = g
+  }
+  return { commands, advance: x }
 }
 
 // ---------- the context ----------
@@ -526,21 +551,24 @@ export class PdfContext {
       const run = chars.slice(i, j).join('')
       const before = chars.slice(0, i).join('')
       const offset = before ? q.measureText(before).width * sx : 0
-      if (ok) this.vectorRun(run, spec, x0 + offset, yb, sx, mode)
-      else this.rasterRun(run, x0 + offset, yb, sx, mode)
+      let drawn = false
+      if (ok) {
+        try { this.vectorRun(run, spec, x0 + offset, yb, sx, mode); drawn = true }
+        catch (e) { console.warn('PDF export: text drawn as an image instead', run, e) }
+      }
+      if (!drawn) this.rasterRun(run, x0 + offset, yb, sx, mode)
       i = j
     }
   }
 
   private vectorRun(run: string, spec: FontSpec, x: number, yb: number, sx: number, mode: 'fill' | 'stroke') {
     if (!run.trim()) return
-    const font = spec.font!
-    const adv = font.getAdvanceWidth(run, spec.size)
+    const { commands, advance } = outline(spec.font!, run, spec.size)
     const want = this.measurer.measureText(run).width
-    const k = (adv > 0 ? want / adv : 1) * sx
+    const k = (advance > 0 ? want / advance : 1) * sx
     const p = new PathData()
     p.m = mul(this.m, [k, 0, 0, 1, x, yb])
-    for (const c of font.getPath(run, 0, 0, spec.size).commands) {
+    for (const c of commands) {
       if (c.type === 'M') p.moveTo(c.x, c.y)
       else if (c.type === 'L') p.lineTo(c.x, c.y)
       else if (c.type === 'C') p.bezierCurveTo(c.x1, c.y1, c.x2, c.y2, c.x, c.y)
@@ -611,6 +639,30 @@ export async function renderVectorPdf(o: VectorPdfOptions) {
   return doc
 }
 
+/**
+ * Download the poster as a vector PDF. Should the vector drawing fail, the PDF is
+ * made from a print-resolution image instead, so the download always happens.
+ */
 export async function downloadVectorPdf(o: VectorPdfOptions & { fileName: string }) {
-  (await renderVectorPdf(o)).save(`${o.fileName}.pdf`)
+  let doc: jsPDF
+  try {
+    doc = await renderVectorPdf(o)
+  } catch (e) {
+    console.error('Vector PDF export failed; using an image PDF instead', e)
+    doc = await renderImagePdf(o)
+  }
+  doc.save(`${o.fileName}.pdf`)
+}
+
+async function renderImagePdf(o: VectorPdfOptions) {
+  const { jsPDF } = await import('jspdf')
+  let pw = (o.paper.w / 25.4) * o.dpi, ph = (o.paper.h / 25.4) * o.dpi
+  const MAX = 14_000_000
+  if (pw * ph > MAX) { const s = Math.sqrt(MAX / (pw * ph)); pw *= s; ph *= s }
+  const canvas = document.createElement('canvas')
+  o.draw(canvas, pw, ph)
+  const doc = new jsPDF({ unit: 'mm', format: [o.paper.w, o.paper.h], orientation: o.paper.w > o.paper.h ? 'landscape' : 'portrait', compress: true })
+  doc.setProperties({ title: o.title, creator: BRAND.name })
+  doc.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, o.paper.w, o.paper.h, undefined, 'FAST')
+  return doc
 }
