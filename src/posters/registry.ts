@@ -1,11 +1,12 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 
-export type CollectionId = 'sky' | 'map'
+export type CollectionId = 'sky' | 'map' | 'personal'
 
 /** Poster types are grouped into collections; the header shows one switcher per collection. */
 export const COLLECTIONS: { id: CollectionId; name: { en: string; nl: string } }[] = [
   { id: 'sky', name: { en: 'Sky', nl: 'Hemel' } },
   { id: 'map', name: { en: 'Maps', nl: 'Kaarten' } },
+  { id: 'personal', name: { en: 'Personal', nl: 'Persoonlijk' } },
 ]
 
 /**
@@ -87,6 +88,38 @@ export const POSTER_TYPES: PosterType[] = [
     name: { en: 'Route', nl: 'Route' },
     description: { en: 'Your run, ride or trip from a GPX file, with its stats.', nl: 'Je loop, rit of reis uit een GPX-bestand, met de cijfers.' },
     component: lazy(() => import('./route/Studio').then((m) => ({ default: m.Studio }))),
+  },
+  {
+    id: 'sound-wave',
+    appId: 'sound-wave',
+    collection: 'personal',
+    name: { en: 'Sound wave', nl: 'Geluidsgolf' },
+    description: { en: 'A voice note or a song, drawn as its waveform.', nl: 'Een spraakbericht of een lied, getekend als zijn geluidsgolf.' },
+    component: lazy(() => import('./sound-wave/Studio').then((m) => ({ default: m.Studio }))),
+  },
+  {
+    id: 'name-pattern',
+    appId: 'name-pattern',
+    collection: 'personal',
+    name: { en: 'Name pattern', nl: 'Naampatroon' },
+    description: { en: 'A name turned into a pattern only that name makes.', nl: 'Een naam omgezet in een patroon dat alleen die naam maakt.' },
+    component: lazy(() => import('./name-pattern/Studio').then((m) => ({ default: m.Studio }))),
+  },
+  {
+    id: 'life-calendar',
+    appId: 'life-calendar',
+    collection: 'personal',
+    name: { en: 'Life calendar', nl: 'Levenskalender' },
+    description: { en: 'A life in weeks, with the moments that mattered marked.', nl: 'Een leven in weken, met de momenten die ertoe deden gemarkeerd.' },
+    component: lazy(() => import('./life-calendar/Studio').then((m) => ({ default: m.Studio }))),
+  },
+  {
+    id: 'family-tree',
+    appId: 'family-tree',
+    collection: 'personal',
+    name: { en: 'Family tree & timeline', nl: 'Stamboom & tijdlijn' },
+    description: { en: 'Your family or your story, typed as text and set in type.', nl: 'Je familie of je verhaal, getypt als tekst en mooi gezet.' },
+    component: lazy(() => import('./family-tree/Studio').then((m) => ({ default: m.Studio }))),
   },
 ]
 

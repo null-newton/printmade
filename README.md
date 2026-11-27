@@ -51,6 +51,22 @@ Caching, so maps don't reload or redraw needlessly:
 - Contour lines, hill shading and the highest point are computed once per elevation grid.
 - The preview skips intermediate frames while a slow redraw would block a slider.
 
+**Personal** (personal data → art; shared themes, layout and controls in `src/posters/personal/`)
+
+- **Sound wave** (`#/sound-wave`): a voice note or song clip as bars, a smooth envelope,
+  dots or a circle, with optional player controls. Audio files (or a recording made in
+  the page) are decoded in the browser into 4,000 loudness values; only those are saved
+  with the design, never the sound. Any part of the clip can be shown.
+- **Name pattern** (`#/name-pattern`): a name or word hashed (cyrb128) into a seed that
+  draws Bauhaus blocks, Truchet tiles, broken rings or a spirograph. The same text always
+  gives the same pattern; a variation number gives its siblings.
+- **Life calendar** (`#/life-calendar`): a year per row and a week (or month) per mark,
+  filled up to today or a chosen date, with milestones marked and named in the margin.
+- **Family tree & timeline** (`#/family-tree`): typed as plain text (`family-tree/layout.ts`).
+  Trees indent children under parents and join partners with `&`; they are laid out top
+  down or left to right, whichever gives larger type. Timelines take one `date — moment`
+  per line.
+
 Printmade shares Toolbox's Supabase project: the same login, terms
 acceptance, access rules and saved settings. A star map design saved here
 also appears in Toolbox's Star Map tool, and vice versa.
@@ -73,8 +89,9 @@ Without Supabase credentials the studio still works, and designs are kept in the
   The moon calendar (`moon-calendar`) still needs its row: until it exists, logged-in
   users' moon calendar settings are not saved to their account. The same goes for
   the planet alignment (`solar-system`), daylight year (`daylight`), sky event
-  (`sky-event`), city map (`city-map`), contour map (`topo-map`) and route (`route`)
-  posters.
+  (`sky-event`), city map (`city-map`), contour map (`topo-map`), route (`route`), sound wave
+  (`sound-wave`), name pattern (`name-pattern`), life calendar (`life-calendar`) and family
+  tree (`family-tree`) posters.
 - **Auth → URL Configuration:** add this site's URL (and `http://localhost:5174`
   for development) to **Redirect URLs**. Otherwise confirmation emails for sign-ups
   made here send people back to Toolbox's Site URL.

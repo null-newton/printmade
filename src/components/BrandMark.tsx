@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Map as MapIcon, Sparkles } from 'lucide-react'
+import { ChevronDown, Heart, Map as MapIcon, Sparkles } from 'lucide-react'
 import { BRAND } from '../lib/brand'
 import { useLang } from '../i18n/LanguageContext'
 import { COLLECTIONS, POSTER_TYPES, type CollectionId } from '../posters/registry'
 
-const ICONS: Record<CollectionId, typeof MapIcon> = { sky: Sparkles, map: MapIcon }
+const ICONS: Record<CollectionId, typeof MapIcon> = { sky: Sparkles, map: MapIcon, personal: Heart }
 
 /**
  * Logo + name, followed by one switcher per collection of poster types. Hovering
