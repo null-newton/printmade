@@ -163,16 +163,22 @@ function fillPolygons(ctx: CanvasRenderingContext2D, polys: Float64Array[][], p:
   let n = 0
   ctx.beginPath()
   for (const poly of polys) {
-    const outer = poly[0]
-    if (!outer) continue
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
-    for (let i = 0; i < outer.length; i += 2) {
-      const x = p.x(outer[i]), y = p.y(outer[i + 1])
-      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y
+    // A tile feature can be a multipolygon spread over the whole tile (buildings are
+    // merged per tile), so each ring is culled on its own, never the feature by its
+    // first ring. A hole that is dropped is off the canvas or under a pixel, so
+    // filling over it does not show.
+    for (const ring of poly) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+      for (let i = 0; i < ring.length; i += 2) {
+        const x = p.x(ring[i]), y = p.y(ring[i + 1])
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y
+      }
+      if (x1 < 0 || y1 < 0 || x0 > W || y0 > H || (x1 - x0 < 1 && y1 - y0 < 1)) continue
+      addLine(ctx, p, ring); ctx.closePath()
+      n++
     }
-    if (x1 < 0 || y1 < 0 || x0 > W || y0 > H || (x1 - x0 < 1 && y1 - y0 < 1)) continue
-    for (const ring of poly) { addLine(ctx, p, ring); ctx.closePath() }
-    if (++n % 64 === 0) { ctx.fill(); ctx.beginPath() }
+    // flush between features only, so a ring and its holes share one fill
+    if (n >= 64) { ctx.fill(); ctx.beginPath(); n = 0 }
   }
   ctx.fill()
 }
