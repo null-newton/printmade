@@ -102,7 +102,7 @@ export function Studio() {
   const set = <K extends keyof typeof config>(key: K, value: (typeof config)[K]) => setConfig((c) => ({ ...c, [key]: value }))
 
   const paper = PAPERS[config.paper] ?? PAPERS.a3
-  const radius = Math.min(15, Math.max(0.4, config.radius))
+  const radius = Math.min(15, Math.max(0.15, config.radius))
   const detail = detailFor(radius)
   const buildings = config.buildings && radius <= 2
   // fetch the box the map area actually shows (its aspect follows the paper and layout)
@@ -144,7 +144,7 @@ export function Studio() {
             <p className="mt-2 text-sm text-muted">{t.placeLead}</p>
           </div>
           <PlaceSearch value={config} zones={zones} onPick={(p) => setConfig((c) => ({ ...c, ...p }))} />
-          <Slider label={t.radius} value={radius} min={0.4} max={15} step={0.1} onChange={(v) => set('radius', v)} format={(v) => t.radiusFmt(v)} />
+          <Slider label={t.radius} value={radius} min={0.15} max={15} step={0.05} onChange={(v) => set('radius', v)} format={(v) => t.radiusFmt(v)} />
           <p className="-mt-2 text-xs text-muted">{t.detailNote[detail]}</p>
         </Section>
       ),
