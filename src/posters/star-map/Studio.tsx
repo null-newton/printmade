@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Bookmark, Check, Lock, Clock, Cloud, Download, FileDown, HardDrive, ImageDown, LocateFixed, Loader2, MapPin, Search, Trash2 } from 'lucide-react'
+import { ArrowRight, Bookmark, Check, Lock, Clock, Cloud, Download, FileDown, HardDrive, ImageDown, Loader2, Trash2 } from 'lucide-react'
 import { AccountMenu, AuthDialog, LanguageSwitch, LegalLinks, TermsDialog } from '../../auth/AccountUI'
 import { useAuth } from '../../auth/auth-context'
 import { useCloudConfig } from '../../hooks/useCloudConfig'
 import { useLang, useT } from '../../i18n/LanguageContext'
 import { BrandMark } from '../../components/BrandMark'
+import { PlaceSearch } from '../../components/PlaceSearch'
 import { BRAND } from '../../lib/brand'
 import { MOCKUP_STYLE, PAPERS, type Mockup } from '../print'
 import { observer, toHorizontal } from './astro'
 import { Field, Section, Segmented, Slider, Switch } from '../../components/controls'
 import { FONTS, THEMES, loadPosterFonts, renderPoster, type MapOptions, type Palette, type SkyData } from './render'
-import { allTimeZones, dms, localTz, wallNow, zonedToUtc } from './time'
+import { allTimeZones, dms, wallNow, zonedToUtc } from './time'
 
 /** Settings for this poster type are stored under this utility_id (shared with Toolbox's Star Map). */
 const APP_ID = 'star-map'
@@ -20,7 +21,6 @@ const STR = {
     steps: { moment: 'Moment', text: 'Words', style: 'Style', sky: 'Sky', designs: 'My designs' },
     next: 'Next', loading: 'Preparing the sky…',
     momentTitle: 'Where & when', momentLead: 'Pick the place and the exact moment. The sky is drawn as it looked from there.',
-    place: 'Place', placePh: 'Search a city or address…', search: 'Search', noResults: 'No places found.', myLocation: 'Use my location',
     lat: 'Latitude', lon: 'Longitude', date: 'Date', time: 'Time', zone: 'Time zone', now: 'Now', tzNote: 'Searching a place sets its time zone.',
     textTitle: 'The words', textLead: 'A title, a dedication and the details of the moment.',
     title: 'Title', subtitle: 'Dedication', subtitlePh: 'Emma & Noah', placeLabel: 'Place name', showPlace: 'Show place', showDate: 'Show date & time', showCoords: 'Show coordinates',
@@ -44,7 +44,6 @@ const STR = {
     steps: { moment: 'Moment', text: 'Woorden', style: 'Stijl', sky: 'Hemel', designs: 'Mijn ontwerpen' },
     next: 'Volgende', loading: 'De hemel klaarzetten…',
     momentTitle: 'Waar en wanneer', momentLead: 'Kies de plek en het exacte moment. De hemel wordt getekend zoals die er toen uitzag.',
-    place: 'Plaats', placePh: 'Zoek een stad of adres…', search: 'Zoeken', noResults: 'Geen plaatsen gevonden.', myLocation: 'Mijn locatie gebruiken',
     lat: 'Breedtegraad', lon: 'Lengtegraad', date: 'Datum', time: 'Tijd', zone: 'Tijdzone', now: 'Nu', tzNote: 'Een plaats zoeken stelt de tijdzone in.',
     textTitle: 'De woorden', textLead: 'Een titel, een opdracht en de details van het moment.',
     title: 'Titel', subtitle: 'Opdracht', subtitlePh: 'Emma & Noah', placeLabel: 'Plaatsnaam', showPlace: 'Plaats tonen', showDate: 'Datum en tijd tonen', showCoords: 'Coördinaten tonen',
@@ -74,7 +73,6 @@ const MOMENT_KEYS = ['place', 'lat', 'lon', 'tz', 'date', 'time', 'title', 'subt
 /** Keys that belong to this site's editor, not to a poster design. */
 const UI_KEYS = ['presets', 'mockup']
 
-interface GeoResult { id: number; name: string; admin1?: string; country?: string; latitude: number; longitude: number; timezone?: string }
 
 /** Preview canvas width in px — high enough to stay sharp under hover zoom. */
 const PREVIEW_PX = 2000
@@ -115,9 +113,6 @@ export function Studio() {
   const [authOpen, setAuthOpen] = useState<false | 'login' | 'download'>(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [exporting, setExporting] = useState<'pdf' | 'png' | null>(null)
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<GeoResult[] | null>(null)
-  const [searching, setSearching] = useState(false)
   const [presetName, setPresetName] = useState('')
   const [withMoment, setWithMoment] = useState(true)
   const [justApplied, setJustApplied] = useState<string | null>(null)
@@ -194,23 +189,6 @@ export function Studio() {
     for (const [ra, dec, mag] of data.stars) if (mag <= mapOptions.magLimit && toHorizontal(o, ra, dec).alt > 0) n++
     return n
   }, [data, mapOptions])
-
-  const search = async () => {
-    if (!query.trim()) return
-    setSearching(true)
-    try {
-      const url = new URL('https://geocoding-api.open-meteo.com/v1/search')
-      url.search = new URLSearchParams({ name: query.trim(), count: '6', language: lang, format: 'json' }).toString()
-      const json = await (await fetch(url)).json()
-      setResults(json.results ?? [])
-    } catch { setResults([]) } finally { setSearching(false) }
-  }
-  const pick = (r: GeoResult) => {
-    setConfig((c) => ({ ...c, place: [r.name, r.country].filter(Boolean).join(', '), placeLabel: '', lat: r.latitude, lon: r.longitude, tz: r.timezone && zones.includes(r.timezone) ? r.timezone : c.tz }))
-    setResults(null); setQuery('')
-  }
-  const locate = () => navigator.geolocation?.getCurrentPosition((pos) =>
-    setConfig((c) => ({ ...c, place: t.myLocation, lat: Number(pos.coords.latitude.toFixed(4)), lon: Number(pos.coords.longitude.toFixed(4)), tz: localTz() })))
 
   const exportFile = async (kind: 'pdf' | 'png') => {
     if (!canDownload) { setAuthOpen('download'); return }
@@ -336,30 +314,7 @@ export function Studio() {
                     <h2 className="font-display text-3xl leading-none">{t.momentTitle}</h2>
                     <p className="mt-2 text-sm text-muted">{t.momentLead}</p>
                   </div>
-                  <div>
-                    <span className="eyebrow">{t.place}</span>
-                    <p className="mt-1.5 flex items-center gap-1.5 text-sm"><MapPin className="size-4 text-brass" /><span className="font-medium">{config.place}</span>
-                      <span className="text-xs text-muted">{config.lat.toFixed(3)}°, {config.lon.toFixed(3)}°</span></p>
-                    <form className="mt-2.5 flex gap-2" onSubmit={(e) => { e.preventDefault(); void search() }}>
-                      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.placePh} className="field min-w-0 flex-1" />
-                      <button type="submit" disabled={searching || !query.trim()} aria-label={t.search} className="btn-ink px-3.5">
-                        {searching ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
-                      </button>
-                      <button type="button" onClick={locate} title={t.myLocation} aria-label={t.myLocation} className="btn-ghost px-3"><LocateFixed className="size-4" /></button>
-                    </form>
-                    {results && (
-                      <ul className="mt-2 overflow-hidden rounded-xl border border-line bg-white">
-                        {results.length === 0 && <li className="px-3 py-2.5 text-sm text-muted">{t.noResults}</li>}
-                        {results.map((r) => (
-                          <li key={r.id} className="border-b border-line last:border-0">
-                            <button type="button" onClick={() => pick(r)} className="block w-full px-3 py-2.5 text-left text-sm hover:bg-paper">
-                              <span className="font-medium">{r.name}</span><span className="text-muted">{[r.admin1, r.country].filter(Boolean).length ? ' · ' + [r.admin1, r.country].filter(Boolean).join(', ') : ''}</span>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
+                  <PlaceSearch value={config} zones={zones} onPick={(p) => setConfig((c) => ({ ...c, ...p, placeLabel: '' }))} />
                   <div className="grid grid-cols-2 gap-3">
                     <Field label={t.date}><input type="date" value={config.date} onChange={(e) => e.target.value && set('date', e.target.value)} className="field" /></Field>
                     <Field label={t.time}>

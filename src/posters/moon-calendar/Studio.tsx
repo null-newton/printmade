@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Bookmark, Check, Clock, Cloud, Download, FileDown, HardDrive, ImageDown, LocateFixed, Loader2, Lock, MapPin, Search, Trash2 } from 'lucide-react'
+import { ArrowRight, Bookmark, Check, Clock, Cloud, Download, FileDown, HardDrive, ImageDown, Loader2, Lock, Trash2 } from 'lucide-react'
 import { AccountMenu, AuthDialog, LanguageSwitch, LegalLinks, TermsDialog } from '../../auth/AccountUI'
 import { useAuth } from '../../auth/auth-context'
 import { useCloudConfig } from '../../hooks/useCloudConfig'
 import { useLang, useT } from '../../i18n/LanguageContext'
 import { BrandMark } from '../../components/BrandMark'
+import { PlaceSearch } from '../../components/PlaceSearch'
 import { Field, Section, Segmented, Switch } from '../../components/controls'
 import { BRAND } from '../../lib/brand'
 import { MOCKUP_STYLE, PAPERS, type Mockup } from '../print'
 import { moonPhase } from '../star-map/astro'
 import { FONTS, THEMES, loadPosterFonts, type Palette } from '../star-map/render'
-import { allTimeZones, dms, localTz, wallNow, zonedToUtc } from '../star-map/time'
+import { allTimeZones, dms, wallNow, zonedToUtc } from '../star-map/time'
 import { monthPhases, phaseName } from './phases'
 import { renderCalendar, type CalendarOptions } from './render'
 
@@ -21,7 +22,6 @@ const STR = {
     steps: { moment: 'Moment', text: 'Words', style: 'Style', calendar: 'Calendar', designs: 'My designs' },
     next: 'Next', loading: 'Waiting for moonrise…',
     momentTitle: 'Your date', momentLead: 'The day to circle on the calendar. The place sets the time zone and which way the moon is lit.',
-    place: 'Place', placePh: 'Search a city or address…', search: 'Search', noResults: 'No places found.', myLocation: 'Use my location',
     lat: 'Latitude', lon: 'Longitude', date: 'Date', time: 'Time', zone: 'Time zone', now: 'Now', tzNote: 'Searching a place sets its time zone.',
     textTitle: 'The words', textLead: 'A title, a dedication and the details of the day.',
     title: 'Title', subtitle: 'Dedication', subtitlePh: 'Emma & Noah', placeLabel: 'Place name',
@@ -46,7 +46,6 @@ const STR = {
     steps: { moment: 'Moment', text: 'Woorden', style: 'Stijl', calendar: 'Kalender', designs: 'Mijn ontwerpen' },
     next: 'Volgende', loading: 'Wachten op de maan…',
     momentTitle: 'Jouw datum', momentLead: 'De dag die op de kalender omcirkeld wordt. De plaats bepaalt de tijdzone en aan welke kant de maan verlicht is.',
-    place: 'Plaats', placePh: 'Zoek een stad of adres…', search: 'Zoeken', noResults: 'Geen plaatsen gevonden.', myLocation: 'Mijn locatie gebruiken',
     lat: 'Breedtegraad', lon: 'Lengtegraad', date: 'Datum', time: 'Tijd', zone: 'Tijdzone', now: 'Nu', tzNote: 'Een plaats zoeken stelt de tijdzone in.',
     textTitle: 'De woorden', textLead: 'Een titel, een opdracht en de details van de dag.',
     title: 'Titel', subtitle: 'Opdracht', subtitlePh: 'Emma & Noah', placeLabel: 'Plaatsnaam',
@@ -76,7 +75,6 @@ interface Preset { id: string; name: string; thumb?: string; withMoment: boolean
 const MOMENT_KEYS = ['place', 'lat', 'lon', 'tz', 'date', 'time', 'title', 'subtitle', 'placeLabel', 'showPlace', 'showDate', 'showPhase', 'showCoords']
 const UI_KEYS = ['presets', 'mockup']
 
-interface GeoResult { id: number; name: string; admin1?: string; country?: string; latitude: number; longitude: number; timezone?: string }
 
 const PREVIEW_PX = 2000
 const HOVER_ZOOM = 2.6
@@ -109,9 +107,6 @@ export function Studio() {
   const [authOpen, setAuthOpen] = useState<false | 'login' | 'download'>(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [exporting, setExporting] = useState<'pdf' | 'png' | null>(null)
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<GeoResult[] | null>(null)
-  const [searching, setSearching] = useState(false)
   const [presetName, setPresetName] = useState('')
   const [withMoment, setWithMoment] = useState(true)
   const [justApplied, setJustApplied] = useState<string | null>(null)
@@ -188,23 +183,6 @@ export function Studio() {
     const list = config.span === 'year' ? months.flat() : months[month - 1] ?? []
     return list.filter((d) => d.principal === 2).length
   }, [months, month, config.span])
-
-  const search = async () => {
-    if (!query.trim()) return
-    setSearching(true)
-    try {
-      const url = new URL('https://geocoding-api.open-meteo.com/v1/search')
-      url.search = new URLSearchParams({ name: query.trim(), count: '6', language: lang, format: 'json' }).toString()
-      const json = await (await fetch(url)).json()
-      setResults(json.results ?? [])
-    } catch { setResults([]) } finally { setSearching(false) }
-  }
-  const pick = (r: GeoResult) => {
-    setConfig((c) => ({ ...c, place: [r.name, r.country].filter(Boolean).join(', '), placeLabel: '', lat: r.latitude, lon: r.longitude, tz: r.timezone && zones.includes(r.timezone) ? r.timezone : c.tz }))
-    setResults(null); setQuery('')
-  }
-  const locate = () => navigator.geolocation?.getCurrentPosition((pos) =>
-    setConfig((c) => ({ ...c, place: t.myLocation, lat: Number(pos.coords.latitude.toFixed(4)), lon: Number(pos.coords.longitude.toFixed(4)), tz: localTz() })))
 
   const exportFile = async (kind: 'pdf' | 'png') => {
     if (!canDownload) { setAuthOpen('download'); return }
@@ -341,30 +319,7 @@ export function Studio() {
                   {today && options?.hero && (
                     <p className="text-sm text-muted"><span className="font-medium text-ink">{phaseName(today, lang)}</span> · {t.lit(Math.round(options.hero.illumination * 100))}</p>
                   )}
-                  <div>
-                    <span className="eyebrow">{t.place}</span>
-                    <p className="mt-1.5 flex items-center gap-1.5 text-sm"><MapPin className="size-4 text-brass" /><span className="font-medium">{config.place}</span>
-                      <span className="text-xs text-muted">{config.lat.toFixed(3)}°, {config.lon.toFixed(3)}°</span></p>
-                    <form className="mt-2.5 flex gap-2" onSubmit={(e) => { e.preventDefault(); void search() }}>
-                      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.placePh} className="field min-w-0 flex-1" />
-                      <button type="submit" disabled={searching || !query.trim()} aria-label={t.search} className="btn-ink px-3.5">
-                        {searching ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
-                      </button>
-                      <button type="button" onClick={locate} title={t.myLocation} aria-label={t.myLocation} className="btn-ghost px-3"><LocateFixed className="size-4" /></button>
-                    </form>
-                    {results && (
-                      <ul className="mt-2 overflow-hidden rounded-xl border border-line bg-white">
-                        {results.length === 0 && <li className="px-3 py-2.5 text-sm text-muted">{t.noResults}</li>}
-                        {results.map((r) => (
-                          <li key={r.id} className="border-b border-line last:border-0">
-                            <button type="button" onClick={() => pick(r)} className="block w-full px-3 py-2.5 text-left text-sm hover:bg-paper">
-                              <span className="font-medium">{r.name}</span><span className="text-muted">{[r.admin1, r.country].filter(Boolean).length ? ' · ' + [r.admin1, r.country].filter(Boolean).join(', ') : ''}</span>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
+                  <PlaceSearch value={config} zones={zones} onPick={(p) => setConfig((c) => ({ ...c, ...p, placeLabel: '' }))} />
                   <Field label={t.zone} hint={t.tzNote}>
                     <div className="flex items-center gap-2">
                       <select value={config.tz} onChange={(e) => set('tz', e.target.value)} className="field min-w-0 flex-1">

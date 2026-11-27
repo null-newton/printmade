@@ -1,6 +1,10 @@
 # Printmade
 
-Generated, print-ready posters, exported as PDF or PNG:
+Generated, print-ready posters, exported as PDF or PNG. They are grouped into
+collections (`COLLECTIONS` in `src/posters/registry.ts`); the header shows one
+switcher per collection that opens its posters on hover or tap.
+
+**Sky**
 
 - **Star map** (`#/star-map`): the night sky for any place and moment.
 - **Moon calendar** (`#/moon-calendar`): every phase of the moon for a year or a
@@ -19,6 +23,33 @@ Generated, print-ready posters, exported as PDF or PNG:
   ones, with the peak from the Sun's longitude and the best hour from the radiant's
   height and the dark of night. The eclipse phases and meteors are drawn through the
   star map renderer's `overlay` hook.
+
+**Maps** (built on `src/posters/map/` and the shared `shared/PosterStudio.tsx` page)
+
+- **City map** (`#/city-map`): the streets around a place as line art, with water,
+  parks, railways, optional buildings and a pin/heart marker.
+- **Contour map** (`#/topo-map`): elevation lines with optional hill shading and the
+  highest point marked.
+- **Route** (`#/route`): a GPX track (run, ride, hike, trip) on a contour or street
+  background, with distance, climb, time and an elevation profile. The track is
+  thinned to ~2,500 points and saved with the design.
+
+Map data:
+
+- Streets come from [OpenFreeMap](https://openfreemap.org) vector tiles (OpenStreetMap
+  data, OpenMapTiles schema; no key), decoded by a small reader in `map/geo.ts`.
+- Elevation comes from the open [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
+  on AWS (Terrarium PNGs).
+- Posters print the data credit in the bottom margin.
+
+Caching, so maps don't reload or redraw needlessly:
+
+- Fetched tiles go into the browser's Cache Storage (`printmade-tiles-v1`) and come
+  from disk after a reload. Decoded tiles, map boxes and elevation grids are kept
+  in memory (LRU).
+- The drawn map layer is cached per design, so editing the words only redraws the text.
+- Contour lines, hill shading and the highest point are computed once per elevation grid.
+- The preview skips intermediate frames while a slow redraw would block a slider.
 
 Printmade shares Toolbox's Supabase project: the same login, terms
 acceptance, access rules and saved settings. A star map design saved here
@@ -41,8 +72,9 @@ Without Supabase credentials the studio still works, and designs are kept in the
   map's row comes from Toolbox's `202611270001_star_map.sql` migration.
   The moon calendar (`moon-calendar`) still needs its row: until it exists, logged-in
   users' moon calendar settings are not saved to their account. The same goes for
-  the planet alignment (`solar-system`), daylight year (`daylight`) and sky event
-  (`sky-event`) posters.
+  the planet alignment (`solar-system`), daylight year (`daylight`), sky event
+  (`sky-event`), city map (`city-map`), contour map (`topo-map`) and route (`route`)
+  posters.
 - **Auth → URL Configuration:** add this site's URL (and `http://localhost:5174`
   for development) to **Redirect URLs**. Otherwise confirmation emails for sign-ups
   made here send people back to Toolbox's Site URL.
@@ -56,8 +88,10 @@ Without Supabase credentials the studio still works, and designs are kept in the
 1. Create `src/posters/<id>/` with a component that renders the full page (see
    `star-map/Studio.tsx`: top bar with `BrandMark`, editor on the left, poster on
    the stage on the right).
-2. Register it in [src/posters/registry.ts](src/posters/registry.ts). It is then
-   reachable at `#/<id>`.
+2. Register it in [src/posters/registry.ts](src/posters/registry.ts) with its
+   `collection`. It is then reachable at `#/<id>` and listed in that collection's
+   header menu. New posters can use `shared/PosterStudio.tsx` (as the map posters
+   do) and only supply their steps and a `draw` function.
 3. Pick an `appId` and add a migration in Toolbox inserting it into
    `public.app_rules` so logged-in users can save.
 
@@ -75,5 +109,20 @@ The site name is set in [src/lib/brand.ts](src/lib/brand.ts) and in the
 Star catalogue, constellation figures and star names come from
 [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3-Clause),
 compacted by `npm run star-data`. Planets, the Moon and the Milky Way are
-computed in `src/posters/star-map/astro.ts`. Place search uses the Open-Meteo
-geocoding API.
+computed in `src/posters/star-map/astro.ts`.
+
+## Place search
+
+Every poster uses `src/components/PlaceSearch.tsx`, backed by `src/lib/location.ts`.
+It accepts:
+
+- town names (Open-Meteo geocoding, which also gives the time zone)
+- street addresses, including ones copied from Google Maps (Nominatim and Photon,
+  both OpenStreetMap; Nominatim is limited to one request a second)
+- plus codes, full (`6P5G53JR+7M`) or short with a town (`53JR+7M Pecatu, Bali`),
+  decoded locally
+- coordinates (`-8.8193, 115.0917`, `8°49'09.3"S 115°05'30.4"E`, `50,8467 4,3525`)
+  and Google/Apple/OpenStreetMap map links
+
+Coordinates and plus codes are named by a Nominatim reverse lookup. Results without a
+time zone get one from Open-Meteo's forecast API when they are picked.
