@@ -36,8 +36,9 @@ export function BrandMark({ current, collection }: { current?: string; collectio
   return (
     <div ref={root} className="flex min-w-0 items-center gap-2 sm:gap-3">
       <a href="#/" aria-label={BRAND.name} className="flex shrink-0 items-center gap-3">
-        <img src="/favicon.svg" alt="" className="size-7 sm:size-8" />
-        <span className="hidden font-display text-[1.7rem] font-medium leading-none tracking-tight xl:inline">{BRAND.name}</span>
+        {/* the seal alone on narrow headers, the full lockup when there is room */}
+        <img src="/favicon.svg" alt="" className="size-11 xl:hidden" />
+        <img src="/brand/classic/printmade-lockup.svg" alt="" className="hidden h-13 w-auto xl:block" />
       </a>
       <nav className="flex min-w-0 items-center gap-0.5 rounded-full border border-line bg-white p-1 sm:ml-1 sm:gap-1">
         {COLLECTIONS.map((c) => {
