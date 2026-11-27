@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+// `|| undefined`: CI passes unset secrets as empty strings, and createClient('') throws at import time (blank page).
+const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || undefined
+const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || undefined
 
 /**
  * Printmade shares Toolbox's Supabase project: the same accounts, terms
