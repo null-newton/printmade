@@ -6,7 +6,7 @@ import { useCloudConfig } from '../../hooks/useCloudConfig'
 import { useLang, useT } from '../../i18n/LanguageContext'
 import { BrandMark } from '../../components/BrandMark'
 import { BRAND } from '../../lib/brand'
-import { posterType } from '../registry'
+import { MOCKUP_STYLE, PAPERS, type Mockup } from '../print'
 import { observer, toHorizontal } from './astro'
 import { Field, Section, Segmented, Slider, Switch } from '../../components/controls'
 import { FONTS, THEMES, loadPosterFonts, renderPoster, type MapOptions, type Palette, type SkyData } from './render'
@@ -66,22 +66,8 @@ const STR = {
   },
 }
 
-const PAPERS: Record<string, { label: string; w: number; h: number }> = {
-  a4: { label: 'A4 · 21 × 29.7 cm', w: 210, h: 297 },
-  a3: { label: 'A3 · 29.7 × 42 cm', w: 297, h: 420 },
-  a2: { label: 'A2 · 42 × 59.4 cm', w: 420, h: 594 },
-  '50x70': { label: '50 × 70 cm', w: 500, h: 700 },
-  letter: { label: 'US Letter · 8.5 × 11 in', w: 215.9, h: 279.4 },
-  '8x10': { label: '8 × 10 in', w: 203.2, h: 254 },
-  '12x16': { label: '12 × 16 in', w: 304.8, h: 406.4 },
-  '18x24': { label: '18 × 24 in', w: 457.2, h: 609.6 },
-  sq30: { label: '30 × 30 cm', w: 300, h: 300 },
-  sq50: { label: '50 × 50 cm', w: 500, h: 500 },
-}
-
 type Step = keyof typeof STR.en.steps
 const STEPS: Step[] = ['moment', 'text', 'style', 'sky', 'designs']
-type Mockup = 'none' | 'black' | 'oak' | 'white'
 
 interface Preset { id: string; name: string; thumb?: string; withMoment: boolean; settings: Record<string, unknown> }
 const MOMENT_KEYS = ['place', 'lat', 'lon', 'tz', 'date', 'time', 'title', 'subtitle', 'placeLabel', 'showPlace', 'showDate', 'showCoords']
@@ -89,13 +75,6 @@ const MOMENT_KEYS = ['place', 'lat', 'lon', 'tz', 'date', 'time', 'title', 'subt
 const UI_KEYS = ['presets', 'mockup']
 
 interface GeoResult { id: number; name: string; admin1?: string; country?: string; latitude: number; longitude: number; timezone?: string }
-
-const MOCKUP_STYLE: Record<Mockup, React.CSSProperties> = {
-  none: {},
-  black: { padding: '2.2%', background: 'linear-gradient(145deg,#2a2a2d,#0d0d0f)' },
-  oak: { padding: '2.2%', background: 'linear-gradient(145deg,#c9a57a,#a47e52 45%,#c19a6b 70%,#8f6b42)' },
-  white: { padding: '2.2%', background: 'linear-gradient(145deg,#ffffff,#ece8e1)' },
-}
 
 /** Preview canvas width in px — high enough to stay sharp under hover zoom. */
 const PREVIEW_PX = 2000
@@ -301,7 +280,7 @@ export function Studio() {
     <div className="flex min-h-screen flex-col lg:h-screen">
       {/* ---------- top bar ---------- */}
       <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur sm:px-6">
-        <BrandMark posterName={posterType('star-map')?.name[lang]} />
+        <BrandMark current="star-map" />
         <div className="flex items-center gap-2 sm:gap-3">
           <span className={`hidden items-center gap-1.5 text-xs lg:flex ${saveState.cls}`}>{saveState.icon}{saveState.text}</span>
           <LanguageSwitch />

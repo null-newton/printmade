@@ -129,13 +129,35 @@ export function sunPosition(ms: number) {
   return eclipticToEquatorial(-e[0], -e[1], -e[2])
 }
 
-/** Geocentric Moon (≈0.3° precision) plus illuminated fraction 0–1. */
-export function moonPosition(ms: number): { ra: number; dec: number; illumination: number } {
-  const t = (julianDay(ms) - 2451545) / 36525
+/** Geocentric ecliptic longitude/latitude of the Moon in degrees (≈0.3°). */
+function moonEcliptic(t: number): { lon: number; lat: number } {
   const s = (a: number, b: number) => Math.sin((a + b * t) * RAD)
   const lon = 218.32 + 481267.881 * t + 6.29 * s(135, 477198.87) - 1.27 * s(259.3, -413335.36) + 0.66 * s(235.7, 890534.22)
     + 0.21 * s(269.9, 954397.74) - 0.19 * s(357.5, 35999.05) - 0.11 * s(186.5, 966404.03)
   const lat = 5.13 * s(93.3, 483202.02) + 0.28 * s(228.2, 960400.89) - 0.28 * s(318.3, 6003.15) - 0.17 * s(217.6, -407332.21)
+  return { lon: norm360(lon), lat }
+}
+
+/**
+ * Phase of the Moon: `phase` runs 0 → 1 through one lunation (0 new, 0.25 first
+ * quarter, 0.5 full, 0.75 last quarter); `illumination` is the lit fraction 0–1.
+ * Timing is good to well under an hour.
+ */
+export function moonPhase(ms: number): { phase: number; illumination: number } {
+  const t = (julianDay(ms) - 2451545) / 36525
+  const m = moonEcliptic(t)
+  const e = heliocentric('Earth', t)
+  // the planet elements are J2000, the Moon series is of date: add precession to match
+  const sunLon = norm360(Math.atan2(-e[1], -e[0]) * DEG + 1.397 * t)
+  const dLon = norm360(m.lon - sunLon)
+  const cosElong = Math.cos(m.lat * RAD) * Math.cos(dLon * RAD)
+  return { phase: dLon / 360, illumination: (1 - cosElong) / 2 }
+}
+
+/** Geocentric Moon (≈0.3° precision) plus illuminated fraction 0–1. */
+export function moonPosition(ms: number): { ra: number; dec: number; illumination: number } {
+  const t = (julianDay(ms) - 2451545) / 36525
+  const { lon, lat } = moonEcliptic(t)
   const lo = lon * RAD, la = lat * RAD
   const pos = eclipticToEquatorial(Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la))
   const sun = sunPosition(ms)

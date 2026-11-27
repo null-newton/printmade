@@ -22,6 +22,13 @@ export const POSTER_TYPES: PosterType[] = [
     description: { en: 'The night sky for any place and moment.', nl: 'De sterrenhemel voor elke plek en elk moment.' },
     component: lazy(() => import('./star-map/Studio').then((m) => ({ default: m.Studio }))),
   },
+  {
+    id: 'moon-calendar',
+    appId: 'moon-calendar',
+    name: { en: 'Moon calendar', nl: 'Maankalender' },
+    description: { en: 'Every phase of the moon for a year or a month, with your date circled.', nl: 'Elke maanfase van een jaar of een maand, met jouw datum omcirkeld.' },
+    component: lazy(() => import('./moon-calendar/Studio').then((m) => ({ default: m.Studio }))),
+  },
 ]
 
 export const posterType = (id: string) => POSTER_TYPES.find((p) => p.id === id)

@@ -86,7 +86,7 @@ export interface MapOptions {
 
 const RAD = Math.PI / 180
 
-function rgba(hex: string, a: number) {
+export function rgba(hex: string, a: number) {
   const h = hex.replace('#', '')
   const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h.slice(0, 6), 16)
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`
@@ -167,7 +167,7 @@ function skyPolyline(ctx: CanvasRenderingContext2D, p: Projector, pts: [number, 
   }
 }
 
-function spacedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number) {
+export function spacedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number) {
   if (!spacing) { ctx.textAlign = 'center'; ctx.fillText(text, x, y); return }
   const chars = [...text]
   const widths = chars.map((c) => ctx.measureText(c).width)
@@ -177,7 +177,7 @@ function spacedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: n
   chars.forEach((c, i) => { ctx.fillText(c, cx, y); cx += widths[i] + spacing })
 }
 
-function fitFont(ctx: CanvasRenderingContext2D, text: string, family: string, weight: number, size: number, maxWidth: number, spacingEm = 0) {
+export function fitFont(ctx: CanvasRenderingContext2D, text: string, family: string, weight: number, size: number, maxWidth: number, spacingEm = 0) {
   let s = size
   for (let i = 0; i < 30; i++) {
     ctx.font = `${weight} ${s}px ${family}`
@@ -430,45 +430,51 @@ export function renderPoster(canvas: HTMLCanvasElement, width: number, height: n
   }
 
   // ---- text block
-  if (poster) {
-    const top = H - margin - textH
-    const maxW = W - 2 * margin
-    ctx.fillStyle = pal.text
-    ctx.textBaseline = 'alphabetic'
-    let y = top + textH * 0.36
-    if (opt.title.trim()) {
-      const t = font.upper ? opt.title.toUpperCase() : opt.title
-      const spacing = font.upper ? 0.12 : 0
-      const size = fitFont(ctx, t, font.title, font.titleWeight, textH * (font.title.includes('Great Vibes') ? 0.36 : 0.26), maxW, spacing)
-      ctx.font = `${font.titleWeight} ${size}px ${font.title}`
-      spacedText(ctx, t, cx, y, size * spacing)
-    }
-    y += textH * 0.2
-    if (opt.subtitle.trim()) {
-      const size = fitFont(ctx, opt.subtitle, font.body, 400, textH * 0.1, maxW)
-      ctx.font = `400 ${size}px ${font.body}`
-      ctx.fillStyle = rgba(pal.text, 0.85)
-      spacedText(ctx, opt.subtitle, cx, y, 0)
-      y += textH * 0.14
-    } else y += textH * 0.02
-    const details = opt.lines.filter((l) => l.trim())
-    if (details.length) {
-      ctx.strokeStyle = rgba(pal.text, 0.5)
-      ctx.lineWidth = Math.max(1, unit * 1.4)
-      ctx.beginPath(); ctx.moveTo(cx - W * 0.05, y - textH * 0.04); ctx.lineTo(cx + W * 0.05, y - textH * 0.04); ctx.stroke()
-      y += textH * 0.1
-      ctx.fillStyle = rgba(pal.text, 0.8)
-      for (const line of details) {
-        const txt = line.toUpperCase()
-        const size = fitFont(ctx, txt, font.body, 400, textH * 0.068, maxW, 0.18)
-        ctx.font = `400 ${size}px ${font.body}`
-        spacedText(ctx, txt, cx, y, size * 0.18)
-        y += textH * 0.11
-      }
-    }
-  }
+  if (poster) drawTextBlock(ctx, { W, H, margin, textH, unit }, font, pal, opt.title, opt.subtitle, opt.lines)
 
   if (opt.watermark) drawWatermark(ctx, W, H, opt.watermark, font.body)
+}
+
+/** Title, dedication, a short rule and the detail lines, in the band of height `textH` above the bottom margin. */
+export function drawTextBlock(ctx: CanvasRenderingContext2D, box: { W: number; H: number; margin: number; textH: number; unit: number },
+  font: (typeof FONTS)[string], pal: Pick<Palette, 'text'>, title: string, subtitle: string, lines: string[]) {
+  const { W, H, margin, textH, unit } = box
+  const cx = W / 2
+  const top = H - margin - textH
+  const maxW = W - 2 * margin
+  ctx.fillStyle = pal.text
+  ctx.textBaseline = 'alphabetic'
+  let y = top + textH * 0.36
+  if (title.trim()) {
+    const t = font.upper ? title.toUpperCase() : title
+    const spacing = font.upper ? 0.12 : 0
+    const size = fitFont(ctx, t, font.title, font.titleWeight, textH * (font.title.includes('Great Vibes') ? 0.36 : 0.26), maxW, spacing)
+    ctx.font = `${font.titleWeight} ${size}px ${font.title}`
+    spacedText(ctx, t, cx, y, size * spacing)
+  }
+  y += textH * 0.2
+  if (subtitle.trim()) {
+    const size = fitFont(ctx, subtitle, font.body, 400, textH * 0.1, maxW)
+    ctx.font = `400 ${size}px ${font.body}`
+    ctx.fillStyle = rgba(pal.text, 0.85)
+    spacedText(ctx, subtitle, cx, y, 0)
+    y += textH * 0.14
+  } else y += textH * 0.02
+  const details = lines.filter((l) => l.trim())
+  if (details.length) {
+    ctx.strokeStyle = rgba(pal.text, 0.5)
+    ctx.lineWidth = Math.max(1, unit * 1.4)
+    ctx.beginPath(); ctx.moveTo(cx - W * 0.05, y - textH * 0.04); ctx.lineTo(cx + W * 0.05, y - textH * 0.04); ctx.stroke()
+    y += textH * 0.1
+    ctx.fillStyle = rgba(pal.text, 0.8)
+    for (const line of details) {
+      const txt = line.toUpperCase()
+      const size = fitFont(ctx, txt, font.body, 400, textH * 0.068, maxW, 0.18)
+      ctx.font = `400 ${size}px ${font.body}`
+      spacedText(ctx, txt, cx, y, size * 0.18)
+      y += textH * 0.11
+    }
+  }
 }
 
 /**
@@ -477,7 +483,7 @@ export function renderPoster(canvas: HTMLCanvasElement, width: number, height: n
  * saving the canvas. Light fill with a dark outline keeps it visible on both
  * dark and light themes.
  */
-function drawWatermark(ctx: CanvasRenderingContext2D, W: number, H: number, text: string, family: string) {
+export function drawWatermark(ctx: CanvasRenderingContext2D, W: number, H: number, text: string, family: string) {
   const size = Math.max(10, W * 0.032)
   const label = `${text}   ✦   `
   ctx.save()
