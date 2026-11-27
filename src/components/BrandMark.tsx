@@ -8,8 +8,8 @@ const ICONS: Record<CollectionId, typeof MapIcon> = { sky: Sparkles, map: MapIco
 
 /**
  * Logo + name, followed by one switcher per collection of poster types. Hovering
- * (or tapping) a collection opens its posters; the collection holding the current
- * poster shows that poster's name.
+ * (or tapping) a collection opens its posters and gives it the dark pill; otherwise
+ * the pill marks the collection of the current poster.
  */
 export function BrandMark({ current }: { current: string }) {
   const { lang } = useLang()
@@ -39,7 +39,6 @@ export function BrandMark({ current }: { current: string }) {
       <nav className="flex min-w-0 items-center gap-0.5 rounded-full border border-line bg-white p-1 sm:ml-1 sm:gap-1">
         {COLLECTIONS.map((c) => {
           const Icon = ICONS[c.id]
-          const here = active?.collection === c.id
           // the open (hovered) collection takes the dark pill, as if you were on one of its pages;
           // with nothing open it goes back to the collection you're in
           const lit = (open ?? active?.collection) === c.id
@@ -49,14 +48,9 @@ export function BrandMark({ current }: { current: string }) {
               <button type="button" aria-haspopup="menu" aria-expanded={open === c.id} onClick={() => (open === c.id ? setOpen(null) : show(c.id))}
                 onFocus={() => show(c.id)}
                 className={`flex min-w-0 max-w-full items-center rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors duration-300 sm:px-3 ${lit ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}>
-                <Icon className={`size-3.5 shrink-0 ${here && lit ? 'hidden sm:block' : ''}`} />
+                <Icon className="size-3.5 shrink-0" />
                 {/* labels slide open and shut (grid 0fr ↔ 1fr) */}
-                <Reveal show={lit ? (here ? 'sm' : 'always') : 'md'}><span className="pl-1.5">{c.name[lang]}</span></Reveal>
-                {here && active && (
-                  <Reveal show={lit ? 'always' : 'never'} className="sm:max-w-[9rem]">
-                    <span className="block truncate pl-1.5 font-medium opacity-75 sm:pl-1"><span className="hidden sm:inline">· </span>{active.name[lang]}</span>
-                  </Reveal>
-                )}
+                <Reveal show={lit ? 'always' : 'md'}><span className="pl-1.5">{c.name[lang]}</span></Reveal>
                 <Reveal show={lit ? 'always' : 'sm'}>
                   <ChevronDown className={`ml-1.5 size-3 transition-transform duration-300 ${open === c.id ? 'rotate-180' : ''}`} />
                 </Reveal>
