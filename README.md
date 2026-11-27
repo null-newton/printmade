@@ -107,13 +107,9 @@ Without Supabase credentials the studio still works, and designs are kept in the
 
 - **Database:** nothing new. Settings are stored in `utility_configs` under each
   poster type's `appId`. Each `appId` needs a row in `public.app_rules`; the star
-  map's row comes from Toolbox's `202611270001_star_map.sql` migration.
-  The moon calendar (`moon-calendar`) still needs its row: until it exists, logged-in
-  users' moon calendar settings are not saved to their account. The same goes for
-  the planet alignment (`solar-system`), daylight year (`daylight`), sky event
-  (`sky-event`), city map (`city-map`), contour map (`topo-map`), route (`route`), sound wave
-  (`sound-wave`), name pattern (`name-pattern`), life calendar (`life-calendar`), family
-  tree (`family-tree`), coordinates (`coordinates`) and elements name (`element-name`) posters.
+  map's row comes from Toolbox's `202611270001_star_map.sql` migration, the other
+  posters' rows from `202611270002_printmade_posters.sql`. Until a poster's row exists,
+  logged-in users' settings for it are not saved to their account.
 - **Auth → URL Configuration:** add this site's URL (and `http://localhost:5174`
   for development) to **Redirect URLs**. Otherwise confirmation emails for sign-ups
   made here send people back to Toolbox's Site URL.
