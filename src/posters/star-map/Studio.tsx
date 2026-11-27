@@ -97,6 +97,10 @@ const MOCKUP_STYLE: Record<Mockup, React.CSSProperties> = {
   white: { padding: '2.2%', background: 'linear-gradient(145deg,#ffffff,#ece8e1)' },
 }
 
+/** Preview canvas width in px — high enough to stay sharp under hover zoom. */
+const PREVIEW_PX = 2000
+const HOVER_ZOOM = 2.6
+
 export function Studio() {
   const t = useT(STR)
   const { lang } = useLang()
@@ -140,6 +144,12 @@ export function Studio() {
   const [justApplied, setJustApplied] = useState<string | null>(null)
   const [thumbs, setThumbs] = useState<Record<string, string>>({})
   const previewRef = useRef<HTMLCanvasElement>(null)
+  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null)
+  const zoomAt = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return
+    const r = e.currentTarget.getBoundingClientRect()
+    setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 })
+  }
   const exportRef = useRef<HTMLDivElement>(null)
 
   const instant = useMemo(() => zonedToUtc(`${config.date}T${config.time}`, config.tz), [config.date, config.time, config.tz])
@@ -172,7 +182,7 @@ export function Studio() {
   // live preview
   useEffect(() => {
     if (!data || !mapOptions || !previewRef.current) return
-    const id = requestAnimationFrame(() => renderPoster(previewRef.current!, 1200, (1200 * paper.h) / paper.w, data, mapOptions))
+    const id = requestAnimationFrame(() => renderPoster(previewRef.current!, PREVIEW_PX, (PREVIEW_PX * paper.h) / paper.w, data, mapOptions))
     return () => cancelAnimationFrame(id)
   }, [data, mapOptions, paper.w, paper.h, fontsReady])
 
@@ -533,14 +543,19 @@ export function Studio() {
         </aside>
 
         {/* ---------- stage ---------- */}
-        <section className="stage-wall relative order-1 flex min-h-[70vh] flex-1 flex-col items-center justify-center px-6 pb-20 pt-10 lg:order-2 lg:min-h-0 lg:px-12">
+        <section className="stage-wall relative order-1 flex min-h-[70vh] flex-1 flex-col items-center justify-center px-6 pb-24 pt-6 lg:order-2 lg:min-h-0 lg:px-8 lg:pb-16">
           <div className="poster-shadow" style={{
             ...MOCKUP_STYLE[config.mockup],
-            width: `min(100%, calc((min(100vh, 1400px) - 13rem) * ${paper.w / paper.h}))`,
-            maxWidth: paper.w >= paper.h ? '640px' : '720px',
+            width: `min(100%, calc((min(100vh, 1400px) - 11.5rem) * ${paper.w / paper.h}))`,
+            maxWidth: paper.w >= paper.h ? '900px' : '820px',
           }}>
-            <div style={config.mockup === 'none' ? undefined : { boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / .15)' }}>
-              <canvas ref={previewRef} className="block h-auto w-full" style={{ aspectRatio: `${paper.w} / ${paper.h}`, background: (mapOptions?.palette.bg ?? theme.palette.bg) }} />
+            <div className="relative cursor-zoom-in overflow-hidden" onPointerMove={zoomAt} onPointerEnter={zoomAt} onPointerLeave={() => setZoom(null)}>
+              <canvas ref={previewRef} className="block h-auto w-full transition-transform duration-200 ease-out" style={{
+                aspectRatio: `${paper.w} / ${paper.h}`, background: (mapOptions?.palette.bg ?? theme.palette.bg),
+                transform: zoom ? `scale(${HOVER_ZOOM})` : undefined,
+                transformOrigin: zoom ? `${zoom.x}% ${zoom.y}%` : undefined,
+              }} />
+              {config.mockup !== 'none' && <div className="pointer-events-none absolute inset-0" style={{ boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / .15)' }} />}
             </div>
           </div>
           {!data && <p className="absolute inset-x-0 top-1/2 animate-pulse text-center text-sm text-muted">{t.loading}</p>}
