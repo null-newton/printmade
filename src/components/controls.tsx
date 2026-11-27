@@ -47,11 +47,26 @@ export function Segmented<T extends string | number>({ value, options, onChange 
   )
 }
 
-export function Slider({ label, value, min, max, step, onChange, format }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; format?: (v: number) => string }) {
+const LOG_STEPS = 200
+
+/** Three significant figures (0.152, 1.37, 27.4): finer than one notch (about 2%), so every notch moves the value. */
+const roundSig = (v: number) => Number(v.toPrecision(3))
+
+/**
+ * A range slider. `scale="log"` spreads a wide range (a map from 300 m to 30 km)
+ * so each bit of travel zooms by the same factor: fine control at the small end,
+ * big strides at the large end. `step` is then unused; values keep three significant figures.
+ */
+export function Slider({ label, value, min, max, step, onChange, format, scale = 'linear' }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; format?: (v: number) => string; scale?: 'linear' | 'log' }) {
+  const log = scale === 'log' && min > 0
+  const toPos = (v: number) => Math.round((Math.log(Math.min(max, Math.max(min, v)) / min) / Math.log(max / min)) * LOG_STEPS)
+  const fromPos = (p: number) => Math.min(max, Math.max(min, roundSig(min * (max / min) ** (p / LOG_STEPS))))
   return (
     <label className="block">
       <span className="flex items-baseline justify-between"><span className="eyebrow">{label}</span><span className="text-xs tabular-nums text-muted">{format ? format(value) : value}</span></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-2 w-full" />
+      {log
+        ? <input type="range" min={0} max={LOG_STEPS} step={1} value={toPos(value)} onChange={(e) => onChange(fromPos(Number(e.target.value)))} className="mt-2 w-full" />
+        : <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-2 w-full" />}
     </label>
   )
 }

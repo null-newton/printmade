@@ -144,7 +144,7 @@ export function Studio() {
             <p className="mt-2 text-sm text-muted">{t.placeLead}</p>
           </div>
           <PlaceSearch value={config} zones={zones} onPick={(p) => setConfig((c) => ({ ...c, ...p }))} />
-          <Slider label={t.radius} value={radius} min={0.15} max={15} step={0.05} onChange={(v) => set('radius', v)} format={(v) => t.radiusFmt(v)} />
+          <Slider label={t.radius} value={radius} min={0.15} max={15} step={0.05} scale="log" onChange={(v) => set('radius', v)} format={(v) => t.radiusFmt(v)} />
           <p className="-mt-2 text-xs text-muted">{t.detailNote[detail]}</p>
         </Section>
       ),

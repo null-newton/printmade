@@ -21,7 +21,7 @@ const STR = {
     steps: { place: 'Place', text: 'Words', style: 'Style', map: 'Contours' },
     loading: 'Reading the land…', fetching: 'Loading elevation…', failed: 'The elevation data could not be loaded. Try again in a moment.',
     placeTitle: 'Your place', placeLead: 'A mountain you climbed, the valley you grew up in, an island. Hills show best on maps 10 km across or more.',
-    radius: 'Map size', radiusFmt: (km: number) => `${Math.round(km * 2)} km across`,
+    radius: 'Map size', radiusFmt: (km: number) => `${km < 5 ? (km * 2).toFixed(1) : Math.round(km * 2)} km across`,
     range: (lo: number, hi: number) => `From ${lo.toLocaleString('en')} to ${hi.toLocaleString('en')} m`,
     textTitle: 'The words', textLead: 'Title and second line follow the place until you change them. An emptied field is left off the poster.',
     title: 'Title', subtitle: 'Dedication', subtitlePh: 'Our summit', country: 'Second line', showCountry: 'Show second line', showCoords: 'Show coordinates', showHigh: 'Show the highest point',
@@ -37,7 +37,7 @@ const STR = {
     steps: { place: 'Plaats', text: 'Woorden', style: 'Stijl', map: 'Hoogtelijnen' },
     loading: 'Het land aftasten…', fetching: 'Hoogtes laden…', failed: 'De hoogtegegevens konden niet geladen worden. Probeer het zo meteen opnieuw.',
     placeTitle: 'Jouw plek', placeLead: 'Een berg die je beklom, de vallei waar je opgroeide, een eiland. Reliëf komt het best uit op kaarten van 10 km breed of meer.',
-    radius: 'Grootte van de kaart', radiusFmt: (km: number) => `${Math.round(km * 2)} km breed`,
+    radius: 'Grootte van de kaart', radiusFmt: (km: number) => `${km < 5 ? (km * 2).toFixed(1).replace('.', ',') : Math.round(km * 2)} km breed`,
     range: (lo: number, hi: number) => `Van ${lo.toLocaleString('nl')} tot ${hi.toLocaleString('nl')} m`,
     textTitle: 'De woorden', textLead: 'Titel en tweede regel volgen de plek tot je ze aanpast. Een leeggemaakt veld komt niet op de poster.',
     title: 'Titel', subtitle: 'Opdracht', subtitlePh: 'Onze top', country: 'Tweede regel', showCountry: 'Tweede regel tonen', showCoords: 'Coördinaten tonen', showHigh: 'Hoogste punt tonen',
@@ -150,7 +150,7 @@ export function Studio() {
             <p className="mt-2 text-sm text-muted">{t.placeLead}</p>
           </div>
           <PlaceSearch value={config} zones={zones} onPick={(p) => setConfig((c) => ({ ...c, ...p }))} />
-          <Slider label={t.radius} value={radius} min={0.5} max={80} step={0.5} onChange={(v) => set('radius', v)} format={(v) => t.radiusFmt(v)} />
+          <Slider label={t.radius} value={radius} min={0.5} max={80} step={0.5} scale="log" onChange={(v) => set('radius', v)} format={(v) => t.radiusFmt(v)} />
           {elev.data && <p className="-mt-2 text-xs tabular-nums text-muted">{t.range(lo, hi)}</p>}
         </Section>
       ),
