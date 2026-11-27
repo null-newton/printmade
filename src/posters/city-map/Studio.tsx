@@ -4,7 +4,7 @@ import { useCloudConfig } from '../../hooks/useCloudConfig'
 import { useLang, useT } from '../../i18n/LanguageContext'
 import { Field, Section, Segmented, Slider, Switch } from '../../components/controls'
 import { PlaceSearch } from '../../components/PlaceSearch'
-import { PAPERS, type Mockup } from '../print'
+import { PAPERS } from '../print'
 import { FONTS } from '../star-map/render'
 import { allTimeZones, dms } from '../star-map/time'
 import { PaperSelect, PosterStudio, ThemeGrid, type Preset } from '../shared/PosterStudio'
@@ -97,7 +97,7 @@ export function Studio() {
     layout: 'poster' as 'poster' | 'map', frame: false, shape: 'rect' as Shape, border: false,
     theme: 'minimal', font: 'montserrat', colors: {} as Partial<MapPalette>,
     water: true, green: true, rails: true, paths: true, buildings: false, weight: 1, marker: 'pin' as Marker,
-    paper: 'a3', dpi: 300, presets: [] as Preset[], mockup: 'white' as Mockup,
+    paper: 'a3', dpi: 300, presets: [] as Preset[],
   })
   const set = <K extends keyof typeof config>(key: K, value: (typeof config)[K]) => setConfig((c) => ({ ...c, [key]: value }))
 

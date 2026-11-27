@@ -3,7 +3,7 @@ import { AlertTriangle, FileUp, Loader2, X } from 'lucide-react'
 import { useCloudConfig } from '../../hooks/useCloudConfig'
 import { useLang, useT } from '../../i18n/LanguageContext'
 import { Field, Section, Segmented, Slider, Switch } from '../../components/controls'
-import { PAPERS, type Mockup } from '../print'
+import { PAPERS } from '../print'
 import { FONTS } from '../star-map/render'
 import { PaperSelect, PosterStudio, ThemeGrid, type Preset } from '../shared/PosterStudio'
 import { usePosterFonts } from '../shared/fonts'
@@ -137,7 +137,7 @@ export function Studio() {
     layout: 'poster' as 'poster' | 'map', frame: false, shape: 'rect' as Shape, border: false,
     theme: 'minimal', font: 'montserrat', colors: {} as Partial<MapPalette>,
     background: 'contours' as RouteOptions['background'], profile: true, markers: true, routeWidth: 1, weight: 1,
-    paper: 'a3', dpi: 300, presets: [] as Preset[], mockup: 'white' as Mockup,
+    paper: 'a3', dpi: 300, presets: [] as Preset[],
   })
   const set = <K extends keyof typeof config>(key: K, value: (typeof config)[K]) => setConfig((c) => ({ ...c, [key]: value }))
   const [badFile, setBadFile] = useState(false)

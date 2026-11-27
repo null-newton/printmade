@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Bookmark, Check, Cloud, Download, FileDown, HardDrive, ImageDown, Loader2, Lock, Trash2 } from 'lucide-react'
 import { AccountMenu, AuthDialog, LanguageSwitch, LegalLinks, TermsDialog } from '../../auth/AccountUI'
 import { useAuth } from '../../auth/auth-context'
+import { useMockup } from '../../hooks/useMockup'
 import { useLang, useT } from '../../i18n/LanguageContext'
 import { BrandMark } from '../../components/BrandMark'
 import { Field, Section, Segmented, Switch } from '../../components/controls'
@@ -39,10 +40,11 @@ const STR = {
 }
 
 export interface Preset { id: string; name: string; thumb?: string; withMoment: boolean; settings: Record<string, unknown> }
-export interface BaseConfig { paper: string; dpi: number; presets: Preset[]; mockup: Mockup }
+export interface BaseConfig { paper: string; dpi: number; presets: Preset[] }
 /** Draw the poster into `canvas` at w × h pixels; `watermark` is set for previews of logged-out visitors. */
 export type Draw = (canvas: HTMLCanvasElement, w: number, h: number, watermark?: string) => void
 
+/** older saved settings may still hold a `mockup`; it is a preference now (useMockup), not part of a design */
 const UI_KEYS = ['presets', 'mockup']
 const PREVIEW_PX = 2000
 const HOVER_ZOOM = 2.6
@@ -71,6 +73,7 @@ export function PosterStudio<C extends BaseConfig>({ appId, config, setConfig, l
 }) {
   const t = useT(STR)
   const auth = useAuth()
+  const [mockup, setMockup] = useMockup()
   const canDownload = Boolean(auth.user && !auth.needsTerms && !auth.loading)
   const watermark = canDownload ? undefined : `${BRAND.name.toUpperCase()} · ${t.watermark}`
   const set = <K extends keyof C>(key: K, value: C[K]) => setConfig((c) => ({ ...c, [key]: value }))
@@ -161,7 +164,7 @@ export function PosterStudio<C extends BaseConfig>({ appId, config, setConfig, l
     setPresetName('')
   }
   const applyPreset = (p: Preset) => {
-    setConfig((c) => ({ ...c, ...(p.settings as Partial<C>), presets: c.presets, mockup: c.mockup }))
+    setConfig((c) => ({ ...c, ...(p.settings as Partial<C>), presets: c.presets }))
     setJustApplied(p.id)
     setTimeout(() => setJustApplied((id) => (id === p.id ? null : id)), 1500)
   }
@@ -272,7 +275,7 @@ export function PosterStudio<C extends BaseConfig>({ appId, config, setConfig, l
 
         <section className="stage-wall relative order-1 flex min-h-[70vh] flex-1 flex-col items-center justify-center px-6 pb-24 pt-6 lg:order-2 lg:min-h-0 lg:px-8 lg:pb-16">
           <div className="poster-shadow" style={{
-            ...MOCKUP_STYLE[config.mockup],
+            ...MOCKUP_STYLE[mockup],
             width: `min(100%, calc((min(100vh, 1400px) - 11.5rem) * ${paper.w / paper.h}))`,
             maxWidth: paper.w >= paper.h ? '900px' : '820px',
           }}>
@@ -282,7 +285,7 @@ export function PosterStudio<C extends BaseConfig>({ appId, config, setConfig, l
                 transform: zoom ? `scale(${HOVER_ZOOM})` : undefined,
                 transformOrigin: zoom ? `${zoom.x}% ${zoom.y}%` : undefined,
               }} />
-              {config.mockup !== 'none' && <div className="pointer-events-none absolute inset-0" style={{ boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / .15)' }} />}
+              {mockup !== 'none' && <div className="pointer-events-none absolute inset-0" style={{ boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / .15)' }} />}
               {status && <div className="pointer-events-none absolute inset-x-0 top-4 flex justify-center"><span className="inline-flex items-center gap-2 rounded-full bg-white/92 px-4 py-2 text-xs font-medium text-ink shadow-lg">{status}</span></div>}
             </div>
           </div>
@@ -292,8 +295,8 @@ export function PosterStudio<C extends BaseConfig>({ appId, config, setConfig, l
             <div className="flex items-center gap-2">
               <span className="eyebrow hidden sm:inline">{t.mockup}</span>
               {(['none', 'black', 'oak', 'white'] as Mockup[]).map((m) => (
-                <button key={m} type="button" onClick={() => set('mockup', m as C['mockup'])} title={{ none: t.mNone, black: t.mBlack, oak: t.mOak, white: t.mWhite }[m]}
-                  className={`size-6 rounded-full transition ${config.mockup === m ? 'ring-2 ring-ink ring-offset-2 ring-offset-stage' : 'ring-1 ring-black/15 hover:ring-ink/50'}`}
+                <button key={m} type="button" onClick={() => setMockup(m)} title={{ none: t.mNone, black: t.mBlack, oak: t.mOak, white: t.mWhite }[m]}
+                  className={`size-6 rounded-full transition ${mockup === m ? 'ring-2 ring-ink ring-offset-2 ring-offset-stage' : 'ring-1 ring-black/15 hover:ring-ink/50'}`}
                   style={m === 'none' ? { background: 'repeating-linear-gradient(45deg,#fff 0 3px,#ddd 3px 6px)' } : MOCKUP_STYLE[m]} />
               ))}
             </div>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Bookmark, Check, Clock, Cloud, Download, FileDown, HardDrive, ImageDown, Loader2, Lock, Trash2 } from 'lucide-react'
 import { AccountMenu, AuthDialog, LanguageSwitch, LegalLinks, TermsDialog } from '../../auth/AccountUI'
 import { useAuth } from '../../auth/auth-context'
+import { useMockup } from '../../hooks/useMockup'
 import { useCloudConfig } from '../../hooks/useCloudConfig'
 import { useLang, useT } from '../../i18n/LanguageContext'
 import { BrandMark } from '../../components/BrandMark'
@@ -83,6 +84,7 @@ export function Studio() {
   const t = useT(STR)
   const { lang } = useLang()
   const auth = useAuth()
+  const [mockup, setMockup] = useMockup()
   const canDownload = Boolean(auth.user && !auth.needsTerms && !auth.loading)
   const zones = useMemo(() => allTimeZones(), [])
   const initial = useMemo(() => wallNow('Europe/Brussels'), [])
@@ -471,7 +473,7 @@ export function Studio() {
 
         <section className="stage-wall relative order-1 flex min-h-[70vh] flex-1 flex-col items-center justify-center px-6 pb-24 pt-6 lg:order-2 lg:min-h-0 lg:px-8 lg:pb-16">
           <div className="poster-shadow" style={{
-            ...MOCKUP_STYLE[config.mockup],
+            ...MOCKUP_STYLE[mockup],
             width: `min(100%, calc((min(100vh, 1400px) - 11.5rem) * ${paper.w / paper.h}))`,
             maxWidth: paper.w >= paper.h ? '900px' : '820px',
           }}>
@@ -481,7 +483,7 @@ export function Studio() {
                 transform: zoom ? `scale(${HOVER_ZOOM})` : undefined,
                 transformOrigin: zoom ? `${zoom.x}% ${zoom.y}%` : undefined,
               }} />
-              {config.mockup !== 'none' && <div className="pointer-events-none absolute inset-0" style={{ boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / .15)' }} />}
+              {mockup !== 'none' && <div className="pointer-events-none absolute inset-0" style={{ boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / .15)' }} />}
             </div>
           </div>
 
@@ -490,8 +492,8 @@ export function Studio() {
             <div className="flex items-center gap-2">
               <span className="eyebrow hidden sm:inline">{t.mockup}</span>
               {(['none', 'black', 'oak', 'white'] as Mockup[]).map((m) => (
-                <button key={m} type="button" onClick={() => set('mockup', m)} title={{ none: t.mNone, black: t.mBlack, oak: t.mOak, white: t.mWhite }[m]}
-                  className={`size-6 rounded-full transition ${config.mockup === m ? 'ring-2 ring-ink ring-offset-2 ring-offset-stage' : 'ring-1 ring-black/15 hover:ring-ink/50'}`}
+                <button key={m} type="button" onClick={() => setMockup(m)} title={{ none: t.mNone, black: t.mBlack, oak: t.mOak, white: t.mWhite }[m]}
+                  className={`size-6 rounded-full transition ${mockup === m ? 'ring-2 ring-ink ring-offset-2 ring-offset-stage' : 'ring-1 ring-black/15 hover:ring-ink/50'}`}
                   style={m === 'none' ? { background: 'repeating-linear-gradient(45deg,#fff 0 3px,#ddd 3px 6px)' } : MOCKUP_STYLE[m]} />
               ))}
             </div>
