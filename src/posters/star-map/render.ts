@@ -82,6 +82,19 @@ export interface MapOptions {
   lang: 'en' | 'nl'
   /** When set, painted diagonally across the whole poster (preview for logged-out visitors). */
   watermark?: string
+  /** Extra drawing on the sky disc (clipped to it), after stars and labels. Used by the sky-event poster. */
+  overlay?: (ctx: CanvasRenderingContext2D, sky: SkyView) => void
+}
+
+/** What an overlay needs to place things on the sky disc. */
+export interface SkyView {
+  cx: number; cy: number; R: number; unit: number
+  observer: Observer
+  /** J2000 RA/Dec → screen point and altitude */
+  project: (ra: number, dec: number) => { x: number; y: number; alt: number }
+  /** altitude/azimuth (degrees, az from north through east) → screen point */
+  fromHorizontal: (alt: number, az: number) => [number, number]
+  labelFont: (size: number, weight?: number) => string
 }
 
 const RAD = Math.PI / 180
@@ -394,6 +407,11 @@ export function renderPoster(canvas: HTMLCanvasElement, width: number, height: n
       if (q.alt < 4) continue
       spacedText(ctx, (opt.lang === 'nl' ? nl : en).toUpperCase(), q.x, q.y, unit * 3)
     }
+  }
+  if (opt.overlay) {
+    ctx.save()
+    opt.overlay(ctx, { cx, cy, R, unit, observer: o, project: (ra, dec) => p.project(ra, dec), fromHorizontal: (alt, az) => p.fromHorizontal(alt, az), labelFont })
+    ctx.restore()
   }
   ctx.restore() // end clip
 

@@ -8,6 +8,17 @@ Generated, print-ready posters, exported as PDF or PNG:
 - **Planet alignment** (`#/solar-system`): the solar system seen from above, each
   planet at its heliocentric longitude for a chosen date, with an optional zodiac ring.
   It uses the same planet engine (`heliocentricPositions` in `star-map/astro.ts`).
+- **Daylight year** (`#/daylight`): sunrise, sunset and the three twilights for every
+  day of a year at one place, as a year clock (each day a spoke, midnight at the
+  centre) or a chart, with an optional marked day. Computed from the star map's Sun
+  (`daylight/sun.ts`), following the time zone's daylight saving or standard time.
+- **Sky event** (`#/sky-event`): a solar or lunar eclipse, or a meteor shower, drawn
+  on the star map as seen from the buyer's place. Eclipses are found and their local
+  circumstances computed in `sky-event/ephemeris.ts` (Meeus' Sun and main lunar
+  terms, topocentric parallax), 1950–2099; the showers are the IMO's major annual
+  ones, with the peak from the Sun's longitude and the best hour from the radiant's
+  height and the dark of night. The eclipse phases and meteors are drawn through the
+  star map renderer's `overlay` hook.
 
 Printmade shares Toolbox's Supabase project: the same login, terms
 acceptance, access rules and saved settings. A star map design saved here
@@ -30,7 +41,8 @@ Without Supabase credentials the studio still works, and designs are kept in the
   map's row comes from Toolbox's `202611270001_star_map.sql` migration.
   The moon calendar (`moon-calendar`) still needs its row: until it exists, logged-in
   users' moon calendar settings are not saved to their account. The same goes for
-  the planet alignment poster (`solar-system`).
+  the planet alignment (`solar-system`), daylight year (`daylight`) and sky event
+  (`sky-event`) posters.
 - **Auth → URL Configuration:** add this site's URL (and `http://localhost:5174`
   for development) to **Redirect URLs**. Otherwise confirmation emails for sign-ups
   made here send people back to Toolbox's Site URL.

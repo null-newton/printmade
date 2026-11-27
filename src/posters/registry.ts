@@ -36,6 +36,20 @@ export const POSTER_TYPES: PosterType[] = [
     description: { en: 'The solar system from above, every planet where it stood on your date.', nl: 'Het zonnestelsel van bovenaf, elke planeet waar ze stond op jouw datum.' },
     component: lazy(() => import('./solar-system/Studio').then((m) => ({ default: m.Studio }))),
   },
+  {
+    id: 'daylight',
+    appId: 'daylight',
+    name: { en: 'Daylight year', nl: 'Daglichtjaar' },
+    description: { en: 'Every sunrise and sunset of a year, for one place.', nl: 'Elke zonsopkomst en zonsondergang van een jaar, voor één plek.' },
+    component: lazy(() => import('./daylight/Studio').then((m) => ({ default: m.Studio }))),
+  },
+  {
+    id: 'sky-event',
+    appId: 'sky-event',
+    name: { en: 'Sky event', nl: 'Hemelgebeurtenis' },
+    description: { en: 'An eclipse or meteor shower, drawn on the sky as seen from your place.', nl: 'Een verduistering of meteorenregen, getekend op de hemel zoals jij hem zag.' },
+    component: lazy(() => import('./sky-event/Studio').then((m) => ({ default: m.Studio }))),
+  },
 ]
 
 export const posterType = (id: string) => POSTER_TYPES.find((p) => p.id === id)
