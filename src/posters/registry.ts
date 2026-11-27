@@ -1,13 +1,32 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 
-export type CollectionId = 'sky' | 'map' | 'personal'
+export type CollectionId = 'sky' | 'map' | 'personal' | 'type'
 
 /** Poster types are grouped into collections; the header shows one switcher per collection. */
-export const COLLECTIONS: { id: CollectionId; name: { en: string; nl: string } }[] = [
-  { id: 'sky', name: { en: 'Sky', nl: 'Hemel' } },
-  { id: 'map', name: { en: 'Maps', nl: 'Kaarten' } },
-  { id: 'personal', name: { en: 'Personal', nl: 'Persoonlijk' } },
+export interface Collection {
+  id: CollectionId
+  name: { en: string; nl: string }
+  /** headline and intro on the collection page (#/collection/<id>) */
+  headline: { en: string; nl: string }
+  intro: { en: string; nl: string }
+}
+
+export const COLLECTIONS: Collection[] = [
+  { id: 'sky', name: { en: 'Sky', nl: 'Hemel' },
+    headline: { en: 'The sky, as it was', nl: 'De hemel, zoals hij was' },
+    intro: { en: 'Stars, moons, planets and daylight, computed for the exact place and moment that mattered to you.', nl: 'Sterren, manen, planeten en daglicht, berekend voor de plek en het moment dat voor jou telde.' } },
+  { id: 'map', name: { en: 'Maps', nl: 'Kaarten' },
+    headline: { en: 'The places that shaped you', nl: 'De plekken die je vormden' },
+    intro: { en: 'Streets, mountains and the routes you ran or rode, drawn as clean line art from open map data.', nl: 'Straten, bergen en de routes die je liep of reed, getekend als strakke lijnkunst uit open kaartgegevens.' } },
+  { id: 'personal', name: { en: 'Personal', nl: 'Persoonlijk' },
+    headline: { en: 'Your story, made visible', nl: 'Jouw verhaal, zichtbaar gemaakt' },
+    intro: { en: 'A voice, a name, a life, a family: the things only you have, turned into art for the wall.', nl: 'Een stem, een naam, een leven, een familie: wat alleen jij hebt, omgezet in kunst voor aan de muur.' } },
+  { id: 'type', name: { en: 'Typographic', nl: 'Typografie' },
+    headline: { en: 'Said in letters', nl: 'Gezegd in letters' },
+    intro: { en: 'Big numbers and bold letters: the coordinates of your place, or your name built from the elements.', nl: 'Grote cijfers en stevige letters: de coördinaten van jouw plek, of je naam opgebouwd uit de elementen.' } },
 ]
+
+export const collection = (id: string) => COLLECTIONS.find((c) => c.id === id)
 
 /**
  * Every generated poster type lives in src/posters/<id>/ and is registered
@@ -120,6 +139,22 @@ export const POSTER_TYPES: PosterType[] = [
     name: { en: 'Family tree & timeline', nl: 'Stamboom & tijdlijn' },
     description: { en: 'Your family or your story, typed as text and set in type.', nl: 'Je familie of je verhaal, getypt als tekst en mooi gezet.' },
     component: lazy(() => import('./family-tree/Studio').then((m) => ({ default: m.Studio }))),
+  },
+  {
+    id: 'coordinates',
+    appId: 'coordinates',
+    collection: 'type',
+    name: { en: 'Coordinates', nl: 'Coördinaten' },
+    description: { en: 'The latitude and longitude of your place, set big, with its name and date.', nl: 'De breedte- en lengtegraad van jouw plek, groot gezet, met naam en datum.' },
+    component: lazy(() => import('./coordinates/Studio').then((m) => ({ default: m.Studio }))),
+  },
+  {
+    id: 'element-name',
+    appId: 'element-name',
+    collection: 'type',
+    name: { en: 'Elements name', nl: 'Elementennaam' },
+    description: { en: 'Your name spelled with tiles from the periodic table.', nl: 'Je naam gespeld met tegels uit het periodiek systeem.' },
+    component: lazy(() => import('./element-name/Studio').then((m) => ({ default: m.Studio }))),
   },
 ]
 

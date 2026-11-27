@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown, Heart, Map as MapIcon, Sparkles } from 'lucide-react'
+import { ArrowRight, ChevronDown, Heart, Map as MapIcon, Sparkles, Type } from 'lucide-react'
 import { BRAND } from '../lib/brand'
 import { useLang } from '../i18n/LanguageContext'
 import { COLLECTIONS, POSTER_TYPES, type CollectionId } from '../posters/registry'
 
-const ICONS: Record<CollectionId, typeof MapIcon> = { sky: Sparkles, map: MapIcon, personal: Heart }
+const ALL = { en: (n: string) => `All of ${n}`, nl: (n: string) => `Alles uit ${n}` }
+
+const ICONS: Record<CollectionId, typeof MapIcon> = { sky: Sparkles, map: MapIcon, personal: Heart, type: Type }
 
 /**
  * Logo + name, followed by one switcher per collection of poster types. Hovering
  * (or tapping) a collection opens its posters and gives it the dark pill; otherwise
  * the pill marks the collection of the current poster.
  */
-export function BrandMark({ current }: { current: string }) {
+export function BrandMark({ current, collection }: { current?: string; collection?: CollectionId }) {
   const { lang } = useLang()
   const [open, setOpen] = useState<CollectionId | null>(null)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -29,11 +31,12 @@ export function BrandMark({ current }: { current: string }) {
   }, [open])
 
   const active = POSTER_TYPES.find((p) => p.id === current)
+  const here = collection ?? active?.collection
 
   return (
     <div ref={root} className="flex min-w-0 items-center gap-2 sm:gap-3">
-      <a href={`#/${POSTER_TYPES[0].id}`} className="hidden shrink-0 items-center gap-3 sm:flex">
-        <img src="/favicon.svg" alt="" className="size-8" />
+      <a href="#/" aria-label={BRAND.name} className="flex shrink-0 items-center gap-3">
+        <img src="/favicon.svg" alt="" className="size-7 sm:size-8" />
         <span className="hidden font-display text-[1.7rem] font-medium leading-none tracking-tight xl:inline">{BRAND.name}</span>
       </a>
       <nav className="flex min-w-0 items-center gap-0.5 rounded-full border border-line bg-white p-1 sm:ml-1 sm:gap-1">
@@ -41,12 +44,13 @@ export function BrandMark({ current }: { current: string }) {
           const Icon = ICONS[c.id]
           // the open (hovered) collection takes the dark pill, as if you were on one of its pages;
           // with nothing open it goes back to the collection you're in
-          const lit = (open ?? active?.collection) === c.id
+          const lit = (open ?? here) === c.id
           const items = POSTER_TYPES.filter((p) => p.collection === c.id)
           return (
             <div key={c.id} className={lit ? 'relative min-w-0' : 'relative shrink-0'} onPointerEnter={(e) => e.pointerType === 'mouse' && show(c.id)} onPointerLeave={(e) => e.pointerType === 'mouse' && hide()}>
-              <button type="button" aria-haspopup="menu" aria-expanded={open === c.id} onClick={() => (open === c.id ? setOpen(null) : show(c.id))}
-                onFocus={() => show(c.id)}
+              {/* the tab itself goes to the collection's page; hovering (mouse) or focusing it shows the quick menu */}
+              <a href={`#/collection/${c.id}`} aria-haspopup="menu" aria-expanded={open === c.id} aria-current={collection === c.id ? 'page' : undefined}
+                onClick={() => setOpen(null)} onFocus={(e) => e.currentTarget.matches(':focus-visible') && show(c.id)}
                 className={`flex min-w-0 max-w-full items-center rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors duration-300 sm:px-3 ${lit ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}>
                 <Icon className="size-3.5 shrink-0" />
                 {/* labels slide open and shut (grid 0fr ↔ 1fr) */}
@@ -54,7 +58,7 @@ export function BrandMark({ current }: { current: string }) {
                 <Reveal show={lit ? 'always' : 'sm'}>
                   <ChevronDown className={`ml-1.5 size-3 transition-transform duration-300 ${open === c.id ? 'rotate-180' : ''}`} />
                 </Reveal>
-              </button>
+              </a>
               {open === c.id && (
                 // pt bridges the gap so the pointer can travel from the button into the panel
                 // on phones the panel spans the screen under the header instead of hanging off its button
@@ -68,6 +72,9 @@ export function BrandMark({ current }: { current: string }) {
                         <span className={`block text-xs ${p.id === current ? 'text-paper/75' : 'text-muted'}`}>{p.description[lang]}</span>
                       </a>
                     ))}
+                    <a href={`#/collection/${c.id}`} onClick={() => setOpen(null)} className="mt-1 flex items-center justify-between rounded-xl border-t border-line px-3 py-2.5 text-xs font-semibold hover:bg-paper">
+                      {ALL[lang](c.name[lang])}<ArrowRight className="size-3.5" />
+                    </a>
                   </div>
                 </div>
               )}

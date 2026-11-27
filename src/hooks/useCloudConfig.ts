@@ -5,6 +5,12 @@ import { supabase } from '../lib/supabase'
 
 const LOCAL_KEY = (id: string) => `${BRAND.slug}:config:${id}`
 
+/**
+ * `#/<poster>?sample` shows a poster with its default design: saved settings are
+ * neither read nor written. The collection pages' preview images are made this way.
+ */
+export const isSample = () => /[?&]sample\b/.test(window.location.hash)
+
 function readLocal<T>(id: string): Partial<T> {
   try { return JSON.parse(localStorage.getItem(LOCAL_KEY(id)) ?? '{}') as Partial<T> } catch { return {} }
 }
@@ -19,8 +25,9 @@ export function useCloudConfig<T extends Record<string, unknown>>(appId: string,
   const { user, loading: authLoading, canUseApp } = useAuth()
   const canSave = canUseApp(appId)
   const defaultsRef = useRef(defaults)
-  const [config, setState] = useState<T>(() => ({ ...defaults, ...readLocal<T>(appId) }))
-  const [loading, setLoading] = useState(true)
+  const [sample] = useState(isSample)
+  const [config, setState] = useState<T>(() => (sample ? defaults : { ...defaults, ...readLocal<T>(appId) }))
+  const [loading, setLoading] = useState(!sample)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -28,6 +35,7 @@ export function useCloudConfig<T extends Record<string, unknown>>(appId: string,
   useEffect(() => { target.current = { userId: user?.id ?? null, canSave } }, [user?.id, canSave])
 
   useEffect(() => {
+    if (sample) return
     if (authLoading) return
     if (!user) { setState({ ...defaultsRef.current, ...readLocal<T>(appId) }); setLoading(false); return }
     let cancelled = false
@@ -39,9 +47,10 @@ export function useCloudConfig<T extends Record<string, unknown>>(appId: string,
       setLoading(false)
     })
     return () => { cancelled = true }
-  }, [user, authLoading, appId])
+  }, [user, authLoading, appId, sample])
 
   const persist = useCallback(async (next: T) => {
+    if (sample) return
     const { userId, canSave: allowed } = target.current
     if (!userId) {
       try { localStorage.setItem(LOCAL_KEY(appId), JSON.stringify(next)) } catch { /* private mode: keep in memory */ }
@@ -52,7 +61,7 @@ export function useCloudConfig<T extends Record<string, unknown>>(appId: string,
     const { error: e } = await supabase.from('utility_configs').upsert({ user_id: userId, utility_id: appId, config: next }, { onConflict: 'user_id,utility_id' })
     setError(e?.message ?? null)
     setSaving(false)
-  }, [appId])
+  }, [appId, sample])
 
   const setConfig = useCallback((updater: Partial<T> | ((prev: T) => T)) => {
     setState((prev) => {

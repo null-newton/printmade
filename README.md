@@ -67,6 +67,28 @@ Caching, so maps don't reload or redraw needlessly:
   down or left to right, whichever gives larger type. Timelines take one `date — moment`
   per line.
 
+**Typographic**
+
+- **Coordinates** (`#/coordinates`): a place's latitude and longitude set big (decimal or
+  degrees/minutes/seconds), with its name and a date; stacked, centred, or as an outlined
+  background.
+- **Elements name** (`#/element-name`): a name spelled with periodic-table tiles
+  (`element-name/elements.ts` holds the 118 elements). Each word gets the fewest tiles;
+  letters no symbol covers (J, Q) get a plain dashed tile.
+
+## Collection pages
+
+The home page (`#/`, `src/pages/HomePage.tsx`) shows the name and a button per collection; the logo links to it.
+Each collection has a shop-like page at `#/collection/<id>` (`src/pages/CollectionPage.tsx`):
+a hero from the collection's `headline` and `intro` in the registry, a card per poster type
+and links to the other collections. Clicking a collection in the header opens its page;
+hovering it (with a mouse) shows the quick menu.
+
+The cards show `public/thumbs/<lang>/<id>.jpg`: each poster in its default design, in English
+and Dutch. To remake them after changing a poster, open the poster with `?sample`
+(`#/star-map?sample`): saved settings are then neither read nor written. Save the preview
+canvas at 520 px wide as JPEG.
+
 Printmade shares Toolbox's Supabase project: the same login, terms
 acceptance, access rules and saved settings. A star map design saved here
 also appears in Toolbox's Star Map tool, and vice versa.
@@ -90,8 +112,8 @@ Without Supabase credentials the studio still works, and designs are kept in the
   users' moon calendar settings are not saved to their account. The same goes for
   the planet alignment (`solar-system`), daylight year (`daylight`), sky event
   (`sky-event`), city map (`city-map`), contour map (`topo-map`), route (`route`), sound wave
-  (`sound-wave`), name pattern (`name-pattern`), life calendar (`life-calendar`) and family
-  tree (`family-tree`) posters.
+  (`sound-wave`), name pattern (`name-pattern`), life calendar (`life-calendar`), family
+  tree (`family-tree`), coordinates (`coordinates`) and elements name (`element-name`) posters.
 - **Auth → URL Configuration:** add this site's URL (and `http://localhost:5174`
   for development) to **Redirect URLs**. Otherwise confirmation emails for sign-ups
   made here send people back to Toolbox's Site URL.
