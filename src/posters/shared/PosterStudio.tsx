@@ -8,6 +8,7 @@ import { BrandMark } from '../../components/BrandMark'
 import { Field, Section, Segmented, Switch } from '../../components/controls'
 import { BRAND } from '../../lib/brand'
 import { MOCKUP_STYLE, PAPERS, type Mockup } from '../print'
+import { downloadVectorPdf } from './vectorPdf'
 
 /**
  * The page every poster type shares: top bar with download, the step editor on
@@ -124,6 +125,10 @@ export function PosterStudio<C extends BaseConfig>({ appId, config, setConfig, l
     setExporting(kind)
     try {
       await new Promise((r) => setTimeout(r, 30))
+      if (kind === 'pdf') {
+        await downloadVectorPdf({ draw, paper, dpi: config.dpi, title: pdfTitle, fileName: `${BRAND.slug}-${fileName}` })
+        return
+      }
       let pw = (paper.w / 25.4) * config.dpi, ph = (paper.h / 25.4) * config.dpi
       const MAX = 14_000_000 // Safari's canvas area limit is ~16.7M px
       if (pw * ph > MAX) { const s = Math.sqrt(MAX / (pw * ph)); pw *= s; ph *= s }

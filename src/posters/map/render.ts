@@ -1,4 +1,5 @@
 import { FONTS, drawTextBlock, drawWatermark, rgba } from '../star-map/render'
+import { isVectorContext } from '../shared/vectorPdf'
 import { Lru, contours, type Elevation, type MapData, type RoadClass, type Track, mercX, mercY } from './geo'
 
 export interface MapPalette {
@@ -130,6 +131,12 @@ export function cachedLayer(key: string, W: number, H: number, draw: (ctx: Canva
   draw(c.getContext('2d')!)
   store?.set(id, c)
   return c
+}
+
+/** Draw the map part through `cachedLayer`, or straight onto the page for a vector PDF. */
+export function drawLayer(ctx: CanvasRenderingContext2D, key: string, W: number, H: number, draw: (ctx: CanvasRenderingContext2D) => void) {
+  if (isVectorContext(ctx)) { ctx.save(); draw(ctx); ctx.restore(); return }
+  ctx.drawImage(cachedLayer(key, W, H, draw), 0, 0)
 }
 
 /** Linear mercator-metre → pixel transform. */

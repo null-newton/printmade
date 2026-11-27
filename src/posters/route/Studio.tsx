@@ -9,7 +9,7 @@ import { PaperSelect, PosterStudio, ThemeGrid, type Preset } from '../shared/Pos
 import { usePosterFonts } from '../shared/fonts'
 import { EARTH_R, bboxAround, boxSizeKm, mercY, niceInterval, parseGpx, projector, smooth, trackBox, trackFrom, type Detail, type Elevation, type MapData, type Track } from '../map/geo'
 import { useElevation, useMapData } from '../map/hooks'
-import { MAP_THEMES, cachedLayer, clipToMap, idOf, drawContours, drawCredit, drawFrame, drawMapBorder, drawProfile, drawRoute, drawStreets, drawText, finish, mapLayout, type MapPalette, type Shape } from '../map/render'
+import { MAP_THEMES, drawLayer, clipToMap, idOf, drawContours, drawCredit, drawFrame, drawMapBorder, drawProfile, drawRoute, drawStreets, drawText, finish, mapLayout, type MapPalette, type Shape } from '../map/render'
 
 const APP_ID = 'route'
 
@@ -103,7 +103,7 @@ function renderRoute(canvas: HTMLCanvasElement, width: number, height: number, o
   ctx.fillStyle = pal.bg
   ctx.fillRect(0, 0, W, H)
   const key = JSON.stringify([idOf(o.track), idOf(o.streets), idOf(o.elev), o.background, o.shape, o.poster, o.profile, pal, o.routeWidth, o.weight, o.interval, o.markers])
-  ctx.drawImage(cachedLayer(key, W, H, (lc) => {
+  drawLayer(ctx, key, W, H, (lc) => {
     lc.save()
     clipToMap(lc, L)
     lc.fillStyle = pal.land
@@ -118,7 +118,7 @@ function renderRoute(canvas: HTMLCanvasElement, width: number, height: number, o
     drawRoute(lc, o.track, proj, pal, L.unit, o.routeWidth, o.markers)
     lc.restore()
     if (L.profile) drawProfile(lc, o.track, L.profile, pal, L.unit, family)
-  }), 0, 0)
+  })
   if (o.border) drawMapBorder(ctx, L, pal.road)
   if (o.frame) drawFrame(ctx, L, pal.text)
   if (o.poster) drawText(ctx, L, o.font, pal, o.title, o.subtitle, o.lines)

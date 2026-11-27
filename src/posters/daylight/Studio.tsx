@@ -9,6 +9,7 @@ import { BrandMark } from '../../components/BrandMark'
 import { AutoText, Field, Section, Segmented, Switch } from '../../components/controls'
 import { PlaceSearch } from '../../components/PlaceSearch'
 import { BRAND } from '../../lib/brand'
+import { downloadVectorPdf } from '../shared/vectorPdf'
 import { MOCKUP_STYLE, PAPERS, type Mockup } from '../print'
 import { FONTS, THEMES, loadPosterFonts, type Palette } from '../star-map/render'
 import { allTimeZones, dms } from '../star-map/time'
@@ -202,25 +203,21 @@ export function Studio() {
     setExporting(kind)
     try {
       await new Promise((r) => setTimeout(r, 30))
+      const base = `${BRAND.slug}-daylight-${(config.placeLabel || config.place).split(',')[0].trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'place'}-${year}`
+      if (kind === 'pdf') {
+        await downloadVectorPdf({ draw: (c, w, h) => renderDaylight(c, w, h, options), paper, dpi: config.dpi, title: options.title || 'Daylight', fileName: base })
+        return
+      }
       let pw = (paper.w / 25.4) * config.dpi, ph = (paper.h / 25.4) * config.dpi
       const MAX = 14_000_000
       if (pw * ph > MAX) { const s = Math.sqrt(MAX / (pw * ph)); pw *= s; ph *= s }
       const canvas = document.createElement('canvas')
       renderDaylight(canvas, pw, ph, options)
-      const base = `${BRAND.slug}-daylight-${(config.placeLabel || config.place).split(',')[0].trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'place'}-${year}`
-      if (kind === 'png') {
-        const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
-        if (!blob) return
-        const a = document.createElement('a')
-        a.href = URL.createObjectURL(blob); a.download = `${base}.png`; a.click()
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-      } else {
-        const { jsPDF } = await import('jspdf')
-        const doc = new jsPDF({ unit: 'mm', format: [paper.w, paper.h], orientation: paper.w > paper.h ? 'landscape' : 'portrait', compress: true })
-        doc.setProperties({ title: options.title || 'Daylight', creator: BRAND.name })
-        doc.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, paper.w, paper.h, undefined, 'FAST')
-        doc.save(`${base}.pdf`)
-      }
+      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
+      if (!blob) return
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob); a.download = `${base}.png`; a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000)
     } finally { setExporting(null) }
   }
 

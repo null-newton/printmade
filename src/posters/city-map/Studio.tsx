@@ -11,7 +11,7 @@ import { PaperSelect, PosterStudio, ThemeGrid, type Preset } from '../shared/Pos
 import { usePosterFonts } from '../shared/fonts'
 import { bboxAround, projector, type Detail, type MapData } from '../map/geo'
 import { useMapData } from '../map/hooks'
-import { MAP_THEMES, cachedLayer, clipToMap, idOf, drawCredit, drawFrame, drawMapBorder, drawMarker, drawStreets, drawText, finish, mapLayout, type MapPalette, type Marker, type Shape } from '../map/render'
+import { MAP_THEMES, drawLayer, clipToMap, idOf, drawCredit, drawFrame, drawMapBorder, drawMarker, drawStreets, drawText, finish, mapLayout, type MapPalette, type Marker, type Shape } from '../map/render'
 
 const APP_ID = 'city-map'
 
@@ -69,7 +69,7 @@ function renderCity(canvas: HTMLCanvasElement, width: number, height: number, o:
   ctx.fillStyle = pal.bg
   ctx.fillRect(0, 0, W, H)
   const key = JSON.stringify([idOf(o.data), o.lat, o.lon, o.radius, o.shape, o.poster, pal, o.water, o.green, o.rails, o.paths, o.buildings, o.weight, o.marker])
-  ctx.drawImage(cachedLayer(key, W, H, (lc) => {
+  drawLayer(ctx, key, W, H, (lc) => {
     clipToMap(lc, L)
     lc.fillStyle = pal.land
     lc.fillRect(L.x, L.y, L.w, L.h)
@@ -78,7 +78,7 @@ function renderCity(canvas: HTMLCanvasElement, width: number, height: number, o:
     const density = Math.max(0.5, Math.min(1.35, (2.5 / o.radius) ** 0.3))
     if (o.data) drawStreets(lc, o.data, proj, pal, L.unit, { water: o.water, green: o.green, rails: o.rails, buildings: o.buildings, paths: o.paths, weight: o.weight * density })
     drawMarker(lc, L.cx, L.cy, L.unit * 34, o.marker, pal.accent, pal.land)
-  }), 0, 0)
+  })
   if (o.border) drawMapBorder(ctx, L, pal.road)
   if (o.frame) drawFrame(ctx, L, pal.text)
   if (o.poster) drawText(ctx, L, o.font, pal, o.title, o.subtitle, o.lines)

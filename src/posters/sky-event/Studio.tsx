@@ -9,6 +9,7 @@ import { BrandMark } from '../../components/BrandMark'
 import { AutoText, Field, Section, Segmented, Slider, Switch } from '../../components/controls'
 import { PlaceSearch } from '../../components/PlaceSearch'
 import { BRAND } from '../../lib/brand'
+import { downloadVectorPdf } from '../shared/vectorPdf'
 import { MOCKUP_STYLE, PAPERS, type Mockup } from '../print'
 import { moonPosition } from '../star-map/astro'
 import { FONTS, THEMES, loadPosterFonts, renderPoster, type MapOptions, type Palette, type SkyData } from '../star-map/render'
@@ -265,25 +266,21 @@ export function Studio() {
     setExporting(kind)
     try {
       await new Promise((r) => setTimeout(r, 30))
+      const base = `${BRAND.slug}-${config.kind === 'meteor' ? shower.id : `${config.kind}-eclipse`}-${new Date(moment).toISOString().slice(0, 10)}`
+      if (kind === 'pdf') {
+        await downloadVectorPdf({ draw: (c, w, h) => renderPoster(c, w, h, data, mapOptions), paper, dpi: config.dpi, title: mapOptions.title || 'Sky event', fileName: base })
+        return
+      }
       let pw = (paper.w / 25.4) * config.dpi, ph = (paper.h / 25.4) * config.dpi
       const MAX = 14_000_000
       if (pw * ph > MAX) { const s = Math.sqrt(MAX / (pw * ph)); pw *= s; ph *= s }
       const canvas = document.createElement('canvas')
       renderPoster(canvas, pw, ph, data, mapOptions)
-      const base = `${BRAND.slug}-${config.kind === 'meteor' ? shower.id : `${config.kind}-eclipse`}-${new Date(moment).toISOString().slice(0, 10)}`
-      if (kind === 'png') {
-        const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
-        if (!blob) return
-        const a = document.createElement('a')
-        a.href = URL.createObjectURL(blob); a.download = `${base}.png`; a.click()
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-      } else {
-        const { jsPDF } = await import('jspdf')
-        const doc = new jsPDF({ unit: 'mm', format: [paper.w, paper.h], orientation: paper.w > paper.h ? 'landscape' : 'portrait', compress: true })
-        doc.setProperties({ title: mapOptions.title || 'Sky event', creator: BRAND.name })
-        doc.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, paper.w, paper.h, undefined, 'FAST')
-        doc.save(`${base}.pdf`)
-      }
+      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
+      if (!blob) return
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob); a.download = `${base}.png`; a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000)
     } finally { setExporting(null) }
   }
 

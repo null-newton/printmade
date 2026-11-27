@@ -9,6 +9,7 @@ import { BrandMark } from '../../components/BrandMark'
 import { PlaceSearch } from '../../components/PlaceSearch'
 import { AutoText, Field, Section, Segmented, Switch } from '../../components/controls'
 import { BRAND } from '../../lib/brand'
+import { downloadVectorPdf } from '../shared/vectorPdf'
 import { MOCKUP_STYLE, PAPERS, type Mockup } from '../print'
 import { moonPhase } from '../star-map/astro'
 import { FONTS, THEMES, loadPosterFonts, type Palette } from '../star-map/render'
@@ -192,25 +193,21 @@ export function Studio() {
     setExporting(kind)
     try {
       await new Promise((r) => setTimeout(r, 30))
+      const base = `${BRAND.slug}-moon-calendar-${config.span === 'year' ? year : config.date.slice(0, 7)}`
+      if (kind === 'pdf') {
+        await downloadVectorPdf({ draw: (c, w, h) => renderCalendar(c, w, h, options), paper, dpi: config.dpi, title: options.title || 'Moon calendar', fileName: base })
+        return
+      }
       let pw = (paper.w / 25.4) * config.dpi, ph = (paper.h / 25.4) * config.dpi
       const MAX = 14_000_000
       if (pw * ph > MAX) { const s = Math.sqrt(MAX / (pw * ph)); pw *= s; ph *= s }
       const canvas = document.createElement('canvas')
       renderCalendar(canvas, pw, ph, options)
-      const base = `${BRAND.slug}-moon-calendar-${config.span === 'year' ? year : config.date.slice(0, 7)}`
-      if (kind === 'png') {
-        const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
-        if (!blob) return
-        const a = document.createElement('a')
-        a.href = URL.createObjectURL(blob); a.download = `${base}.png`; a.click()
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-      } else {
-        const { jsPDF } = await import('jspdf')
-        const doc = new jsPDF({ unit: 'mm', format: [paper.w, paper.h], orientation: paper.w > paper.h ? 'landscape' : 'portrait', compress: true })
-        doc.setProperties({ title: options.title || 'Moon calendar', creator: BRAND.name })
-        doc.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, paper.w, paper.h, undefined, 'FAST')
-        doc.save(`${base}.pdf`)
-      }
+      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
+      if (!blob) return
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob); a.download = `${base}.png`; a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000)
     } finally { setExporting(null) }
   }
 
