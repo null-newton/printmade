@@ -259,14 +259,14 @@ export function Studio() {
   return (
     <div className="flex min-h-screen flex-col lg:h-screen">
       {/* ---------- top bar ---------- */}
-      <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line bg-paper/90 px-3 backdrop-blur sm:gap-3 sm:px-6">
         <BrandMark current="star-map" />
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <span className={`hidden items-center gap-1.5 text-xs lg:flex ${saveState.cls}`}>{saveState.icon}{saveState.text}</span>
           <LanguageSwitch />
           <AccountMenu onLogin={() => setAuthOpen('login')} />
           <div ref={exportRef} className="relative">
-            <button type="button" onClick={() => (canDownload ? setExportOpen(!exportOpen) : setAuthOpen('download'))} disabled={!data || auth.loading} className="btn-ink">{canDownload ? <Download className="size-4" /> : <Lock className="size-4" />}<span className="hidden sm:inline">{t.download}</span></button>
+            <button type="button" onClick={() => (canDownload ? setExportOpen(!exportOpen) : setAuthOpen('download'))} disabled={!data || auth.loading} className="btn-ink px-3.5 sm:px-5">{canDownload ? <Download className="size-4" /> : <Lock className="size-4" />}<span className="hidden sm:inline">{t.download}</span></button>
             {exportOpen && (
               <div className="absolute right-0 top-12 z-40 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-5 shadow-2xl">
                 <h2 className="font-display text-2xl leading-none">{t.exportTitle}</h2>

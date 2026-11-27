@@ -161,11 +161,11 @@ export function AccountMenu({ onLogin }: { onLogin: () => void }) {
     return () => document.removeEventListener('mousedown', close)
   }, [open])
 
-  if (!user) return <button type="button" onClick={onLogin} className="btn-ghost">{t.login}</button>
+  if (!user) return <button type="button" onClick={onLogin} aria-label={t.login} className="btn-ghost shrink-0 px-2.5 sm:px-4"><UserRound className="size-4 sm:hidden" /><span className="hidden sm:inline">{t.login}</span></button>
   return (
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen(!open)} aria-label={user.email ?? 'Account'}
-        className="flex size-10 items-center justify-center rounded-full border border-line bg-white text-sm font-semibold uppercase text-ink hover:border-ink/40">
+        className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-white text-sm font-semibold uppercase text-ink hover:border-ink/40 sm:size-10">
         {user.email?.[0] ?? <UserRound className="size-4" />}
       </button>
       {open && (
@@ -183,11 +183,15 @@ export function AccountMenu({ onLogin }: { onLogin: () => void }) {
 
 export function LanguageSwitch() {
   const { lang, setLang } = useLang()
-  return (
-    <div className="flex rounded-full border border-line bg-white p-0.5 text-xs font-semibold">
+  const other = lang === 'en' ? 'nl' : 'en'
+  return <>
+    {/* phones: one small button that switches to the other language */}
+    <button type="button" onClick={() => setLang(other)} aria-label={other === 'nl' ? 'Nederlands' : 'English'}
+      className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-white text-xs font-semibold uppercase text-muted hover:text-ink sm:hidden">{other}</button>
+    <div className="hidden rounded-full border border-line bg-white p-0.5 text-xs font-semibold sm:flex">
       {(['en', 'nl'] as const).map((l) => (
         <button key={l} type="button" onClick={() => setLang(l)} className={`rounded-full px-2.5 py-1 uppercase transition ${lang === l ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}>{l}</button>
       ))}
     </div>
-  )
+  </>
 }
