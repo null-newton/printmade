@@ -29,6 +29,13 @@ export const POSTER_TYPES: PosterType[] = [
     description: { en: 'Every phase of the moon for a year or a month, with your date circled.', nl: 'Elke maanfase van een jaar of een maand, met jouw datum omcirkeld.' },
     component: lazy(() => import('./moon-calendar/Studio').then((m) => ({ default: m.Studio }))),
   },
+  {
+    id: 'solar-system',
+    appId: 'solar-system',
+    name: { en: 'Planet alignment', nl: 'Planetenstand' },
+    description: { en: 'The solar system from above, every planet where it stood on your date.', nl: 'Het zonnestelsel van bovenaf, elke planeet waar ze stond op jouw datum.' },
+    component: lazy(() => import('./solar-system/Studio').then((m) => ({ default: m.Studio }))),
+  },
 ]
 
 export const posterType = (id: string) => POSTER_TYPES.find((p) => p.id === id)

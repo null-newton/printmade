@@ -86,6 +86,8 @@ const PLANETS: Record<string, { el: Elements; rate: Elements }> = {
   Mars: { el: [1.52371034, 0.0933941, 1.84969142, -4.55343205, -23.94362959, 49.55953891], rate: [0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343] },
   Jupiter: { el: [5.202887, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909], rate: [-0.00011607, -0.00013253, -0.00183714, 3034.74612775, 0.21252668, 0.20469106] },
   Saturn: { el: [9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448], rate: [-0.0012506, -0.00050991, 0.00193609, 1222.49362201, -0.41897216, -0.28867794] },
+  Uranus: { el: [19.18916464, 0.04725744, 0.77263783, 313.23810451, 170.9542763, 74.01692503], rate: [-0.00196176, -0.00004397, -0.00242939, 428.48202785, 0.40805281, 0.04240589] },
+  Neptune: { el: [30.06992276, 0.00859048, 1.77004347, -55.12002969, 44.96476227, 131.78422574], rate: [0.00026291, 0.00005105, 0.00035372, 218.45945325, -0.32241464, -0.00508664] },
 }
 
 function heliocentric(name: string, t: number): [number, number, number] {
@@ -102,6 +104,31 @@ function heliocentric(name: string, t: number): [number, number, number] {
     (cw * sO + sw * cO * ci) * xp + (-sw * sO + cw * cO * ci) * yp,
     sw * si * xp + cw * si * yp,
   ]
+}
+
+export const SOLAR_PLANETS = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'] as const
+export type SolarPlanet = (typeof SOLAR_PLANETS)[number]
+
+export interface HelioBody {
+  name: SolarPlanet
+  /** heliocentric ecliptic longitude (J2000), degrees 0–360 from the vernal equinox */
+  lon: number
+  /** distance from the Sun, AU */
+  r: number
+  /** mean distance (semi-major axis), AU */
+  a: number
+  /** orbital period, days */
+  period: number
+}
+
+/** Where each planet is around the Sun at a UTC instant, seen from above the ecliptic. */
+export function heliocentricPositions(ms: number): HelioBody[] {
+  const t = (julianDay(ms) - 2451545) / 36525
+  return SOLAR_PLANETS.map((name) => {
+    const [x, y, z] = heliocentric(name, t)
+    const { el, rate } = PLANETS[name]
+    return { name, lon: norm360(Math.atan2(y, x) * DEG), r: Math.hypot(x, y, z), a: el[0], period: (360 / rate[3]) * 36525 }
+  })
 }
 
 function eclipticToEquatorial(x: number, y: number, z: number) {

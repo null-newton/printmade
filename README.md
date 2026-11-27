@@ -5,6 +5,9 @@ Generated, print-ready posters, exported as PDF or PNG:
 - **Star map** (`#/star-map`): the night sky for any place and moment.
 - **Moon calendar** (`#/moon-calendar`): every phase of the moon for a year or a
   month, with one date circled. It reuses the star map's astronomy, themes and fonts.
+- **Planet alignment** (`#/solar-system`): the solar system seen from above, each
+  planet at its heliocentric longitude for a chosen date, with an optional zodiac ring.
+  It uses the same planet engine (`heliocentricPositions` in `star-map/astro.ts`).
 
 Printmade shares Toolbox's Supabase project: the same login, terms
 acceptance, access rules and saved settings. A star map design saved here
@@ -26,7 +29,8 @@ Without Supabase credentials the studio still works, and designs are kept in the
   poster type's `appId`. Each `appId` needs a row in `public.app_rules`; the star
   map's row comes from Toolbox's `202611270001_star_map.sql` migration.
   The moon calendar (`moon-calendar`) still needs its row: until it exists, logged-in
-  users' moon calendar settings are not saved to their account.
+  users' moon calendar settings are not saved to their account. The same goes for
+  the planet alignment poster (`solar-system`).
 - **Auth → URL Configuration:** add this site's URL (and `http://localhost:5174`
   for development) to **Redirect URLs**. Otherwise confirmation emails for sign-ups
   made here send people back to Toolbox's Site URL.
