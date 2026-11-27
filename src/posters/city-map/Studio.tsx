@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { useCloudConfig } from '../../hooks/useCloudConfig'
 import { useLang, useT } from '../../i18n/LanguageContext'
-import { Field, Section, Segmented, Slider, Switch } from '../../components/controls'
+import { AutoText, Field, Section, Segmented, Slider, Switch } from '../../components/controls'
 import { PlaceSearch } from '../../components/PlaceSearch'
 import { PAPERS } from '../print'
 import { FONTS } from '../star-map/render'
@@ -22,7 +22,7 @@ const STR = {
     placeTitle: 'Your place', placeLead: 'A home, a first date, a wedding venue. The map is centred on it.',
     radius: 'Map size', radiusFmt: (km: number) => `${(km * 2).toFixed(km < 2.5 ? 1 : 0)} km across`,
     detailNote: { full: 'Every street and footpath.', streets: 'Streets; footpaths left out at this size.', major: 'Main roads only at this size.' } as Record<Detail, string>,
-    textTitle: 'The words', textLead: 'Leave the title empty to use the place\'s name.',
+    textTitle: 'The words', textLead: 'Title and second line follow the place until you change them. An emptied field is left off the poster.',
     title: 'Title', subtitle: 'Dedication', subtitlePh: 'Where it all began', country: 'Second line', showCountry: 'Show second line', showCoords: 'Show coordinates',
     layout: 'Layout', poster: 'With text', mapOnly: 'Map only', frame: 'Fine border on the poster',
     styleTitle: 'The look', theme: 'Theme', font: 'Typeface', format: 'Format', shape: 'Map shape', rect: 'Rectangle', circle: 'Circle', full: 'Edge to edge', border: 'Line around the map',
@@ -37,7 +37,7 @@ const STR = {
     placeTitle: 'Jouw plek', placeLead: 'Een thuis, een eerste date, een trouwlocatie. De kaart staat erop gecentreerd.',
     radius: 'Grootte van de kaart', radiusFmt: (km: number) => `${(km * 2).toFixed(km < 2.5 ? 1 : 0).replace('.', ',')} km breed`,
     detailNote: { full: 'Elke straat en elk voetpad.', streets: 'Straten; voetpaden vallen weg op deze grootte.', major: 'Alleen hoofdwegen op deze grootte.' } as Record<Detail, string>,
-    textTitle: 'De woorden', textLead: 'Laat de titel leeg om de naam van de plek te gebruiken.',
+    textTitle: 'De woorden', textLead: 'Titel en tweede regel volgen de plek tot je ze aanpast. Een leeggemaakt veld komt niet op de poster.',
     title: 'Titel', subtitle: 'Opdracht', subtitlePh: 'Waar het allemaal begon', country: 'Tweede regel', showCountry: 'Tweede regel tonen', showCoords: 'Coördinaten tonen',
     layout: 'Opmaak', poster: 'Met tekst', mapOnly: 'Alleen kaart', frame: 'Fijne rand op de poster',
     styleTitle: 'De look', theme: 'Thema', font: 'Lettertype', format: 'Formaat', shape: 'Vorm van de kaart', rect: 'Rechthoek', circle: 'Cirkel', full: 'Tot de rand', border: 'Lijn rond de kaart',
@@ -93,7 +93,7 @@ export function Studio() {
   const fontsReady = usePosterFonts()
   const { config, setConfig, loading, saving, error } = useCloudConfig(APP_ID, {
     place: 'Brussels, Belgium', lat: 50.8467, lon: 4.3525, tz: 'Europe/Brussels', radius: 2,
-    title: '', subtitle: '', country: '', showCountry: true, showCoords: true,
+    titleText: null as string | null, subtitle: '', countryText: null as string | null, showCountry: true, showCoords: true,
     layout: 'poster' as 'poster' | 'map', frame: false, shape: 'rect' as Shape, border: false,
     theme: 'minimal', font: 'montserrat', colors: {} as Partial<MapPalette>,
     water: true, green: true, rails: true, paths: true, buildings: false, weight: 1, marker: 'pin' as Marker,
@@ -119,9 +119,9 @@ export function Studio() {
     shape: config.shape, poster: config.layout === 'poster', frame: config.frame, border: config.border,
     palette: { ...theme.palette, ...config.colors }, font: config.font,
     water: config.water, green: config.green, rails: config.rails, paths: config.paths, buildings, weight: config.weight, marker: config.marker,
-    title: config.title.trim() || city, subtitle: config.subtitle,
+    title: config.titleText ?? city, subtitle: config.subtitle,
     lines: [
-      config.showCountry ? (config.country || rest.join(', ')) : '',
+      config.showCountry ? (config.countryText ?? rest.join(', ')) : '',
       config.showCoords ? `${dms(config.lat, 'N', lang === 'nl' ? 'Z' : 'S')}  ${dms(config.lon, lang === 'nl' ? 'O' : 'E', 'W')}` : '',
     ],
   }), [map.data, config, radius, buildings, theme, city, rest, lang])
@@ -143,7 +143,7 @@ export function Studio() {
             <h2 className="font-display text-3xl leading-none">{t.placeTitle}</h2>
             <p className="mt-2 text-sm text-muted">{t.placeLead}</p>
           </div>
-          <PlaceSearch value={config} zones={zones} onPick={(p) => setConfig((c) => ({ ...c, ...p, country: '' }))} />
+          <PlaceSearch value={config} zones={zones} onPick={(p) => setConfig((c) => ({ ...c, ...p }))} />
           <Slider label={t.radius} value={radius} min={0.4} max={15} step={0.1} onChange={(v) => set('radius', v)} format={(v) => t.radiusFmt(v)} />
           <p className="-mt-2 text-xs text-muted">{t.detailNote[detail]}</p>
         </Section>
@@ -156,9 +156,9 @@ export function Studio() {
             <h2 className="font-display text-3xl leading-none">{t.textTitle}</h2>
             <p className="mt-2 text-sm text-muted">{t.textLead}</p>
           </div>
-          <Field label={t.title}><input value={config.title} onChange={(e) => set('title', e.target.value)} placeholder={city} maxLength={60} className="field font-display text-lg" /></Field>
+          <Field label={t.title}><AutoText value={config.titleText} auto={city} onChange={(v) => set('titleText', v)} maxLength={60} className="field font-display text-lg" /></Field>
           <Field label={t.subtitle}><input value={config.subtitle} onChange={(e) => set('subtitle', e.target.value)} placeholder={t.subtitlePh} maxLength={90} className="field" /></Field>
-          <Field label={t.country}><input value={config.country} onChange={(e) => set('country', e.target.value)} placeholder={rest.join(', ')} maxLength={80} className="field" /></Field>
+          <Field label={t.country}><AutoText value={config.countryText} auto={rest.join(', ')} onChange={(v) => set('countryText', v)} /></Field>
           <div className="divide-y divide-line rounded-xl border border-line bg-white px-4">
             <Switch checked={config.showCountry} onChange={(v) => set('showCountry', v)}>{t.showCountry}</Switch>
             <Switch checked={config.showCoords} onChange={(v) => set('showCoords', v)}>{t.showCoords}</Switch>
@@ -228,7 +228,7 @@ export function Studio() {
   return (
     <PosterStudio appId={APP_ID} config={config} setConfig={setConfig} loading={loading} saving={saving} error={error}
       steps={steps} draw={draw} ready={!!map.data && !map.loading} loadingText={t.loading} background={palette.bg}
-      momentKeys={['place', 'lat', 'lon', 'tz', 'radius', 'title', 'subtitle', 'country', 'showCountry', 'showCoords']}
+      momentKeys={['place', 'lat', 'lon', 'tz', 'radius', 'titleText', 'subtitle', 'countryText', 'showCountry', 'showCoords']}
       fileName={`city-map-${city.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'map'}`} pdfTitle={options.title || 'City map'}
       footer={map.data ? t.footer(streets) : null}
       status={map.loading ? <><Loader2 className="size-3.5 animate-spin" />{t.fetching}</> : map.error ? <><AlertTriangle className="size-3.5 text-rose-700" />{t.failed}</> : null} />

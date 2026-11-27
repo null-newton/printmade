@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, FileUp, Loader2, X } from 'lucide-react'
 import { useCloudConfig } from '../../hooks/useCloudConfig'
 import { useLang, useT } from '../../i18n/LanguageContext'
-import { Field, Section, Segmented, Slider, Switch } from '../../components/controls'
+import { AutoText, Field, Section, Segmented, Slider, Switch } from '../../components/controls'
 import { PAPERS } from '../print'
 import { FONTS } from '../star-map/render'
 import { PaperSelect, PosterStudio, ThemeGrid, type Preset } from '../shared/PosterStudio'
@@ -21,7 +21,7 @@ const STR = {
     upload: 'Choose a GPX file', drop: 'or drop it here', demo: 'Showing a demo route until you add yours.', badFile: 'That file has no track or route points.', remove: 'Remove route',
     distance: 'Distance', gain: 'Climb', duration: 'Time', high: 'Highest point', start: 'Started',
     units: 'Units', km: 'Kilometres', mi: 'Miles',
-    textTitle: 'The words', textLead: 'Leave the title empty to use the route\'s name.',
+    textTitle: 'The words', textLead: 'Title and date line come from your GPX file until you change them. An emptied field is left off the poster.',
     title: 'Title', subtitle: 'Dedication', subtitlePh: 'First marathon', when: 'Date line', whenPh: 'e.g. Brussels Marathon · 1 October 2026',
     showWhen: 'Show date line', showStats: 'Show distance, climb & time',
     layout: 'Layout', poster: 'With text', mapOnly: 'Map only', frame: 'Fine border on the poster',
@@ -39,7 +39,7 @@ const STR = {
     upload: 'Kies een GPX-bestand', drop: 'of sleep het hierheen', demo: 'Je ziet een voorbeeldroute tot je de jouwe toevoegt.', badFile: 'Dat bestand bevat geen route- of trackpunten.', remove: 'Route verwijderen',
     distance: 'Afstand', gain: 'Klimmen', duration: 'Tijd', high: 'Hoogste punt', start: 'Gestart',
     units: 'Eenheden', km: 'Kilometer', mi: 'Mijl',
-    textTitle: 'De woorden', textLead: 'Laat de titel leeg om de naam van de route te gebruiken.',
+    textTitle: 'De woorden', textLead: 'Titel en datumregel komen uit je GPX-bestand tot je ze aanpast. Een leeggemaakt veld komt niet op de poster.',
     title: 'Titel', subtitle: 'Opdracht', subtitlePh: 'Eerste marathon', when: 'Datumregel', whenPh: 'bv. Marathon van Brussel · 1 oktober 2026',
     showWhen: 'Datumregel tonen', showStats: 'Afstand, klimmen en tijd tonen',
     layout: 'Opmaak', poster: 'Met tekst', mapOnly: 'Alleen kaart', frame: 'Fijne rand op de poster',
@@ -133,7 +133,7 @@ export function Studio() {
   const { config, setConfig, loading, saving, error } = useCloudConfig(APP_ID, {
     track: null as Track | null,
     units: 'km' as 'km' | 'mi',
-    title: '', subtitle: '', when: '', showWhen: true, showStats: true,
+    titleText: null as string | null, subtitle: '', whenText: null as string | null, showWhen: true, showStats: true,
     layout: 'poster' as 'poster' | 'map', frame: false, shape: 'rect' as Shape, border: false,
     theme: 'minimal', font: 'montserrat', colors: {} as Partial<MapPalette>,
     background: 'contours' as RouteOptions['background'], profile: true, markers: true, routeWidth: 1, weight: 1,
@@ -173,8 +173,8 @@ export function Studio() {
     track, streets: streets.data, elev: elev.data, grid, background,
     shape: config.shape, poster: config.layout === 'poster', frame: config.frame, border: config.border, profile: config.profile, markers: config.markers,
     palette: { ...theme.palette, ...config.colors }, font: config.font, routeWidth: config.routeWidth, weight: config.weight, interval,
-    title: config.title.trim() || track.name || t.defaultTitle, subtitle: config.subtitle,
-    lines: [config.showWhen ? (config.when || startText) : '', config.showStats ? statLine : ''],
+    title: config.titleText ?? (track.name || t.defaultTitle), subtitle: config.subtitle,
+    lines: [config.showWhen ? (config.whenText ?? startText) : '', config.showStats ? statLine : ''],
   }), [track, streets.data, elev.data, grid, background, config, theme, interval, t.defaultTitle, startText, statLine])
 
   const draw = useCallback((c: HTMLCanvasElement, w: number, h: number, wm?: string) => { void fontsReady; renderRoute(c, w, h, options, wm) }, [options, fontsReady])
@@ -189,7 +189,7 @@ export function Studio() {
     try {
       const tr = parseGpx(await file.text(), file.name.replace(/\.gpx$/i, '').replace(/[_-]+/g, ' '))
       setBadFile(false)
-      setConfig((c) => ({ ...c, track: tr, title: '', when: '' }))
+      setConfig((c) => ({ ...c, track: tr, titleText: null, whenText: null }))
     } catch { setBadFile(true) }
   }
 
@@ -237,9 +237,9 @@ export function Studio() {
             <h2 className="font-display text-3xl leading-none">{t.textTitle}</h2>
             <p className="mt-2 text-sm text-muted">{t.textLead}</p>
           </div>
-          <Field label={t.title}><input value={config.title} onChange={(e) => set('title', e.target.value)} placeholder={track.name || t.defaultTitle} maxLength={60} className="field font-display text-lg" /></Field>
+          <Field label={t.title}><AutoText value={config.titleText} auto={track.name || t.defaultTitle} onChange={(v) => set('titleText', v)} maxLength={60} className="field font-display text-lg" /></Field>
           <Field label={t.subtitle}><input value={config.subtitle} onChange={(e) => set('subtitle', e.target.value)} placeholder={t.subtitlePh} maxLength={90} className="field" /></Field>
-          <Field label={t.when}><input value={config.when} onChange={(e) => set('when', e.target.value)} placeholder={startText || t.whenPh} maxLength={80} className="field" /></Field>
+          <Field label={t.when}><AutoText value={config.whenText} auto={startText} onChange={(v) => set('whenText', v)} placeholder={t.whenPh} /></Field>
           <div className="divide-y divide-line rounded-xl border border-line bg-white px-4">
             <Switch checked={config.showWhen} onChange={(v) => set('showWhen', v)}>{t.showWhen}</Switch>
             <Switch checked={config.showStats} onChange={(v) => set('showStats', v)}>{t.showStats}</Switch>
@@ -308,7 +308,7 @@ export function Studio() {
   return (
     <PosterStudio appId={APP_ID} config={config} setConfig={setConfig} loading={loading} saving={saving} error={error}
       steps={steps} draw={draw} ready={!loadingBg || (!!loadingBg.data && !loadingBg.loading)} loadingText={t.loading} background={palette.bg}
-      momentKeys={['track', 'title', 'subtitle', 'when', 'showWhen', 'showStats']}
+      momentKeys={['track', 'titleText', 'subtitle', 'whenText', 'showWhen', 'showStats']}
       fileName={`route-${(options.title || 'route').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} pdfTitle={options.title || 'Route'}
       footer={statLine}
       status={loadingBg?.loading ? <><Loader2 className="size-3.5 animate-spin" />{background === 'streets' ? t.fetchingStreets : t.fetchingElevation}</> : loadingBg?.error ? <><AlertTriangle className="size-3.5 text-rose-700" />{t.failed}</> : null} />

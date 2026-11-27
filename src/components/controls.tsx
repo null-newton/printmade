@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useT } from '../i18n/LanguageContext'
 
 export function Field({ label, hint, children }: { label: ReactNode; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -52,5 +53,29 @@ export function Slider({ label, value, min, max, step, onChange, format }: { lab
       <span className="flex items-baseline justify-between"><span className="eyebrow">{label}</span><span className="text-xs tabular-nums text-muted">{format ? format(value) : value}</span></span>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-2 w-full" />
     </label>
+  )
+}
+
+const AUTO_STR = { en: { reset: 'Use' }, nl: { reset: 'Gebruik' } }
+
+/**
+ * A text that follows the place or event until edited. `value` null means
+ * automatic: the field shows `auto` as its real content. Edited text is kept as is,
+ * and an emptied field stays empty, so nothing is printed for it. A link brings the
+ * automatic text back.
+ */
+export function AutoText({ value, auto, onChange, className = 'field', maxLength = 80, placeholder }: {
+  value: string | null; auto: string; onChange: (v: string | null) => void; className?: string; maxLength?: number; placeholder?: string
+}) {
+  const t = useT(AUTO_STR)
+  return (
+    <>
+      <input value={value ?? auto} onChange={(e) => onChange(e.target.value)} maxLength={maxLength} placeholder={placeholder} className={className} />
+      {value !== null && value !== auto && auto && (
+        <button type="button" onClick={() => onChange(null)} className="mt-1.5 block max-w-full truncate text-left text-xs font-medium text-brass hover:text-ink">
+          {t.reset} “{auto}”
+        </button>
+      )}
+    </>
   )
 }

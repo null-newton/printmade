@@ -6,7 +6,7 @@ import { useMockup } from '../../hooks/useMockup'
 import { useCloudConfig } from '../../hooks/useCloudConfig'
 import { useLang, useT } from '../../i18n/LanguageContext'
 import { BrandMark } from '../../components/BrandMark'
-import { Field, Section, Segmented, Slider, Switch } from '../../components/controls'
+import { AutoText, Field, Section, Segmented, Slider, Switch } from '../../components/controls'
 import { PlaceSearch } from '../../components/PlaceSearch'
 import { BRAND } from '../../lib/brand'
 import { MOCKUP_STYLE, PAPERS, type Mockup } from '../print'
@@ -31,7 +31,7 @@ const STR = {
     shower: 'Shower', year: 'Year', peak: 'Peak', bestTime: 'Best moment from here', rate: 'Meteors an hour', moonLight: 'Moonlight', radiantHigh: 'Radiant height',
     perHour: (n: number) => `about ${n}`, moonLit: (p: number, up: boolean) => `${p}% lit · ${up ? 'up' : 'down'}`, parent: 'From comet / asteroid',
     moment: 'Moment', momentHint: 'Slide through the event. The poster shows the sky at this moment.', reset: 'Back to the best moment',
-    textTitle: 'The words', textLead: 'A title, a dedication and the details of the event. Leave the title empty to use the event\'s name.',
+    textTitle: 'The words', textLead: 'A title, a dedication and the details of the event. The title follows the event until you change it; an emptied field is left off the poster.',
     title: 'Title', subtitle: 'Dedication', subtitlePh: 'Emma & Noah', placeLabel: 'Place name',
     showPlace: 'Show place', showDate: 'Show date & time', showDetail: 'Show what was seen', showCoords: 'Show coordinates',
     layout: 'Layout', poster: 'With text', mapOnly: 'Map only', frame: 'Fine border on the poster',
@@ -66,7 +66,7 @@ const STR = {
     shower: 'Zwerm', year: 'Jaar', peak: 'Piek', bestTime: 'Beste moment vanaf hier', rate: 'Meteoren per uur', moonLight: 'Maanlicht', radiantHigh: 'Hoogte radiant',
     perHour: (n: number) => `ongeveer ${n}`, moonLit: (p: number, up: boolean) => `${p}% verlicht · ${up ? 'op' : 'onder'}`, parent: 'Van komeet / planetoïde',
     moment: 'Moment', momentHint: 'Schuif door de gebeurtenis. De poster toont de hemel op dit moment.', reset: 'Terug naar het beste moment',
-    textTitle: 'De woorden', textLead: 'Een titel, een opdracht en de details van de gebeurtenis. Laat de titel leeg om de naam van de gebeurtenis te gebruiken.',
+    textTitle: 'De woorden', textLead: 'Een titel, een opdracht en de details van de gebeurtenis. De titel volgt de gebeurtenis tot je hem aanpast; een leeggemaakt veld komt niet op de poster.',
     title: 'Titel', subtitle: 'Opdracht', subtitlePh: 'Emma & Noah', placeLabel: 'Plaatsnaam',
     showPlace: 'Plaats tonen', showDate: 'Datum en tijd tonen', showDetail: 'Tonen wat er te zien was', showCoords: 'Coördinaten tonen',
     layout: 'Opmaak', poster: 'Met tekst', mapOnly: 'Alleen kaart', frame: 'Fijne rand op de poster',
@@ -97,7 +97,7 @@ type Step = keyof typeof STR.en.steps
 const STEPS: Step[] = ['moment', 'text', 'style', 'sky', 'designs']
 
 interface Preset { id: string; name: string; thumb?: string; withMoment: boolean; settings: Record<string, unknown> }
-const MOMENT_KEYS = ['place', 'lat', 'lon', 'tz', 'kind', 'decade', 'eclipseId', 'shower', 'showerYear', 'shift', 'title', 'subtitle', 'placeLabel', 'showPlace', 'showDate', 'showDetail', 'showCoords']
+const MOMENT_KEYS = ['place', 'lat', 'lon', 'tz', 'kind', 'decade', 'eclipseId', 'shower', 'showerYear', 'shift', 'titleText', 'subtitle', 'placeLabel', 'showPlace', 'showDate', 'showDetail', 'showCoords']
 const UI_KEYS = ['presets', 'mockup']
 
 const PREVIEW_PX = 2000
@@ -116,7 +116,7 @@ export function Studio() {
     place: 'Brussels, Belgium', lat: 50.8503, lon: 4.3517, tz: 'Europe/Brussels',
     kind: 'solar' as Kind, decade: Math.floor(thisYear / 10) * 10, eclipseId: '', showAll: false,
     shower: 'perseids', showerYear: thisYear, shift: 0,
-    title: '', subtitle: '', placeLabel: '', showPlace: true, showDate: true, showDetail: true, showCoords: false,
+    titleText: null as string | null, subtitle: '', placeLabel: '', showPlace: true, showDate: true, showDetail: true, showCoords: false,
     layout: 'poster' as MapOptions['layout'], frame: false,
     theme: 'midnight', font: 'playfair', colors: {} as Partial<Palette>,
     ring: 'double' as MapOptions['ring'], projection: 'equidistant' as MapOptions['projection'],
@@ -220,7 +220,7 @@ export function Studio() {
       constellations: config.constellations, constellationNames: config.constellationNames, starNames: config.starNames,
       planets: config.planets, moon: config.kind === 'meteor' && config.moon, milkyWay: config.milkyWay, grid: config.grid, compass: config.compass, starColors: config.starColors,
       magLimit: config.magLimit, starScale: config.starScale, lineWidth: 1, ring: config.ring, layout: config.layout, frame: config.frame,
-      title: config.title.trim() || eventName, subtitle: config.subtitle, lang,
+      title: config.titleText ?? eventName, subtitle: config.subtitle, lang,
       watermark: canDownload ? undefined : `${BRAND.name.toUpperCase()} · ${t.watermark}`,
       lines: [
         config.showPlace ? (config.placeLabel || config.place) : '',
@@ -460,9 +460,10 @@ export function Studio() {
                     <h2 className="font-display text-3xl leading-none">{t.textTitle}</h2>
                     <p className="mt-2 text-sm text-muted">{t.textLead}</p>
                   </div>
-                  <Field label={t.title}><input value={config.title} onChange={(e) => set('title', e.target.value)} placeholder={eventName} maxLength={60} className="field font-display text-lg" /></Field>
+                  <Field label={t.title}><AutoText value={config.titleText} auto={eventName} onChange={(v) => set('titleText', v)} maxLength={60} className="field font-display text-lg" /></Field>
                   <Field label={t.subtitle}><input value={config.subtitle} onChange={(e) => set('subtitle', e.target.value)} placeholder={t.subtitlePh} maxLength={90} className="field" /></Field>
-                  <Field label={t.placeLabel}><input value={config.placeLabel} onChange={(e) => set('placeLabel', e.target.value)} placeholder={config.place} maxLength={80} className="field" /></Field>
+                  <Field label={t.placeLabel}><AutoText value={config.placeLabel || (config.showPlace ? null : '')} auto={config.place}
+                    onChange={(v) => setConfig((c) => ({ ...c, placeLabel: v === null || v === c.place ? '' : v, showPlace: v !== '' }))} /></Field>
                   <div className="divide-y divide-line rounded-xl border border-line bg-white px-4">
                     <Switch checked={config.showPlace} onChange={(v) => set('showPlace', v)}>{t.showPlace}</Switch>
                     <Switch checked={config.showDate} onChange={(v) => set('showDate', v)}>{t.showDate}</Switch>

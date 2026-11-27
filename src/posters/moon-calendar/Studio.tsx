@@ -7,7 +7,7 @@ import { useCloudConfig } from '../../hooks/useCloudConfig'
 import { useLang, useT } from '../../i18n/LanguageContext'
 import { BrandMark } from '../../components/BrandMark'
 import { PlaceSearch } from '../../components/PlaceSearch'
-import { Field, Section, Segmented, Switch } from '../../components/controls'
+import { AutoText, Field, Section, Segmented, Switch } from '../../components/controls'
 import { BRAND } from '../../lib/brand'
 import { MOCKUP_STYLE, PAPERS, type Mockup } from '../print'
 import { moonPhase } from '../star-map/astro'
@@ -345,7 +345,8 @@ export function Studio() {
                   </div>
                   <Field label={t.title}><input value={config.title} onChange={(e) => set('title', e.target.value)} maxLength={60} className="field font-display text-lg" /></Field>
                   <Field label={t.subtitle}><input value={config.subtitle} onChange={(e) => set('subtitle', e.target.value)} placeholder={t.subtitlePh} maxLength={90} className="field" /></Field>
-                  <Field label={t.placeLabel}><input value={config.placeLabel} onChange={(e) => set('placeLabel', e.target.value)} placeholder={config.place} maxLength={80} className="field" /></Field>
+                  <Field label={t.placeLabel}><AutoText value={config.placeLabel || (config.showPlace ? null : '')} auto={config.place}
+                    onChange={(v) => setConfig((c) => ({ ...c, placeLabel: v === null || v === c.place ? '' : v, showPlace: v !== '' }))} /></Field>
                   <div className="divide-y divide-line rounded-xl border border-line bg-white px-4">
                     <Switch checked={config.showPlace} onChange={(v) => set('showPlace', v)}>{t.showPlace}</Switch>
                     <Switch checked={config.showDate} onChange={(v) => set('showDate', v)}>{t.showDate}</Switch>
