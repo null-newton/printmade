@@ -9,13 +9,13 @@ import { QuantityStepper, ShopShell, Steps } from './ui'
 
 const STR = {
   en: {
-    title: 'Your cart', empty: 'Your cart is empty', emptyLead: 'Design a poster, then choose “Order print” to add it here.', browse: 'Browse posters',
+    title: 'Your cart', empty: 'Your cart is empty', emptyLead: 'Design a product, then choose “Order print” to add it here.', browse: 'Browse products',
     edit: 'Edit design', remove: 'Remove', summary: 'Summary', subtotal: 'Subtotal', shipping: 'Shipping', shipTo: 'Ship to', total: 'Total',
     checkout: 'Checkout', vat: 'Prices include VAT.', perks: ['Printed on demand, usually ships in 3–5 working days', 'Secure payment with iDEAL, card or Bancontact'],
     orders: 'Your orders', prints: (n: number) => `${n} ${n === 1 ? 'print' : 'prints'}`,
   },
   nl: {
-    title: 'Je winkelmand', empty: 'Je winkelmand is leeg', emptyLead: 'Ontwerp een poster en kies “Print bestellen” om hem hier toe te voegen.', browse: 'Posters bekijken',
+    title: 'Je winkelmand', empty: 'Je winkelmand is leeg', emptyLead: 'Ontwerp een product en kies “Print bestellen” om het hier toe te voegen.', browse: 'Producten bekijken',
     edit: 'Ontwerp aanpassen', remove: 'Verwijderen', summary: 'Overzicht', subtotal: 'Subtotaal', shipping: 'Verzending', shipTo: 'Verzenden naar', total: 'Totaal',
     checkout: 'Afrekenen', vat: 'Prijzen inclusief btw.', perks: ['Op aanvraag gedrukt, meestal verzonden binnen 3–5 werkdagen', 'Veilig betalen met iDEAL, kaart of Bancontact'],
     orders: 'Je bestellingen', prints: (n: number) => `${n} ${n === 1 ? 'print' : 'prints'}`,

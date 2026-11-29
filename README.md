@@ -120,6 +120,15 @@ default) a mock stands in, including a test payment page at `#/pay/<id>`. Still 
 API client id/secret, a `print-files` storage bucket, a Print API webhook, and the real Print API
 product ids in `printApiProductId`.
 
+## Terms and privacy
+
+Printmade has its own Terms of Sale & Use (`#/terms`) and Privacy Policy (`#/privacy`), in English
+and Dutch, in `src/legal/content.ts`. They cover the site and the print shop (Belgian consumer law:
+no right of withdrawal for personalised goods, two-year legal guarantee). Footers and checkout link
+to them. Sign-up and the terms dialog still link to Toolbox's account terms, because that is what
+the shared account accepts and records. Fill in `BUSINESS.address` and `BUSINESS.enterpriseNumber`
+before taking real orders.
+
 ## Run it
 
 ```sh

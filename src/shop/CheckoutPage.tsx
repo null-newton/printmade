@@ -3,7 +3,6 @@ import { ArrowLeft, Loader2, Lock } from 'lucide-react'
 import { useAuth } from '../auth/auth-context'
 import { Switch } from '../components/controls'
 import { useLang, useT } from '../i18n/LanguageContext'
-import { LEGAL } from '../lib/supabase'
 import { posterType } from '../posters/registry'
 import { SHOP_BACKEND, shopApi, siteUrl, type Address } from './api'
 import { lineTotal, subtotal, useCart } from './cart'
@@ -153,7 +152,7 @@ export function CheckoutPage() {
 
   if (items.length === 0) return (
     <ShopShell narrow>
-      <p className="rounded-2xl border border-line bg-card px-6 py-12 text-center text-muted">{t.empty} <a href="#/" className="font-medium text-ink underline">{lang === 'nl' ? 'Naar de posters' : 'Go to the posters'}</a></p>
+      <p className="rounded-2xl border border-line bg-card px-6 py-12 text-center text-muted">{t.empty} <a href="#/" className="font-medium text-ink underline">{lang === 'nl' ? 'Naar de producten' : 'Go to the products'}</a></p>
     </ShopShell>
   )
 
@@ -194,8 +193,8 @@ export function CheckoutPage() {
             <label className="flex items-start gap-3">
               <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4 accent-ink" />
               <span>{t.terms(
-                <a href={LEGAL.terms} target="_blank" rel="noreferrer" className="underline hover:text-brass">{t.termsLink}</a>,
-                <a href={LEGAL.privacy} target="_blank" rel="noreferrer" className="underline hover:text-brass">{t.privacyLink}</a>,
+                <a href="#/terms" target="_blank" rel="noreferrer" className="underline hover:text-brass">{t.termsLink}</a>,
+                <a href="#/privacy" target="_blank" rel="noreferrer" className="underline hover:text-brass">{t.privacyLink}</a>,
               )}</span>
             </label>
           </section>

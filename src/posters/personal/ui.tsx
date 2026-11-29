@@ -10,14 +10,14 @@ const STR = {
     styleTitle: 'The look', theme: 'Theme', font: 'Typeface', format: 'Format',
     colors: 'Custom colours', resetColors: 'Reset to theme',
     textTitle: 'The words', title: 'Title', subtitle: 'Dedication',
-    layout: 'Layout', poster: 'With text', artOnly: 'Artwork only', frame: 'Fine border on the poster',
+    layout: 'Layout', poster: 'With text', artOnly: 'Artwork only', frame: 'Fine border around the design',
     keys: { bg: 'Paper', ink: 'Ink', accent: 'Accent', accent2: 'Second', soft: 'Soft', text: 'Text' },
   },
   nl: {
     styleTitle: 'De look', theme: 'Thema', font: 'Lettertype', format: 'Formaat',
     colors: 'Eigen kleuren', resetColors: 'Terug naar thema',
     textTitle: 'De woorden', title: 'Titel', subtitle: 'Opdracht',
-    layout: 'Opmaak', poster: 'Met tekst', artOnly: 'Alleen het werk', frame: 'Fijne rand op de poster',
+    layout: 'Opmaak', poster: 'Met tekst', artOnly: 'Alleen het werk', frame: 'Fijne rand rond het ontwerp',
     keys: { bg: 'Papier', ink: 'Inkt', accent: 'Accent', accent2: 'Tweede', soft: 'Zacht', text: 'Tekst' },
   },
 }

@@ -9,13 +9,13 @@ const STR = {
   en: {
     login: 'Log in', register: 'Create account', email: 'Email', password: 'Password', confirm: 'Confirm password',
     loginTitle: 'Welcome back', registerTitle: 'Save your designs',
-    loginLead: 'Log in to keep your posters and presets on every device.',
+    loginLead: 'Log in to keep your designs and presets on every device.',
     registerLead: `One account for ${BRAND.name} and Toolbox. Your designs sync between both.`,
     noAccount: 'New here?', haveAccount: 'Already have an account?', wait: 'Please wait…', mismatch: 'Passwords do not match.',
     created: 'Account created. If email confirmation is on, check your inbox before logging in.',
     accept: 'I am 18 or older, agree to the Terms of Service, and acknowledge the Privacy Policy.',
     acceptRequired: 'Please confirm you are 18+ and agree to the Terms.',
-    terms: 'Terms', privacy: 'Privacy', manage: 'Manage account', data: 'Export or delete data', logout: 'Log out',
+    terms: 'Terms', privacy: 'Privacy', accountTerms: 'Account terms', accountPrivacy: 'Account privacy', manage: 'Manage account', data: 'Export or delete data', logout: 'Log out',
     termsTitle: 'Review the account terms', termsLead: 'Accounts are available to adults aged 18 and over. Please read the documents before continuing.',
     agree: 'Agree and continue', suspended: 'This account is suspended. Designs are only kept in this browser.',
     noBackend: 'Accounts are not configured on this site.',
@@ -23,13 +23,13 @@ const STR = {
   nl: {
     login: 'Aanmelden', register: 'Account maken', email: 'E-mail', password: 'Wachtwoord', confirm: 'Bevestig wachtwoord',
     loginTitle: 'Welkom terug', registerTitle: 'Bewaar je ontwerpen',
-    loginLead: 'Meld je aan om je posters en presets op al je toestellen te bewaren.',
+    loginLead: 'Meld je aan om je ontwerpen en presets op al je toestellen te bewaren.',
     registerLead: `Eén account voor ${BRAND.name} en Toolbox. Je ontwerpen synchroniseren tussen beide.`,
     noAccount: 'Nieuw hier?', haveAccount: 'Heb je al een account?', wait: 'Even geduld…', mismatch: 'Wachtwoorden komen niet overeen.',
     created: 'Account aangemaakt. Als e-mailbevestiging aanstaat, controleer dan je inbox voor je aanmeldt.',
     accept: 'Ik ben 18 jaar of ouder, ga akkoord met de gebruiksvoorwaarden en bevestig dat ik het privacybeleid heb gelezen (documenten in het Engels).',
     acceptRequired: 'Bevestig dat je 18+ bent en akkoord gaat met de voorwaarden.',
-    terms: 'Voorwaarden', privacy: 'Privacy', manage: 'Account beheren', data: 'Gegevens exporteren of verwijderen', logout: 'Afmelden',
+    terms: 'Voorwaarden', privacy: 'Privacy', accountTerms: 'Accountvoorwaarden', accountPrivacy: 'Account-privacy', manage: 'Account beheren', data: 'Gegevens exporteren of verwijderen', logout: 'Afmelden',
     termsTitle: 'Controleer de voorwaarden', termsLead: 'Accounts zijn alleen beschikbaar voor personen van 18 jaar en ouder. Lees de Engelstalige documenten voordat je verdergaat.',
     agree: 'Akkoord en doorgaan', suspended: 'Dit account is geschorst. Ontwerpen worden enkel in deze browser bewaard.',
     noBackend: 'Accounts zijn niet ingesteld op deze site.',
@@ -53,12 +53,22 @@ export function Modal({ onClose, children }: { onClose?: () => void; children: R
   )
 }
 
-export function LegalLinks() {
+/**
+ * Links to the legal documents. By default Printmade's own terms of sale and privacy policy
+ * (#/terms, #/privacy); with `account`, the shared Toolbox account terms that sign-ups accept.
+ */
+export function LegalLinks({ account }: { account?: boolean }) {
   const t = useT(STR)
+  if (account) return (
+    <span className="inline-flex gap-4 text-xs text-muted">
+      <a href={LEGAL.terms} target="_blank" rel="noreferrer" className="hover:text-ink">{t.accountTerms}</a>
+      <a href={LEGAL.privacy} target="_blank" rel="noreferrer" className="hover:text-ink">{t.accountPrivacy}</a>
+    </span>
+  )
   return (
     <span className="inline-flex gap-4 text-xs text-muted">
-      <a href={LEGAL.terms} target="_blank" rel="noreferrer" className="hover:text-ink">{t.terms}</a>
-      <a href={LEGAL.privacy} target="_blank" rel="noreferrer" className="hover:text-ink">{t.privacy}</a>
+      <a href="#/terms" className="hover:text-ink">{t.terms}</a>
+      <a href="#/privacy" className="hover:text-ink">{t.privacy}</a>
     </span>
   )
 }
@@ -105,7 +115,7 @@ export function AuthDialog({ initialMode = 'login', reason, onClose }: { initial
               <input type="password" required minLength={6} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="field mt-1.5" /></label>
             <label className="flex items-start gap-2.5 pt-1 text-xs leading-5 text-muted">
               <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 size-4 accent-ink" />
-              <span>{t.accept} <LegalLinks /></span>
+              <span>{t.accept} <LegalLinks account /></span>
             </label>
           </>}
           {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
@@ -134,7 +144,7 @@ export function TermsDialog() {
     <Modal>
       <h2 className="font-display text-3xl leading-tight">{t.termsTitle}</h2>
       <p className="mt-3 text-sm text-muted">{t.termsLead}</p>
-      <div className="mt-4"><LegalLinks /></div>
+      <div className="mt-4"><LegalLinks account /></div>
       <label className="mt-5 flex items-start gap-2.5 text-sm">
         <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 size-4 accent-ink" />{t.accept}
       </label>

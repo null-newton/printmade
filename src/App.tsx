@@ -9,18 +9,19 @@ const CartPage = lazy(() => import('./shop/CartPage').then((m) => ({ default: m.
 const CheckoutPage = lazy(() => import('./shop/CheckoutPage').then((m) => ({ default: m.CheckoutPage })))
 const OrderPage = lazy(() => import('./shop/OrderPages').then((m) => ({ default: m.OrderPage })))
 const OrdersPage = lazy(() => import('./shop/OrderPages').then((m) => ({ default: m.OrdersPage })))
+const LegalPage = lazy(() => import('./legal/LegalPage').then((m) => ({ default: m.LegalPage })))
 const MockPaymentPage = lazy(() => import('./shop/OrderPages').then((m) => ({ default: m.MockPaymentPage })))
 
 type Route = { kind: 'home' } | { kind: 'poster'; type: PosterType } | { kind: 'collection'; collection: Collection }
-  | { kind: 'cart' } | { kind: 'checkout' } | { kind: 'orders' } | { kind: 'order'; id: string } | { kind: 'pay'; id: string }
+  | { kind: 'terms' } | { kind: 'privacy' } | { kind: 'cart' } | { kind: 'checkout' } | { kind: 'orders' } | { kind: 'order'; id: string } | { kind: 'pay'; id: string }
 
 /**
  * #/collection/sky → that collection's page; #/star-map → that poster type;
- * #/cart, #/checkout, #/order/<id>, #/orders, #/pay/<id> (mock payment) → the shop; anything else the home page.
+ * #/terms, #/privacy → Printmade's legal pages; #/cart, #/checkout, #/order/<id>, #/orders, #/pay/<id> (mock payment) → the shop; anything else the home page.
  */
 function currentRoute(): Route {
   const [first, second] = window.location.hash.replace(/^#\/?/, '').split('?')[0].split('/')
-  if (first === 'cart' || first === 'checkout' || first === 'orders') return { kind: first }
+  if (first === 'cart' || first === 'checkout' || first === 'orders' || first === 'terms' || first === 'privacy') return { kind: first }
   if ((first === 'order' || first === 'pay') && second) return { kind: first, id: decodeURIComponent(second) }
   const c = first === 'collection' ? collection(second ?? '') : undefined
   if (c) return { kind: 'collection', collection: c }
@@ -42,6 +43,7 @@ export default function App() {
         <Suspense fallback={<div className="min-h-screen bg-paper" />}>
           {Poster ? <Poster />
             : route.kind === 'collection' ? <CollectionPage key={route.collection.id} collection={route.collection} />
+            : route.kind === 'terms' || route.kind === 'privacy' ? <LegalPage key={route.kind} kind={route.kind} />
             : route.kind === 'cart' ? <CartPage />
             : route.kind === 'checkout' ? <CheckoutPage />
             : route.kind === 'orders' ? <OrdersPage />

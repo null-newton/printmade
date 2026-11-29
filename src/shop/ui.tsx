@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Check, Frame, Loader2, Minus, Plus, ShoppingBag, Truck } from 'lucide-react'
-import { AccountMenu, AuthDialog, LanguageSwitch, TermsDialog } from '../auth/AccountUI'
+import { AccountMenu, AuthDialog, LanguageSwitch, LegalLinks, TermsDialog } from '../auth/AccountUI'
 import { useAuth } from '../auth/auth-context'
 import { BrandMark } from '../components/BrandMark'
 import { Field, Segmented } from '../components/controls'
@@ -16,13 +16,13 @@ import { FRAMES, PRINT_SIZES, PRODUCTS, formatPrice, isPrintSize, sizeLabel, uni
 const STR = {
   en: {
     cart: 'Cart', order: 'Order print', title: 'Order a print', lead: 'Printed on demand and shipped to your door, usually within 3–5 working days.',
-    product: 'Print', frame: 'Frame', size: 'Size', quantity: 'Quantity', notPrintable: 'This size can’t be printed. Pick one of the sizes below; the poster is redrawn to fit.',
+    product: 'Print', frame: 'Frame', size: 'Size', quantity: 'Quantity', notPrintable: 'This size can’t be printed. Pick one of the sizes below; your design is redrawn to fit.',
     add: 'Add to cart', preparing: 'Preparing…', added: 'Added to your cart', viewCart: 'View cart', keep: 'Keep designing', failed: 'The print file could not be prepared. Try again.',
     shipping: 'Plus shipping',
   },
   nl: {
     cart: 'Winkelmand', order: 'Print bestellen', title: 'Een print bestellen', lead: 'Op aanvraag gedrukt en bij je thuisbezorgd, meestal binnen 3–5 werkdagen.',
-    product: 'Print', frame: 'Lijst', size: 'Formaat', quantity: 'Aantal', notPrintable: 'Dit formaat kunnen we niet drukken. Kies hieronder een formaat; de poster wordt opnieuw getekend.',
+    product: 'Print', frame: 'Lijst', size: 'Formaat', quantity: 'Aantal', notPrintable: 'Dit formaat kunnen we niet drukken. Kies hieronder een formaat; je ontwerp wordt opnieuw getekend.',
     add: 'In winkelmand', preparing: 'Bezig…', added: 'Toegevoegd aan je winkelmand', viewCart: 'Naar winkelmand', keep: 'Verder ontwerpen', failed: 'Het printbestand kon niet gemaakt worden. Probeer opnieuw.',
     shipping: 'Excl. verzending',
   },
@@ -216,6 +216,10 @@ export function ShopShell({ children, narrow }: { children: ReactNode; narrow?: 
       <main className="stage-wall flex-1">
         <div className={`mx-auto px-5 py-8 sm:px-8 sm:py-12 ${narrow ? 'max-w-2xl' : 'max-w-6xl'}`}>{children}</div>
       </main>
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-6 sm:px-8">
+        <span className="text-xs text-muted">© {new Date().getFullYear()} {BRAND.name}</span>
+        <LegalLinks />
+      </footer>
       {authOpen && <AuthDialog onClose={() => setAuthOpen(false)} />}
       {auth.needsTerms && <TermsDialog />}
     </div>

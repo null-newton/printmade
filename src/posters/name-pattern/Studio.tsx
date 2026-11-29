@@ -14,9 +14,9 @@ const STR = {
   en: {
     steps: { name: 'Name', text: 'Words', style: 'Style', pattern: 'Pattern' },
     loading: 'Spelling it out…',
-    nameTitle: 'The name', nameLead: 'A name, a word, a date or a motto. It is turned into a number, and that number draws a pattern only this text makes: the same name always gives the same poster.',
+    nameTitle: 'The name', nameLead: 'A name, a word, a date or a motto. It is turned into a number, and that number draws a pattern only this text makes: the same name always gives the same design.',
     name: 'Name or word', namePh: 'e.g. Emma', variation: 'Variation', shuffle: 'Another one', variationHint: 'Variation 0 is the name’s own pattern; other numbers give its siblings.',
-    textLead: 'The title follows the name until you change it. An emptied field is left off the poster.',
+    textLead: 'The title follows the name until you change it. An emptied field is left off the design.',
     subtitlePh: 'Born 3 June 2026', line: 'Detail line', linePh: 'e.g. Our daughter', showCode: 'Show the pattern number',
     patternTitle: 'The pattern', style: 'Style', tiles: 'Tiles', blocks: 'Blocks', rings: 'Rings', spiro: 'Spirograph',
     density: 'Detail', weight: 'Line weight', shape: 'Shape', rect: 'Fill', square: 'Square', circle: 'Circle',
@@ -25,9 +25,9 @@ const STR = {
   nl: {
     steps: { name: 'Naam', text: 'Woorden', style: 'Stijl', pattern: 'Patroon' },
     loading: 'Uitspellen…',
-    nameTitle: 'De naam', nameLead: 'Een naam, een woord, een datum of een motto. Het wordt een getal, en dat getal tekent een patroon dat alleen deze tekst geeft: dezelfde naam geeft altijd dezelfde poster.',
+    nameTitle: 'De naam', nameLead: 'Een naam, een woord, een datum of een motto. Het wordt een getal, en dat getal tekent een patroon dat alleen deze tekst geeft: dezelfde naam geeft altijd hetzelfde ontwerp.',
     name: 'Naam of woord', namePh: 'bv. Emma', variation: 'Variatie', shuffle: 'Nog een', variationHint: 'Variatie 0 is het eigen patroon van de naam; andere getallen geven zijn broers en zussen.',
-    textLead: 'De titel volgt de naam tot je hem aanpast. Een leeggemaakt veld komt niet op de poster.',
+    textLead: 'De titel volgt de naam tot je hem aanpast. Een leeggemaakt veld komt niet in het ontwerp.',
     subtitlePh: 'Geboren op 3 juni 2026', line: 'Detailregel', linePh: 'bv. Onze dochter', showCode: 'Patroonnummer tonen',
     patternTitle: 'Het patroon', style: 'Stijl', tiles: 'Tegels', blocks: 'Blokken', rings: 'Ringen', spiro: 'Spirograaf',
     density: 'Detail', weight: 'Lijndikte', shape: 'Vorm', rect: 'Vullen', square: 'Vierkant', circle: 'Cirkel',

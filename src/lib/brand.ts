@@ -3,5 +3,5 @@ export const BRAND = {
   name: 'Printmade',
   /** Prefix for localStorage keys. */
   slug: 'printmade',
-  tagline: { en: 'Posters, generated', nl: 'Posters, gegenereerd' },
+  tagline: { en: 'Products, generated', nl: 'Producten, gegenereerd' },
 }

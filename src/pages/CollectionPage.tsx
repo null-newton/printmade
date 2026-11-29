@@ -11,12 +11,12 @@ import { MOCKUP_STYLE } from '../posters/print'
 
 const STR = {
   en: {
-    eyebrow: 'Collection', designs: (n: number) => `${n} poster ${n === 1 ? 'design' : 'designs'}`,
+    eyebrow: 'Collection', designs: (n: number) => `${n} ${n === 1 ? 'product' : 'products'}`,
     perks: ['Designed by you, in your browser'],
     design: 'Design yours', more: 'More collections', explore: 'Explore',
   },
   nl: {
-    eyebrow: 'Collectie', designs: (n: number) => `${n} ${n === 1 ? 'posterontwerp' : 'posterontwerpen'}`,
+    eyebrow: 'Collectie', designs: (n: number) => `${n} ${n === 1 ? 'product' : 'producten'}`,
     perks: ['Door jou ontworpen, in je browser'],
     design: 'Ontwerp de jouwe', more: 'Meer collecties', explore: 'Ontdekken',
   },

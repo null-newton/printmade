@@ -12,7 +12,7 @@ import { MOCKUP_STYLE } from '../posters/print'
 /** Marks a collection as made with the generator, as opposed to premade designs. */
 const GENERATIVE = { en: 'Tool', nl: 'Tool' }
 
-const COUNT = { en: (n: number) => `${n} posters`, nl: (n: number) => `${n} posters` }
+const COUNT = { en: (n: number) => `${n} ${n === 1 ? 'product' : 'products'}`, nl: (n: number) => `${n} ${n === 1 ? 'product' : 'producten'}` }
 
 /** The landing page: the name, one line, and a button per collection. */
 export function HomePage() {
