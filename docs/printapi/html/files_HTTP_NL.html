@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="robots" content="noindex, nofollow" />
+        
+        <title>Documentatie - Print API</title>
+
+        <link href="/test/css/bootstrap.css" rel="stylesheet" />
+        <link href="/test/css/site.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" />
+
+        
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <style>.hljs, pre { background: #313131; }</style>
+
+
+
+
+    </head>
+    <body>
+
+        <nav class="p_navbar navbar navbar-default navbar-fixed-top">
+            <div class="container">
+                <div class="p_navbar__header navbar-header">
+                    <button type="button" class="p_navbar__toggle navbar-toggle" data-toggle="collapse" data-target="#p_js_navbar__collapse">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="p_navbar__logo" title="Print API" href="https://www.printapi.nl">
+                        <img src="/test/images/logo.svg" alt="Print API">
+                    </a>
+                </div>
+                <div id="p_js_navbar__collapse" class="navbar-collapse collapse">
+                        <ul class="nav navbar-nav navbar-right">
+                                <li class="p_navbar__register">
+                                    <a href="/test/account/register">Registreren</a>
+                                </li>
+                            <li class="p_navbar__login">
+                                <a href="/test/account/login">Inloggen</a>
+                            </li>
+                        </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p_container p_container--docs">
+
+
+            <main class="p_content">
+
+
+
+                
+<div class="row">
+    <div class="col-md-8">
+        <h3>REST API</h3>
+        <h4>Documentatie</h4>
+    </div>
+    <div class="col-md-3 pull-right">
+        <div class="p-language-select">
+            <ul>
+                <li><img src="/test/images/nl.png" alt="Vlag NL" /> <span class="p-language-current">Nederlands</span></li>
+                <li><img src="/test/images/gb.png" alt="Vlag GB" /> <a href="/test/docs/section/files?l=HTTP&amp;t=EN">English</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<hr style="margin: 30px 0;" />
+
+<div class="row p-text">
+    <nav class="col-md-3" style="margin-bottom: 60px;">
+        <h5>Introductie</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/general?l=HTTP&amp;t=NL">Algemeen</a>
+            <a class="list-group-item" href="/test/docs/section/libraries?l=HTTP&amp;t=NL">Libraries</a>
+            <a class="list-group-item" href="/test/docs/section/auth?l=HTTP&amp;t=NL">Authenticatie</a>
+        </div>
+        <h5>Functies</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/order?l=HTTP&amp;t=NL">Bestellen</a>
+            <a class="list-group-item active" href="/test/docs/section/files?l=HTTP&amp;t=NL">File transfer</a>
+            <a class="list-group-item" href="/test/docs/section/checkout?l=HTTP&amp;t=NL">Betalen</a>
+            <a class="list-group-item" href="/test/docs/section/statuses?l=HTTP&amp;t=NL">Statussen</a>
+            <a class="list-group-item" href="/test/docs/section/tracktrace?l=HTTP&amp;t=NL">Track &amp; Trace</a>
+            <a class="list-group-item" href="/test/docs/section/shipping?l=HTTP&amp;t=NL">Verzendkosten</a>
+        </div>
+        <h5>Overig</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/errors?l=HTTP&amp;t=NL">Foutafhandeling</a>
+                <a class="list-group-item" href="https://test.printapi.nl/v2/swagger" target="_blank">API reference (EN)</a>
+        </div>
+    </nav>
+    <div class="col-md-9 p_docs-body">
+        
+
+<div class="p-docs-section">
+    <div class="btn-group btn-group-justified">
+        <a class="btn btn-default " href="/test/docs/section/files?l=PHP&amp;t=NL">PHP</a>
+        <a class="btn btn-default " href="/test/docs/section/files?l=CSharp&amp;t=NL">C#</a>
+        <a class="btn btn-default active" href="/test/docs/section/files?l=HTTP&amp;t=NL">HTTP</a>
+    </div>
+</div>
+
+
+<div class="p-docs-section">
+    <h4>File transfer</h4>
+
+    <p>
+        Je kunt je bestanden op twee verschillende manieren aanleveren. In de stap <em><a href="/test/docs/section/order?l=HTTP">Bestellen</a></em>
+        was al te zien dat je de bestanden kon aanleveren als URL's, wanneer je de bestelling aanmaakt:
+    </p>
+
+        <pre><code>"files": {
+    "content": "https://www.printapi.nl/sample-book-a5-content.pdf",
+    "cover": "https://www.printapi.nl/sample-book-a5-cover.pdf"
+}</code></pre>
+
+    <div class="alert alert-info">
+        <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
+        Lees over het aanleverformat voor bestanden in onze <a target="_blank" href="https://www.printapi.nl/faq#aanleveren">FAQ</a>.
+    </div>
+
+    <p>
+        Print API zal deze bestanden dan automatisch <em>asynchronous</em> downloaden. Dat gebeurt meestal binnen tien
+        minuten: je hoeft hier verder zelf niets voor te doen. Voldoet het bestand niet aan het aanleverformat of mislukt
+        de download, dan krijg je per e-mail een foutmelding. Is dit voor jou een geschikte oplossing, dan kun je dus
+        direct <a href="/test/docs/section/checkout?l=HTTP">door naar de volgende stap</a>.
+    </p>
+
+    <p>
+        Zijn jouw bestanden niet openbaar beschikbaar vanaf een webserver, lees dan verder. Je kunt de bestanden
+        namelijk ook naar de API <em>uploaden.</em> Dat is slechts een kleine extra stap.
+    </p>
+</div>
+
+<div class="p-docs-section">
+    <h5>
+        <span class="label label-info">Alternatief</span>
+        Uploaden
+    </h5>
+    <p>
+        Je kunt jouw bestanden ook uploaden, <em>na</em> het aanmaken van de bestelling. Print API geeft elk aan te
+        leveren bestand een unieke <code>uploadUrl</code>, waar je jouw bestand naar kunt <code>POST</code>-en. Die
+        URL's staan in de API response van je bestelling.
+    </p>
+        <p>
+            Om deze functie te gebruiken, moet je eerst het volledige <code>files</code>-object uit je <a href="/test/docs/section/order?l=HTTP">bestelgegevens</a>
+            weghalen, of op <code>null</code> zetten. Daardoor zal de API wachten op uploads. Je vindt de <code>uploadUrl</code>
+            op de volgende plaats in de API response van je bestelling:
+        </p>
+        <pre><code>"items": [
+    {
+        "id": "18557",
+        ...
+        "files": {
+            "content": {
+                "status": "AwaitingUpload",
+                "uploadUrl": <span class="highlight">"https://test.printapi.nl/v2/files/05WTSKLi4fVVXog4qw8"</span>
+            }
+        }
+    }
+]</code></pre>
+        <p>
+            Je kunt het bestand uploaden door een HTTP POST te doen naar de <code>uploadUrl</code>, met je bestand
+            direct in de request body. Je hoeft dus <em>geen</em> complexe <code>multipart/form-data</code> request op
+            te bouwen — het volgende is al voldoende:
+        </p>
+        <span class="p-docs-figure-label">Request:</span>
+        <pre><code class="http">POST /v2/files/05WTSKLi4fVVXog4qw8 HTTP/1.1
+Authorization: Bearer TOKEN
+Content-Type: application/pdf
+
+&lt;binary inhoud&gt;</code></pre>
+
+        <p>
+            Let er ook op dat je de juiste Content-Type header
+            opgeeft voor het bestandstype dat je gebruikt, zodat de API weet hoe je bestand gelezen moet worden. In de
+            onderstaande tabel staat welke waarde bij welk bestandstype hoort.
+        </p>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th colspan="2">Bestandstype</th>
+                    <th>Content-Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>PDF</td>
+                    <td>*.pdf</td>
+                    <td>application/pdf</td>
+                </tr>
+                <tr>
+                    <td>PNG</td>
+                    <td>*.png</td>
+                    <td>image/png</td>
+                </tr>
+                <tr>
+                    <td>JPEG</td>
+                    <td>*.jpg, *.jpeg</td>
+                    <td>image/jpeg</td>
+                </tr>
+            </tbody>
+        </table>
+</div>
+
+<div class="p-docs-section">
+
+    <h5>Tip: meerdere items, unieke bestanden</h5>
+
+    <p>
+
+            Bestel je meerdere items met elk hun eigen bestand(en)?
+                    Om de juiste bestanden bij de juiste items te zoeken, kan het handig zijn om bij het <a href="/test/docs/section/order?l=HTTP">aanmaken van je bestelling</a>
+        metadata op te geven:
+    </p>
+
+        <span class="p-docs-figure-label">Excerpt "POST /orders" request</span>
+        <pre><code>{
+    "productId": "poster_a4_sta",
+    "quantity": 100,
+    <span class="highlight">"metadata": "{ \"file\" => \"e7JkW4YVNE1qg6iRMBZ3.png\" }"</span>
+}</code></pre>
+
+    <p>
+        In het <code>metadata</code>-veld kun je jouw eigen data kwijt. Bijvoorbeeld een bestandspad of -ID.
+        Dat mag in JSON, XML of elk ander format dat je wilt. Bij het uploaden kun je dit veld weer uitlezen:
+    </p>
+
+        <span class="p-docs-figure-label">Excerpt "POST /orders" response</span>
+        <pre><code>"items": [
+    {
+        "id": "18557",
+        <span class="highlight">"metadata": "{ \"file\" => \"e7JkW4YVNE1qg6iRMBZ3.png\" }"</span>
+        ...
+        "files": {
+            "content": {
+                "status": "AwaitingUpload",
+                "uploadUrl": "https://test.printapi.nl/v2/files/05WTSKLi4fVVXog4qw8"
+            }
+        }
+    }
+]</code></pre>
+</div>
+
+<a href="/test/docs/section/checkout?l=HTTP" class="btn btn-primary">
+    Volgende
+    <i class="glyphicon glyphicon-triangle-right" aria-hidden="true"></i>
+</a>
+
+    </div>
+</div>
+
+
+
+
+            </main>
+
+
+            <footer class="p_footer">
+                <small class="p_footer__copyright">&copy; Print API 2026</small>
+            </footer>
+
+        </div>
+
+        <div id="p_loading-overlay" aria-hidden="true">Laden...</div>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+                integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.21.0/jquery.validate.min.js"
+                integrity="sha512-KFHXdr2oObHKI9w4Hv1XPKc898mE4kgYx58oqsc/JqqdLMDI4YjOLzom+EMlW8HFUd0QfjfAvxSL6sEq/a42fQ==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"
+                integrity="sha512-xq+Vm8jC94ynOikewaQXMEkJIOBp7iArs3IhFWSWdRT3Pq8wFz46p+ZDFAR7kHnSFf+zUv52B3prRYnbDRdgog==" crossorigin="anonymous"></script>
+        <script src="/test/js/bootstrap.min.js"></script>
+        <script src="/test/js/site.js"></script>
+
+        
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+
+
+
+    </body>
+</html>

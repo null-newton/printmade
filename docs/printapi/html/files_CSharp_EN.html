@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="robots" content="noindex, nofollow" />
+        
+        <title>Documentation - Print API</title>
+
+        <link href="/test/css/bootstrap.css" rel="stylesheet" />
+        <link href="/test/css/site.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" />
+
+        
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <style>.hljs, pre { background: #313131; }</style>
+
+
+
+
+    </head>
+    <body>
+
+        <nav class="p_navbar navbar navbar-default navbar-fixed-top">
+            <div class="container">
+                <div class="p_navbar__header navbar-header">
+                    <button type="button" class="p_navbar__toggle navbar-toggle" data-toggle="collapse" data-target="#p_js_navbar__collapse">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="p_navbar__logo" title="Print API" href="https://www.printapi.nl">
+                        <img src="/test/images/logo.svg" alt="Print API">
+                    </a>
+                </div>
+                <div id="p_js_navbar__collapse" class="navbar-collapse collapse">
+                        <ul class="nav navbar-nav navbar-right">
+                                <li class="p_navbar__register">
+                                    <a href="/test/account/register">Registreren</a>
+                                </li>
+                            <li class="p_navbar__login">
+                                <a href="/test/account/login">Inloggen</a>
+                            </li>
+                        </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p_container p_container--docs">
+
+
+            <main class="p_content">
+
+
+
+                
+<div class="row">
+    <div class="col-md-8">
+        <h3>REST API</h3>
+        <h4>Documentation</h4>
+    </div>
+    <div class="col-md-3 pull-right">
+        <div class="p-language-select">
+            <ul>
+                <li><img src="/test/images/nl.png" alt="Vlag NL" /> <a href="/test/docs/section/files?l=CSharp&amp;t=NL">Nederlands</a></li>
+                <li><img src="/test/images/gb.png" alt="Vlag GB" /> <span class="p-language-current">English</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<hr style="margin: 30px 0;" />
+
+<div class="row p-text">
+    <nav class="col-md-3" style="margin-bottom: 60px;">
+        <h5>Intro</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/general?l=CSharp&amp;t=EN">General</a>
+            <a class="list-group-item" href="/test/docs/section/libraries?l=CSharp&amp;t=EN">Libraries</a>
+            <a class="list-group-item" href="/test/docs/section/auth?l=CSharp&amp;t=EN">Authentication</a>
+        </div>
+        <h5>API features</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/order?l=CSharp&amp;t=EN">Orders</a>
+            <a class="list-group-item active" href="/test/docs/section/files?l=CSharp&amp;t=EN">File transfer</a>
+            <a class="list-group-item" href="/test/docs/section/checkout?l=CSharp&amp;t=EN">Payment</a>
+            <a class="list-group-item" href="/test/docs/section/statuses?l=CSharp&amp;t=EN">Statuses</a>
+            <a class="list-group-item" href="/test/docs/section/tracktrace?l=CSharp&amp;t=EN">Track &amp; Trace</a>
+            <a class="list-group-item" href="/test/docs/section/shipping?l=CSharp&amp;t=EN">Shipping cost</a>
+        </div>
+        <h5>Other</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/errors?l=CSharp&amp;t=EN">Error handling</a>
+                <a class="list-group-item" href="https://test.printapi.nl/v2/swagger" target="_blank">API reference</a>
+        </div>
+    </nav>
+    <div class="col-md-9 p_docs-body">
+        
+
+<div class="p-docs-section">
+    <div class="btn-group btn-group-justified">
+        <a class="btn btn-default " href="/test/docs/section/files?l=PHP&amp;t=EN">PHP</a>
+        <a class="btn btn-default active" href="/test/docs/section/files?l=CSharp&amp;t=EN">C#</a>
+        <a class="btn btn-default " href="/test/docs/section/files?l=HTTP&amp;t=EN">HTTP</a>
+    </div>
+</div>
+
+
+<div class="p-docs-section">
+    <h4>File transfer</h4>
+
+    <p>
+        Files can be supplied in two different ways. Back in the step <em><a href="/test/docs/section/order?l=CSharp">Order</a></em>
+        we briefly showed how to supply files as URLs when creating an order:
+    </p>
+
+        <pre><code class="cs">Files = new PrintApi.Input.Order.Item.FileList
+{
+    Cover = "https://www.printapi.nl/sample-book-a5-cover.pdf",
+    Content = "https://www.printapi.nl/sample-book-a5-content.pdf",
+}</code></pre>
+
+    <div class="alert alert-info">
+        <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
+        Refer to our <a target="_blank" href="https://www.printapi.nl/faq#aanleveren">FAQ</a> for information on how to format files.
+    </div>
+
+    <p>
+        Print API will then automatically download the files asynchronously. This usually happens within 5 minutes. Should
+        a download fail for any reason, you'll receive an automatic error report per e-mail. If this is a suitable solution
+        for your application, you can <a href="/test/docs/section/checkout?l=CSharp">skip ahead to the next step</a>.
+    </p>
+
+    <p>
+        Are your files not publicly available from a webserver? Then read on: you can also <em>upload</em> your
+        files to the API after you've placed an order.
+    </p>
+</div>
+
+<div class="p-docs-section">
+    <h5>
+        <span class="label label-info">Alternative</span>
+        Uploading
+    </h5>
+    <p>
+        Alternatively, you can upload your files <em>after</em> creating an order. Print API will generate a unique
+        <code>uploadUrl</code> for each file you need to supply. You can then simply <code>POST</code> each file
+        directly to its upload URL. These URLs will be in the API response of your order.
+    </p>
+        <p>
+            To enable uploads, you must first omit the <code>Files</code>-object from your <a href="/test/docs/section/order?l=CSharp">order data</a>,
+            or set it to <code>null</code> in its entirety: this will tell the API to wait for uploads. Our C#
+            library has a special function for uploading files:
+        </p>
+        <pre><code class="cs">// var order = await client.Orders.PostAsync(...);
+
+var item = order.Items.First();
+
+using (var file = File.OpenRead("files/123/content.pdf"))
+{
+    await client.Files.PostAsync(item.Files.Content, file, FileType.PDF);
+}
+
+using (var file = File.OpenRead("files/123/cover.pdf"))
+{
+    await client.Files.PostAsync(item.Files.Cover, file, FileType.PDF);
+}
+</code></pre>
+        <p>
+            The file paths <code>files/123.content.pdf</code> and <code>files/123/cover.pdf</code> are obviously
+            fictional. You can customize this snippet to upload your own file(s). Note: the <code>Cover</code> file is
+            only required for books, so if you're ordering something else, you only need to supply the
+            <code>Content</code> file.
+        </p>
+
+
+</div>
+
+        <div class="p-docs-section">
+            <h5>Ordering multiple items with unique files?</h5>
+
+            <p>
+
+                        Our example snippet above assumes you always order one item, with the same file(s). Often, this won't be
+                        the case, and you'll order multiple items with unique files.
+                                    To map the right files to the right items, it might help to store some metadata when
+                <a href="/test/docs/section/order?l=CSharp">creating your order</a>:
+            </p>
+
+
+         <span class="p-docs-figure-label">Supplying metadata:</span>
+        <pre><code class="cs">var item1 = new PrintApi.Input.Order.Item
+{
+    ProductId = "poster_a4_sta",
+    Quantity = 100,
+    <span class="highlight">Metadata = Newtonsoft.Json.JsonConvert.SerializeObject(new</span>
+    <span class="highlight">{</span>
+        <span class="highlight">File = @"D:\e7JkW4YVNE1qg6iRMBZ3.png"</span>
+    <span class="highlight">})</span>
+};</code></pre>
+
+            <p>
+                You can use the <code>metadata</code>-field to store your own data, like a file path or file ID. It's
+                just a text field, so JSON, XML or plain text are all fine. When uploading, you could use this field
+                to map each item back to its file:
+            </p>
+
+        <pre><code class="cs">foreach (var item in order.Items)
+{
+    <span class="highlight">var metadata = Newtonsoft.Json.Linq.JObject.Parse(item.Metadata);</span>
+
+    using (var file = File.OpenRead(<span class="highlight">metadata.Value&lt;string&gt;("File")</span>))
+    {
+        await client.Files.PostAsync(item.Files.Content, file, FileType.PNG);
+    }
+}</code></pre>
+
+    </div>
+
+<a href="/test/docs/section/checkout?l=CSharp" class="btn btn-primary">
+    Next
+    <i class="glyphicon glyphicon-triangle-right" aria-hidden="true"></i>
+</a>
+
+    </div>
+</div>
+
+
+
+
+            </main>
+
+
+            <footer class="p_footer">
+                <small class="p_footer__copyright">&copy; Print API 2026</small>
+            </footer>
+
+        </div>
+
+        <div id="p_loading-overlay" aria-hidden="true">Laden...</div>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+                integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.21.0/jquery.validate.min.js"
+                integrity="sha512-KFHXdr2oObHKI9w4Hv1XPKc898mE4kgYx58oqsc/JqqdLMDI4YjOLzom+EMlW8HFUd0QfjfAvxSL6sEq/a42fQ==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"
+                integrity="sha512-xq+Vm8jC94ynOikewaQXMEkJIOBp7iArs3IhFWSWdRT3Pq8wFz46p+ZDFAR7kHnSFf+zUv52B3prRYnbDRdgog==" crossorigin="anonymous"></script>
+        <script src="/test/js/bootstrap.min.js"></script>
+        <script src="/test/js/site.js"></script>
+
+        
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+
+
+
+    </body>
+</html>

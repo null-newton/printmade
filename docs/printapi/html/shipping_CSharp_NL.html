@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="robots" content="noindex, nofollow" />
+        
+        <title>Documentatie - Print API</title>
+
+        <link href="/test/css/bootstrap.css" rel="stylesheet" />
+        <link href="/test/css/site.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" />
+
+        
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <style>.hljs, pre { background: #313131; }</style>
+
+
+
+
+    </head>
+    <body>
+
+        <nav class="p_navbar navbar navbar-default navbar-fixed-top">
+            <div class="container">
+                <div class="p_navbar__header navbar-header">
+                    <button type="button" class="p_navbar__toggle navbar-toggle" data-toggle="collapse" data-target="#p_js_navbar__collapse">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="p_navbar__logo" title="Print API" href="https://www.printapi.nl">
+                        <img src="/test/images/logo.svg" alt="Print API">
+                    </a>
+                </div>
+                <div id="p_js_navbar__collapse" class="navbar-collapse collapse">
+                        <ul class="nav navbar-nav navbar-right">
+                                <li class="p_navbar__register">
+                                    <a href="/test/account/register">Registreren</a>
+                                </li>
+                            <li class="p_navbar__login">
+                                <a href="/test/account/login">Inloggen</a>
+                            </li>
+                        </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p_container p_container--docs">
+
+
+            <main class="p_content">
+
+
+
+                
+<div class="row">
+    <div class="col-md-8">
+        <h3>REST API</h3>
+        <h4>Documentatie</h4>
+    </div>
+    <div class="col-md-3 pull-right">
+        <div class="p-language-select">
+            <ul>
+                <li><img src="/test/images/nl.png" alt="Vlag NL" /> <span class="p-language-current">Nederlands</span></li>
+                <li><img src="/test/images/gb.png" alt="Vlag GB" /> <a href="/test/docs/section/shipping?l=CSharp&amp;t=EN">English</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<hr style="margin: 30px 0;" />
+
+<div class="row p-text">
+    <nav class="col-md-3" style="margin-bottom: 60px;">
+        <h5>Introductie</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/general?l=CSharp&amp;t=NL">Algemeen</a>
+            <a class="list-group-item" href="/test/docs/section/libraries?l=CSharp&amp;t=NL">Libraries</a>
+            <a class="list-group-item" href="/test/docs/section/auth?l=CSharp&amp;t=NL">Authenticatie</a>
+        </div>
+        <h5>Functies</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/order?l=CSharp&amp;t=NL">Bestellen</a>
+            <a class="list-group-item" href="/test/docs/section/files?l=CSharp&amp;t=NL">File transfer</a>
+            <a class="list-group-item" href="/test/docs/section/checkout?l=CSharp&amp;t=NL">Betalen</a>
+            <a class="list-group-item" href="/test/docs/section/statuses?l=CSharp&amp;t=NL">Statussen</a>
+            <a class="list-group-item" href="/test/docs/section/tracktrace?l=CSharp&amp;t=NL">Track &amp; Trace</a>
+            <a class="list-group-item active" href="/test/docs/section/shipping?l=CSharp&amp;t=NL">Verzendkosten</a>
+        </div>
+        <h5>Overig</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/errors?l=CSharp&amp;t=NL">Foutafhandeling</a>
+                <a class="list-group-item" href="https://test.printapi.nl/v2/swagger" target="_blank">API reference (EN)</a>
+        </div>
+    </nav>
+    <div class="col-md-9 p_docs-body">
+        
+
+<div class="p-docs-section">
+    <div class="btn-group btn-group-justified">
+        <a class="btn btn-default " href="/test/docs/section/shipping?l=PHP&amp;t=NL">PHP</a>
+        <a class="btn btn-default active" href="/test/docs/section/shipping?l=CSharp&amp;t=NL">C#</a>
+        <a class="btn btn-default " href="/test/docs/section/shipping?l=HTTP&amp;t=NL">HTTP</a>
+    </div>
+</div>
+
+
+<div class="p-docs-section">
+    <h4>Verzendkosten</h4>
+    <p>
+        De verzendkosten en handling van een bestelling zijn afhankelijk van de bestelde producten en het land. Deze
+        hoef je niet zelf te berekenen: je kunt voordat je een bestelling aanmaakt de verzendkosten en handling al
+        opvragen uit de API.
+    </p>
+    <p>
+        <strong>TIP:</strong> Je kunt een indicatie vinden van de verzendkosten en handling tarieven in onze
+        <a href="https://www.printapi.nl/producten">productenlijst</a>.
+    </p>
+</div>
+
+<div class="p-docs-section">
+    <h5>Voorbeeld</h5>
+
+        <pre><code class="cs">var quote = await client.Shipping.PostAsync(_getShipmentData());
+
+decimal amount = quote.Shipping + quote.Handling;
+decimal tax = Math.Round(amount * quote.TaxRate, 2, MidpointRounding.AwayFromZero);
+
+Console.WriteLine("Kostprijs: &euro; {0} excl. BTW", amount);
+Console.WriteLine("Kostprijs BTW: &euro; {0}", tax);
+
+// Als je het betaalscherm gebruikt:
+
+Console.WriteLine("Verkoopprijs: &euro; {0} incl. BTW", quote.Payment);</code></pre>
+        <pre><code class="cs">private PrintApi.Input.Shipment _getShipmentData()
+{
+    return new PrintApi.Input.Shipment
+    {
+        Country = Country.NL,
+        Items = new[]
+        {
+            new PrintApi.Input.Shipment.Item
+            {
+                ProductId = "canvas_30x20",
+                Quantity = 5
+            }
+        }
+    };
+}</code></pre>
+
+    <strong class="p-docs-figure-label">Velden met bijzonderheden:</strong>
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Naam</th>
+                <th>Toelichting</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>"country"</code></td>
+                <td>Een ISO 3166-1 alpha 2 <a href="https://test.printapi.nl/v2/help/resourcemodel?modelname=country">landcode</a></td>
+            </tr>
+            <tr>
+                <td><code>"state"</code></td>
+                <td>Alleen voor adressen in de V.S.: een ISO 3166-2:US <a href="https://nl.wikipedia.org/wiki/ISO_3166-2:US">state code</a></td>
+            </tr>
+            <tr>
+                <td>item[<code>"productId"</code>]</td>
+                <td>Te vinden in je <a href="/test/manage/productoffers">productenlijst</a></td>
+            </tr>
+            <tr>
+                <td>item[<code>"pageCount"</code>]</td>
+                <td>Alleen nodig voor boeken, fotoprints en kaarten</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        De API-response bevat de kostprijzen voor verzending en handling, exclusief BTW. Indien je het white-label
+        betaalscherm gebruikt, kun je het te betalen bedrag vinden in het veld <code>payment</code>: dit zijn de
+        verzendkosten + handling <em>inclusief</em> BTW, afgerond naar een nette consumentenprijs.
+    </p>
+
+</div>
+
+<a href="/test/docs/section/errors?l=CSharp" class="btn btn-primary">
+    Volgende
+    <i class="glyphicon glyphicon-triangle-right" aria-hidden="true"></i>
+</a>
+
+    </div>
+</div>
+
+
+
+
+            </main>
+
+
+            <footer class="p_footer">
+                <small class="p_footer__copyright">&copy; Print API 2026</small>
+            </footer>
+
+        </div>
+
+        <div id="p_loading-overlay" aria-hidden="true">Laden...</div>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+                integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.21.0/jquery.validate.min.js"
+                integrity="sha512-KFHXdr2oObHKI9w4Hv1XPKc898mE4kgYx58oqsc/JqqdLMDI4YjOLzom+EMlW8HFUd0QfjfAvxSL6sEq/a42fQ==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"
+                integrity="sha512-xq+Vm8jC94ynOikewaQXMEkJIOBp7iArs3IhFWSWdRT3Pq8wFz46p+ZDFAR7kHnSFf+zUv52B3prRYnbDRdgog==" crossorigin="anonymous"></script>
+        <script src="/test/js/bootstrap.min.js"></script>
+        <script src="/test/js/site.js"></script>
+
+        
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+
+
+
+    </body>
+</html>

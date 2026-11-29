@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="robots" content="noindex, nofollow" />
+        
+        <title>Documentatie - Print API</title>
+
+        <link href="/test/css/bootstrap.css" rel="stylesheet" />
+        <link href="/test/css/site.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" />
+
+        
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <style>.hljs, pre { background: #313131; }</style>
+
+
+
+
+    </head>
+    <body>
+
+        <nav class="p_navbar navbar navbar-default navbar-fixed-top">
+            <div class="container">
+                <div class="p_navbar__header navbar-header">
+                    <button type="button" class="p_navbar__toggle navbar-toggle" data-toggle="collapse" data-target="#p_js_navbar__collapse">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="p_navbar__logo" title="Print API" href="https://www.printapi.nl">
+                        <img src="/test/images/logo.svg" alt="Print API">
+                    </a>
+                </div>
+                <div id="p_js_navbar__collapse" class="navbar-collapse collapse">
+                        <ul class="nav navbar-nav navbar-right">
+                                <li class="p_navbar__register">
+                                    <a href="/test/account/register">Registreren</a>
+                                </li>
+                            <li class="p_navbar__login">
+                                <a href="/test/account/login">Inloggen</a>
+                            </li>
+                        </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p_container p_container--docs">
+
+
+            <main class="p_content">
+
+
+
+                
+<div class="row">
+    <div class="col-md-8">
+        <h3>REST API</h3>
+        <h4>Documentatie</h4>
+    </div>
+    <div class="col-md-3 pull-right">
+        <div class="p-language-select">
+            <ul>
+                <li><img src="/test/images/nl.png" alt="Vlag NL" /> <span class="p-language-current">Nederlands</span></li>
+                <li><img src="/test/images/gb.png" alt="Vlag GB" /> <a href="/test/docs/section/tracktrace?l=PHP&amp;t=EN">English</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<hr style="margin: 30px 0;" />
+
+<div class="row p-text">
+    <nav class="col-md-3" style="margin-bottom: 60px;">
+        <h5>Introductie</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/general?l=PHP&amp;t=NL">Algemeen</a>
+            <a class="list-group-item" href="/test/docs/section/libraries?l=PHP&amp;t=NL">Libraries</a>
+            <a class="list-group-item" href="/test/docs/section/auth?l=PHP&amp;t=NL">Authenticatie</a>
+        </div>
+        <h5>Functies</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/order?l=PHP&amp;t=NL">Bestellen</a>
+            <a class="list-group-item" href="/test/docs/section/files?l=PHP&amp;t=NL">File transfer</a>
+            <a class="list-group-item" href="/test/docs/section/checkout?l=PHP&amp;t=NL">Betalen</a>
+            <a class="list-group-item" href="/test/docs/section/statuses?l=PHP&amp;t=NL">Statussen</a>
+            <a class="list-group-item active" href="/test/docs/section/tracktrace?l=PHP&amp;t=NL">Track &amp; Trace</a>
+            <a class="list-group-item" href="/test/docs/section/shipping?l=PHP&amp;t=NL">Verzendkosten</a>
+        </div>
+        <h5>Overig</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/errors?l=PHP&amp;t=NL">Foutafhandeling</a>
+                <a class="list-group-item" href="https://test.printapi.nl/v2/swagger" target="_blank">API reference (EN)</a>
+        </div>
+    </nav>
+    <div class="col-md-9 p_docs-body">
+        
+
+<div class="p-docs-section">
+    <div class="btn-group btn-group-justified">
+        <a class="btn btn-default active" href="/test/docs/section/tracktrace?l=PHP&amp;t=NL">PHP</a>
+        <a class="btn btn-default " href="/test/docs/section/tracktrace?l=CSharp&amp;t=NL">C#</a>
+        <a class="btn btn-default " href="/test/docs/section/tracktrace?l=HTTP&amp;t=NL">HTTP</a>
+    </div>
+</div>
+
+
+<div class="p-docs-section">
+    <h4>Track &amp; Trace</h4>
+
+    <p>
+        Worden je bestellingen verstuurd per pakketpost? Als de status van een bestelling verandert naar <em>Shipped</em>,
+        maakt de API indien mogelijk direct een Track &amp; Trace URL van onze verzendpartner beschikbaar. Op deze URL
+        kan je klant de zending online volgen.
+    </p>
+
+        <pre><code>$order = $api->get('/orders/12345');
+
+if ($order->status === 'Shipped') {
+    echo 'Bestelling verzonden! &lt;br /&gt;';
+    if (isset($order->trackingUrl)) {
+        echo 'Track &amp; Trace: ' . $order->trackingUrl;
+    }
+}</code></pre>
+
+    <p>
+        Het kan voorkomen dat de Track &amp; Trace URL niet meteen beschikbaar is. Wij raden dus aan om <em>altijd</em>
+        te controleren of het veld <code>trackingUrl</code> aanwezig is.
+    </p>
+
+    <a href="/test/docs/section/shipping?l=PHP" class="btn btn-primary">
+        Volgende
+        <i class="glyphicon glyphicon-triangle-right" aria-hidden="true"></i>
+    </a>
+</div>
+
+    </div>
+</div>
+
+
+
+
+            </main>
+
+
+            <footer class="p_footer">
+                <small class="p_footer__copyright">&copy; Print API 2026</small>
+            </footer>
+
+        </div>
+
+        <div id="p_loading-overlay" aria-hidden="true">Laden...</div>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+                integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.21.0/jquery.validate.min.js"
+                integrity="sha512-KFHXdr2oObHKI9w4Hv1XPKc898mE4kgYx58oqsc/JqqdLMDI4YjOLzom+EMlW8HFUd0QfjfAvxSL6sEq/a42fQ==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"
+                integrity="sha512-xq+Vm8jC94ynOikewaQXMEkJIOBp7iArs3IhFWSWdRT3Pq8wFz46p+ZDFAR7kHnSFf+zUv52B3prRYnbDRdgog==" crossorigin="anonymous"></script>
+        <script src="/test/js/bootstrap.min.js"></script>
+        <script src="/test/js/site.js"></script>
+
+        
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+
+
+
+    </body>
+</html>

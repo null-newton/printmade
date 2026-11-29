@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="robots" content="noindex, nofollow" />
+        
+        <title>Documentatie - Print API</title>
+
+        <link href="/test/css/bootstrap.css" rel="stylesheet" />
+        <link href="/test/css/site.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" />
+
+        
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <style>.hljs, pre { background: #313131; }</style>
+
+
+
+
+    </head>
+    <body>
+
+        <nav class="p_navbar navbar navbar-default navbar-fixed-top">
+            <div class="container">
+                <div class="p_navbar__header navbar-header">
+                    <button type="button" class="p_navbar__toggle navbar-toggle" data-toggle="collapse" data-target="#p_js_navbar__collapse">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="p_navbar__logo" title="Print API" href="https://www.printapi.nl">
+                        <img src="/test/images/logo.svg" alt="Print API">
+                    </a>
+                </div>
+                <div id="p_js_navbar__collapse" class="navbar-collapse collapse">
+                        <ul class="nav navbar-nav navbar-right">
+                                <li class="p_navbar__register">
+                                    <a href="/test/account/register">Registreren</a>
+                                </li>
+                            <li class="p_navbar__login">
+                                <a href="/test/account/login">Inloggen</a>
+                            </li>
+                        </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p_container p_container--docs">
+
+
+            <main class="p_content">
+
+
+
+                
+<div class="row">
+    <div class="col-md-8">
+        <h3>REST API</h3>
+        <h4>Documentatie</h4>
+    </div>
+    <div class="col-md-3 pull-right">
+        <div class="p-language-select">
+            <ul>
+                <li><img src="/test/images/nl.png" alt="Vlag NL" /> <span class="p-language-current">Nederlands</span></li>
+                <li><img src="/test/images/gb.png" alt="Vlag GB" /> <a href="/test/docs/section/statuses?l=CSharp&amp;t=EN">English</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<hr style="margin: 30px 0;" />
+
+<div class="row p-text">
+    <nav class="col-md-3" style="margin-bottom: 60px;">
+        <h5>Introductie</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/general?l=CSharp&amp;t=NL">Algemeen</a>
+            <a class="list-group-item" href="/test/docs/section/libraries?l=CSharp&amp;t=NL">Libraries</a>
+            <a class="list-group-item" href="/test/docs/section/auth?l=CSharp&amp;t=NL">Authenticatie</a>
+        </div>
+        <h5>Functies</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/order?l=CSharp&amp;t=NL">Bestellen</a>
+            <a class="list-group-item" href="/test/docs/section/files?l=CSharp&amp;t=NL">File transfer</a>
+            <a class="list-group-item" href="/test/docs/section/checkout?l=CSharp&amp;t=NL">Betalen</a>
+            <a class="list-group-item active" href="/test/docs/section/statuses?l=CSharp&amp;t=NL">Statussen</a>
+            <a class="list-group-item" href="/test/docs/section/tracktrace?l=CSharp&amp;t=NL">Track &amp; Trace</a>
+            <a class="list-group-item" href="/test/docs/section/shipping?l=CSharp&amp;t=NL">Verzendkosten</a>
+        </div>
+        <h5>Overig</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/errors?l=CSharp&amp;t=NL">Foutafhandeling</a>
+                <a class="list-group-item" href="https://test.printapi.nl/v2/swagger" target="_blank">API reference (EN)</a>
+        </div>
+    </nav>
+    <div class="col-md-9 p_docs-body">
+        
+
+<div class="p-docs-section">
+    <div class="btn-group btn-group-justified">
+        <a class="btn btn-default " href="/test/docs/section/statuses?l=PHP&amp;t=NL">PHP</a>
+        <a class="btn btn-default active" href="/test/docs/section/statuses?l=CSharp&amp;t=NL">C#</a>
+        <a class="btn btn-default " href="/test/docs/section/statuses?l=HTTP&amp;t=NL">HTTP</a>
+    </div>
+</div>
+
+
+<div class="p-docs-section">
+    <h4>Statussen</h4>
+
+    <p>
+        Print API maakt onderscheid tussen vier bestelstatussen. Gebruik je het betaalscherm, dan is er ook nog een
+        aparte betaalstatus. Zowel de bestelstatus als de betaalstatus kun je opvragen uit de  API. Ook heeft Print
+        API <a href="#webhooks">webhooks</a> om jouw server automatisch op de hoogte te stellen van statuswijzigingen.
+    </p>
+</div>
+
+<div class="p-docs-section">
+    <h5>Voorbeeld</h5>
+
+    <p>
+        Om de laatste bestel- of betaalstatus op te vragen uit de API, heb je de ID van de bijbehorende bestelling
+        nodig. Je kunt simpelweg een <code>GET</code> doen op de URL van de bestelling: <code>v2/orders/{id}</code>.
+        Vervang <code>{id}</code> door de ID van de bestelling.
+    </p>
+
+        <pre><code class="cs">var order = await client.Orders.GetAsync(id);
+
+Console.WriteLine(order.Status);
+
+if (order.Checkout != null)
+{
+    Console.WriteLine(order.Checkout.Status);
+}
+else
+{
+    Console.WriteLine("Betaalscherm niet gebruikt");
+}</code></pre>
+
+    <p>
+        Print API maakt onderscheid tussen de volgende vier bestelstatussen:
+    </p>
+
+    <table class="table table-bordered">
+        <tbody>
+            <tr>
+                <td>Created</td>
+                <td>Bestelling aangemaakt maar onvolledig. <a href="/test/manage/orders">Vind hier waarom.</a></td>
+            </tr>
+            <tr>
+                <td>Processing</td>
+                <td>Bestelling wordt verwerkt.</td>
+            </tr>
+            <tr>
+                <td>Shipped</td>
+                <td>Bestelling verstuurd naar de ontvanger.</td>
+            </tr>
+            <tr>
+                <td>Cancelled</td>
+                <td>Bestelling geannuleerd.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>Daarnaast maakt Print API onderscheid tussen de volgende drie betaalstatussen:</p>
+
+    <table class="table table-bordered">
+        <tbody>
+            <tr>
+                <td>Open</td>
+                <td>Betaling onvoltooid. De <code>paymentUrl</code> blijft 24 uur beschikbaar.</td>
+            </tr>
+            <tr>
+                <td>Successful</td>
+                <td>Betaling gelukt.</td>
+            </tr>
+            <tr>
+                <td>Cancelled</td>
+                <td>
+                    De <code>paymentUrl</code> is verlopen en de bestelling is geannuleerd.
+                    <div id="webhooks"></div> <!-- link anchor -->
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="p-docs-section">
+    <h5>Webhooks</h5>
+
+    <p>
+        Als je gebruik maakt van webhooks, geeft Print API jouw server automatisch een seintje wanneer de status van
+        een bestelling of betaling wijzigt. Een soort <em>push-notificatie</em>, dus. In je <a href="/test/applications/configure">instellingen</a> kun je de URL's van jouw webhooks opgeven.
+        Wij versturen nooit gevoelige data naar je webhook, dus HTTPS is optioneel.
+    </p>
+
+    <span class="p-docs-figure-label">HTTP request webhook:</span>
+    <pre><code class="http">POST /jouw-webhook-url HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+orderId=59802395
+</code></pre>
+
+    <p>
+        In de request body staat alleen een order ID. Die kun je gebruiken om de nieuwe status uit de API op te vragen,
+        zoals bovenaan deze pagina uitgelegd. Die tussenstap lijkt misschien omslachtig, maar zo wordt voorkomen dat
+        willekeurige personen je webhook kunnen aanroepen met valse informatie.
+    </p>
+
+        <span class="p-docs-figure-label">Voorbeeld webhook code:</span>
+        <pre><code class="cs">string id = Request.Form["orderId"];
+
+var order = await client.Orders.GetAsync(id);
+
+// ...verwerk order.Status...</code></pre>
+
+    <p>
+        Als antwoord op de aanroep  hoeft je webhook alleen de HTTP statuscode <code>200 OK</code> terug te geven.
+        Print API weet dan dat het verwerken van de nieuwe status is geslaagd. Geeft je webhook een andere status
+        terug, bijvoorbeeld <code>503 Service Unavailable</code>, dan probeert Print API het nog negen keer opnieuw:
+    </p>
+
+    <ul>
+        <li>Eerste keer mislukt: nieuwe poging na +/- 2 minuten</li>
+        <li>Tweede keer mislukt: nieuwe poging na +/- 5 minuten</li>
+        <li>Daarna: nieuwe poging na +/- 60 minuten, max. 7 keer</li>
+    </ul>
+
+    <p>
+        De eerste keer dat de aanroep van je webhook mislukt, krijg je daarvan automatisch per e-mail bericht. Je
+        krijgt nogmaals bericht als de aanroep tien keer is mislukt, en dus niet meer opnieuw wordt geprobeerd.
+    </p>
+
+</div>
+
+<a href="/test/docs/section/tracktrace?l=CSharp" class="btn btn-primary">
+    Volgende
+    <i class="glyphicon glyphicon-triangle-right" aria-hidden="true"></i>
+</a>
+
+    </div>
+</div>
+
+
+
+
+            </main>
+
+
+            <footer class="p_footer">
+                <small class="p_footer__copyright">&copy; Print API 2026</small>
+            </footer>
+
+        </div>
+
+        <div id="p_loading-overlay" aria-hidden="true">Laden...</div>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+                integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.21.0/jquery.validate.min.js"
+                integrity="sha512-KFHXdr2oObHKI9w4Hv1XPKc898mE4kgYx58oqsc/JqqdLMDI4YjOLzom+EMlW8HFUd0QfjfAvxSL6sEq/a42fQ==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"
+                integrity="sha512-xq+Vm8jC94ynOikewaQXMEkJIOBp7iArs3IhFWSWdRT3Pq8wFz46p+ZDFAR7kHnSFf+zUv52B3prRYnbDRdgog==" crossorigin="anonymous"></script>
+        <script src="/test/js/bootstrap.min.js"></script>
+        <script src="/test/js/site.js"></script>
+
+        
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+
+
+
+    </body>
+</html>

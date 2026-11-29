@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="robots" content="noindex, nofollow" />
+        
+        <title>Documentation - Print API</title>
+
+        <link href="/test/css/bootstrap.css" rel="stylesheet" />
+        <link href="/test/css/site.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" />
+
+        
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <style>.hljs, pre { background: #313131; }</style>
+
+
+
+
+    </head>
+    <body>
+
+        <nav class="p_navbar navbar navbar-default navbar-fixed-top">
+            <div class="container">
+                <div class="p_navbar__header navbar-header">
+                    <button type="button" class="p_navbar__toggle navbar-toggle" data-toggle="collapse" data-target="#p_js_navbar__collapse">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="p_navbar__logo" title="Print API" href="https://www.printapi.nl">
+                        <img src="/test/images/logo.svg" alt="Print API">
+                    </a>
+                </div>
+                <div id="p_js_navbar__collapse" class="navbar-collapse collapse">
+                        <ul class="nav navbar-nav navbar-right">
+                                <li class="p_navbar__register">
+                                    <a href="/test/account/register">Registreren</a>
+                                </li>
+                            <li class="p_navbar__login">
+                                <a href="/test/account/login">Inloggen</a>
+                            </li>
+                        </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p_container p_container--docs">
+
+
+            <main class="p_content">
+
+
+
+                
+<div class="row">
+    <div class="col-md-8">
+        <h3>REST API</h3>
+        <h4>Documentation</h4>
+    </div>
+    <div class="col-md-3 pull-right">
+        <div class="p-language-select">
+            <ul>
+                <li><img src="/test/images/nl.png" alt="Vlag NL" /> <a href="/test/docs/section/errors?l=CSharp&amp;t=NL">Nederlands</a></li>
+                <li><img src="/test/images/gb.png" alt="Vlag GB" /> <span class="p-language-current">English</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<hr style="margin: 30px 0;" />
+
+<div class="row p-text">
+    <nav class="col-md-3" style="margin-bottom: 60px;">
+        <h5>Intro</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/general?l=CSharp&amp;t=EN">General</a>
+            <a class="list-group-item" href="/test/docs/section/libraries?l=CSharp&amp;t=EN">Libraries</a>
+            <a class="list-group-item" href="/test/docs/section/auth?l=CSharp&amp;t=EN">Authentication</a>
+        </div>
+        <h5>API features</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/order?l=CSharp&amp;t=EN">Orders</a>
+            <a class="list-group-item" href="/test/docs/section/files?l=CSharp&amp;t=EN">File transfer</a>
+            <a class="list-group-item" href="/test/docs/section/checkout?l=CSharp&amp;t=EN">Payment</a>
+            <a class="list-group-item" href="/test/docs/section/statuses?l=CSharp&amp;t=EN">Statuses</a>
+            <a class="list-group-item" href="/test/docs/section/tracktrace?l=CSharp&amp;t=EN">Track &amp; Trace</a>
+            <a class="list-group-item" href="/test/docs/section/shipping?l=CSharp&amp;t=EN">Shipping cost</a>
+        </div>
+        <h5>Other</h5>
+        <div class="list-group">
+            <a class="list-group-item active" href="/test/docs/section/errors?l=CSharp&amp;t=EN">Error handling</a>
+                <a class="list-group-item" href="https://test.printapi.nl/v2/swagger" target="_blank">API reference</a>
+        </div>
+    </nav>
+    <div class="col-md-9 p_docs-body">
+        
+<div class="p-docs-section">
+    <h4>Error handling</h4>
+    <p>
+        If an API call fails, e.g. because the input is invalid, this will be indicated by the <a href="https://en.wikipedia.org/wiki/List_of_HTTP_status_codes" target="_blank">HTTP
+        status code</a> of the API response. The body of the response normally contains an error report, which
+        includes a hint on how the problem might be solved.
+    </p>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th style="width: 110px;">Status codes</th>
+                <th>Meaning</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>200-299</td>
+                <td>The request succeeded.</td>
+            </tr>
+            <tr>
+                <td>400-499</td>
+                <td>The request failed due to invalid input or incorrect usage of the API.</td>
+            </tr>
+            <tr>
+                <td>500-599</td>
+                <td>An error ocurred while processing your request. We will solve the issue ASAP.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        Our <a href="/test/docs/section/libraries?l=CSharp">libraries</a> will throw an
+        exception if an API-call fails, with the full error report as its message.
+    </p>
+</div>
+
+
+<div class="p-docs-section">
+    <h5>Errors in the live environment</h5>
+    <p>
+        If an error occurs in the live environment, you will be notified per e-mail automatically. Please ensure your
+        app records sufficient information in a log file to determine the cause and find any affected orders. We may
+        not always be able to log your request.
+    </p>
+</div>
+
+    </div>
+</div>
+
+
+
+
+            </main>
+
+
+            <footer class="p_footer">
+                <small class="p_footer__copyright">&copy; Print API 2026</small>
+            </footer>
+
+        </div>
+
+        <div id="p_loading-overlay" aria-hidden="true">Laden...</div>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+                integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.21.0/jquery.validate.min.js"
+                integrity="sha512-KFHXdr2oObHKI9w4Hv1XPKc898mE4kgYx58oqsc/JqqdLMDI4YjOLzom+EMlW8HFUd0QfjfAvxSL6sEq/a42fQ==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"
+                integrity="sha512-xq+Vm8jC94ynOikewaQXMEkJIOBp7iArs3IhFWSWdRT3Pq8wFz46p+ZDFAR7kHnSFf+zUv52B3prRYnbDRdgog==" crossorigin="anonymous"></script>
+        <script src="/test/js/bootstrap.min.js"></script>
+        <script src="/test/js/site.js"></script>
+
+        
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+
+
+
+    </body>
+</html>

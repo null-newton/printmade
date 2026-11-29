@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="robots" content="noindex, nofollow" />
+        
+        <title>Documentation - Print API</title>
+
+        <link href="/test/css/bootstrap.css" rel="stylesheet" />
+        <link href="/test/css/site.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" />
+
+        
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <style>.hljs, pre { background: #313131; }</style>
+
+
+
+
+    </head>
+    <body>
+
+        <nav class="p_navbar navbar navbar-default navbar-fixed-top">
+            <div class="container">
+                <div class="p_navbar__header navbar-header">
+                    <button type="button" class="p_navbar__toggle navbar-toggle" data-toggle="collapse" data-target="#p_js_navbar__collapse">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="p_navbar__logo" title="Print API" href="https://www.printapi.nl">
+                        <img src="/test/images/logo.svg" alt="Print API">
+                    </a>
+                </div>
+                <div id="p_js_navbar__collapse" class="navbar-collapse collapse">
+                        <ul class="nav navbar-nav navbar-right">
+                                <li class="p_navbar__register">
+                                    <a href="/test/account/register">Registreren</a>
+                                </li>
+                            <li class="p_navbar__login">
+                                <a href="/test/account/login">Inloggen</a>
+                            </li>
+                        </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p_container p_container--docs">
+
+
+            <main class="p_content">
+
+
+
+                
+<div class="row">
+    <div class="col-md-8">
+        <h3>REST API</h3>
+        <h4>Documentation</h4>
+    </div>
+    <div class="col-md-3 pull-right">
+        <div class="p-language-select">
+            <ul>
+                <li><img src="/test/images/nl.png" alt="Vlag NL" /> <a href="/test/docs/section/order?l=HTTP&amp;t=NL">Nederlands</a></li>
+                <li><img src="/test/images/gb.png" alt="Vlag GB" /> <span class="p-language-current">English</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<hr style="margin: 30px 0;" />
+
+<div class="row p-text">
+    <nav class="col-md-3" style="margin-bottom: 60px;">
+        <h5>Intro</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/general?l=HTTP&amp;t=EN">General</a>
+            <a class="list-group-item" href="/test/docs/section/libraries?l=HTTP&amp;t=EN">Libraries</a>
+            <a class="list-group-item" href="/test/docs/section/auth?l=HTTP&amp;t=EN">Authentication</a>
+        </div>
+        <h5>API features</h5>
+        <div class="list-group">
+            <a class="list-group-item active" href="/test/docs/section/order?l=HTTP&amp;t=EN">Orders</a>
+            <a class="list-group-item" href="/test/docs/section/files?l=HTTP&amp;t=EN">File transfer</a>
+            <a class="list-group-item" href="/test/docs/section/checkout?l=HTTP&amp;t=EN">Payment</a>
+            <a class="list-group-item" href="/test/docs/section/statuses?l=HTTP&amp;t=EN">Statuses</a>
+            <a class="list-group-item" href="/test/docs/section/tracktrace?l=HTTP&amp;t=EN">Track &amp; Trace</a>
+            <a class="list-group-item" href="/test/docs/section/shipping?l=HTTP&amp;t=EN">Shipping cost</a>
+        </div>
+        <h5>Other</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/errors?l=HTTP&amp;t=EN">Error handling</a>
+                <a class="list-group-item" href="https://test.printapi.nl/v2/swagger" target="_blank">API reference</a>
+        </div>
+    </nav>
+    <div class="col-md-9 p_docs-body">
+        
+
+<div class="p-docs-section">
+    <div class="btn-group btn-group-justified">
+        <a class="btn btn-default " href="/test/docs/section/order?l=PHP&amp;t=EN">PHP</a>
+        <a class="btn btn-default " href="/test/docs/section/order?l=CSharp&amp;t=EN">C#</a>
+        <a class="btn btn-default active" href="/test/docs/section/order?l=HTTP&amp;t=EN">HTTP</a>
+    </div>
+</div>
+
+
+
+<div class="p-docs-section">
+    <h4>Order</h4>
+    <p>
+        Print jobs are submitted in the form of orders. An order consists of one or more products and a shipping
+        address. For each product, you must supply one or more files:
+    </p>
+    <ul>
+        <li>Books are always in PDF format, cover and content as separate files</li>
+        <li>Products without pages, like posters, may also be supplied in PNG or JPEG format</li>
+    </ul>
+    <p>
+        The exact file specifications of each product can be found in <a title="Products list" href="/test/manage/productoffers">
+        our products list</a>. The API will check if your files meet these specifications.
+    </p>
+    <div class="alert alert-info">
+        <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
+        Be sure to check out the <a target="_blank" href="https://www.printapi.nl/faq#aanleveren"> information in our FAQ</a>.
+    </div>
+
+</div>
+
+
+<div class="p-docs-section">
+    <h5>Example</h5>
+
+        <p>
+            To create an order, you must POST the order details to the API. We recommend supplying JSON data, but XML
+            is <a href="https://test.printapi.nl/v2/help/general">also supported</a>. Make sure your
+            <em>Content-Type</em> and <em>Accept</em> HTTP headers are set correctly.
+        </p>
+        <div class="alert alert-link">
+            <span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span>
+            URL: <em>https://test.printapi.nl/v2/orders</em>
+        </div>
+        <span class="p-docs-figure-label">Request:</span>
+        <pre><code class="http">POST /v2/orders HTTP/1.1
+Authorization: Bearer TOKEN
+Accept: application/json
+Content-Type: application/json
+
+{
+  "email": "info@printapi.nl",
+  "items": [
+    {
+      "productId": "boek_hc_a5_sta",
+      "pageCount": 32,
+      "quantity": 1,
+      "files": {
+        "content": "https://www.printapi.nl/sample-book-a5-content.pdf",
+        "cover": "https://www.printapi.nl/sample-book-a5-cover.pdf"
+      }
+    },
+  ],
+  "shipping": {
+    "address": {
+      "name": "John Doe",
+      "line1": "Osloweg 75",
+      "postCode": "9700 GE",
+      "city": "Groningen",
+      "country": "NL"
+    }
+  }
+}</code></pre>
+
+        <strong class="p-docs-figure-label">Special fields:</strong>
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>"email"</code></td>
+                    <td>Optional: needed for e-mail confirmations, <a href="/test/applications/configure">if enabled</a></td>
+                </tr>
+                <tr>
+                    <td>item[<code>"productId"</code>]</td>
+                    <td>Can be found in the <a href="/test/manage/productoffers">products list</a></td>
+                </tr>
+                <tr>
+                    <td>item[<code>"pageCount"</code>]</td>
+                    <td>Needed only for books and photo prints</td>
+                </tr>
+                <tr>
+                    <td>item[<code>"files"</code>]</td>
+                    <td>Optional: you can also <a href="/test/docs/section/files">upload files</a> later</td>
+                </tr>
+                <tr>
+                    <td>address[<code>"country"</code>]</td>
+                    <td>An ISO 3166-1 alpha 2 <a href="https://test.printapi.nl/v2/help/resourcemodel?modelname=country">country code</a></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>
+            Want to assign your own ID's to the order and/or its items? Just supply these in an extra field named
+            <code>"id"</code> (max. 36 characters). You may also add a field named <code>"metadata"</code>, which allows
+            up to 1 kilobyte of arbitrary data. <a href="https://test.printapi.nl/v2/help/api?apiid=post-orders" target="_blank">See the API reference for details.</a>
+        </p>
+
+            <span class="p-docs-figure-label">Response:</span>
+            <pre><code class="http">HTTP/1.1 201 Created
+Content-Type: application/json;charset=UTF-8
+Content-Length: 746
+Location: https://test.printapi.nl/v2/orders/83432183
+
+{
+  "id": "83432183",
+  "status": "Created",
+  "dateTime": "2015-10-21T12:53:06.9931422",
+  "email": "info@printapi.nl",
+  "items": [
+    {
+      "id": "07453",
+      "productId": "boek_hardcover_a5_sta",
+      "pageCount": 32,
+      "quantity": 1,
+      "files": {
+        "content": {
+          "status": "DownloadPending",
+          "downloadUrl": "https://www.printapi.nl/sample-book-a5-content.pdf"
+        },
+        "cover": {
+          "status": "DownloadPending",
+          "downloadUrl": "https://www.printapi.nl/sample-book-a5-cover.pdf"
+        }
+      }
+    }
+  ],
+  "shippingAddress": {
+    "name": "John Doe",
+    "line1": "Osloweg 75",
+    "postCode": "9700 GE",
+    "city": "Groningen",
+    "country": "NL"
+  }
+}</code></pre>
+
+        <div class="alert alert-info">
+            <span class="glyphicon glyphicon-info-sign"></span>
+            You can view all of your orders <a href="/test/manage/orders">in your account</a>.
+        </div>
+
+        <p>
+            By default, the order is awaiting payment from your customer. Alternatively, you can opt for a periodic
+            invoice if you have your own payment system. We'll expand on this in the section <a href="/test/docs/section/checkout?l=HTTP">Payment</a>.
+        </p>
+</div>
+
+<div id="options"></div> 
+
+<hr class="p-hr-spaced" />
+
+<div class="p-docs-section">
+    <h5>
+        <span class="label label-info">Optional</span>
+        Product options
+    </h5>
+
+    <p>
+        When creating an order, you can supply product options. This feature is optional. With product options, you can
+        customize a product in various ways. For example:
+    </p>
+
+    <ul>
+        <li>Posters: laminate gloss or matte</li>
+        <li>Business cards: straight or rounded corners</li>
+        <li>Wood prints: plain or whitewash</li>
+    </ul>
+
+    <p>
+        Open the <a href="/test/manage/productoffers">products list</a> and open the product you're interested in
+        to see which options we offer. If you're looking for an option that isn't listed there, please feel free to
+        contact us! To supply product options, add an array named <code>options</code> to your item(s):
+    </p>
+
+        <pre><code>"items": [
+  {
+    "productId": "visitekaartjes_lig_50st",
+    "quantity": 1,
+    <span class="highlight">"options": [</span>
+      <span class="highlight">{ "id": "finish", "value": "laminate_matte" },</span>
+      <span class="highlight">{ "id": "corners", "value": "rounded" }</span>
+    <span class="highlight">]</span>
+  }
+]</code></pre>
+
+    <strong class="p-docs-figure-label">Special fields:</strong>
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>option[<code>"id"</code>]</td>
+                <td>The <i>ID</i> listed on the product page.</td>
+            </tr>
+            <tr>
+                <td>option[<code>"value"</code>]</td>
+                <td>The <i>Value</i> listed on the product page.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        You can supply one value per option ID. If you omit an option, the API will automatically select the
+        default value. On the product page, the default option is indicated by <em>("standaard")</em>. Note that
+        non-standard options may have an additional cost.
+    </p>
+</div>
+
+
+
+<a href="/test/docs/section/files?l=HTTP" class="btn btn-primary">
+    Next
+    <i class="glyphicon glyphicon-triangle-right" aria-hidden="true"></i>
+</a>
+
+    </div>
+</div>
+
+
+
+
+            </main>
+
+
+            <footer class="p_footer">
+                <small class="p_footer__copyright">&copy; Print API 2026</small>
+            </footer>
+
+        </div>
+
+        <div id="p_loading-overlay" aria-hidden="true">Laden...</div>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+                integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.21.0/jquery.validate.min.js"
+                integrity="sha512-KFHXdr2oObHKI9w4Hv1XPKc898mE4kgYx58oqsc/JqqdLMDI4YjOLzom+EMlW8HFUd0QfjfAvxSL6sEq/a42fQ==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"
+                integrity="sha512-xq+Vm8jC94ynOikewaQXMEkJIOBp7iArs3IhFWSWdRT3Pq8wFz46p+ZDFAR7kHnSFf+zUv52B3prRYnbDRdgog==" crossorigin="anonymous"></script>
+        <script src="/test/js/bootstrap.min.js"></script>
+        <script src="/test/js/site.js"></script>
+
+        
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+
+
+
+    </body>
+</html>

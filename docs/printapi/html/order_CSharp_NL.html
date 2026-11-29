@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="robots" content="noindex, nofollow" />
+        
+        <title>Documentatie - Print API</title>
+
+        <link href="/test/css/bootstrap.css" rel="stylesheet" />
+        <link href="/test/css/site.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" />
+
+        
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <style>.hljs, pre { background: #313131; }</style>
+
+
+
+
+    </head>
+    <body>
+
+        <nav class="p_navbar navbar navbar-default navbar-fixed-top">
+            <div class="container">
+                <div class="p_navbar__header navbar-header">
+                    <button type="button" class="p_navbar__toggle navbar-toggle" data-toggle="collapse" data-target="#p_js_navbar__collapse">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="p_navbar__logo" title="Print API" href="https://www.printapi.nl">
+                        <img src="/test/images/logo.svg" alt="Print API">
+                    </a>
+                </div>
+                <div id="p_js_navbar__collapse" class="navbar-collapse collapse">
+                        <ul class="nav navbar-nav navbar-right">
+                                <li class="p_navbar__register">
+                                    <a href="/test/account/register">Registreren</a>
+                                </li>
+                            <li class="p_navbar__login">
+                                <a href="/test/account/login">Inloggen</a>
+                            </li>
+                        </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p_container p_container--docs">
+
+
+            <main class="p_content">
+
+
+
+                
+<div class="row">
+    <div class="col-md-8">
+        <h3>REST API</h3>
+        <h4>Documentatie</h4>
+    </div>
+    <div class="col-md-3 pull-right">
+        <div class="p-language-select">
+            <ul>
+                <li><img src="/test/images/nl.png" alt="Vlag NL" /> <span class="p-language-current">Nederlands</span></li>
+                <li><img src="/test/images/gb.png" alt="Vlag GB" /> <a href="/test/docs/section/order?l=CSharp&amp;t=EN">English</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<hr style="margin: 30px 0;" />
+
+<div class="row p-text">
+    <nav class="col-md-3" style="margin-bottom: 60px;">
+        <h5>Introductie</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/general?l=CSharp&amp;t=NL">Algemeen</a>
+            <a class="list-group-item" href="/test/docs/section/libraries?l=CSharp&amp;t=NL">Libraries</a>
+            <a class="list-group-item" href="/test/docs/section/auth?l=CSharp&amp;t=NL">Authenticatie</a>
+        </div>
+        <h5>Functies</h5>
+        <div class="list-group">
+            <a class="list-group-item active" href="/test/docs/section/order?l=CSharp&amp;t=NL">Bestellen</a>
+            <a class="list-group-item" href="/test/docs/section/files?l=CSharp&amp;t=NL">File transfer</a>
+            <a class="list-group-item" href="/test/docs/section/checkout?l=CSharp&amp;t=NL">Betalen</a>
+            <a class="list-group-item" href="/test/docs/section/statuses?l=CSharp&amp;t=NL">Statussen</a>
+            <a class="list-group-item" href="/test/docs/section/tracktrace?l=CSharp&amp;t=NL">Track &amp; Trace</a>
+            <a class="list-group-item" href="/test/docs/section/shipping?l=CSharp&amp;t=NL">Verzendkosten</a>
+        </div>
+        <h5>Overig</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/errors?l=CSharp&amp;t=NL">Foutafhandeling</a>
+                <a class="list-group-item" href="https://test.printapi.nl/v2/swagger" target="_blank">API reference (EN)</a>
+        </div>
+    </nav>
+    <div class="col-md-9 p_docs-body">
+        
+
+<div class="p-docs-section">
+    <div class="btn-group btn-group-justified">
+        <a class="btn btn-default " href="/test/docs/section/order?l=PHP&amp;t=NL">PHP</a>
+        <a class="btn btn-default active" href="/test/docs/section/order?l=CSharp&amp;t=NL">C#</a>
+        <a class="btn btn-default " href="/test/docs/section/order?l=HTTP&amp;t=NL">HTTP</a>
+    </div>
+</div>
+
+
+
+<div class="p-docs-section">
+    <h4>Bestellen</h4>
+    <p>
+        Je stuurt printopdrachten naar onze drukkerij in de vorm van bestellingen. Een bestelling bestaat uit één of
+        meer producten en een verzendadres. Per product moet je één of meer bestanden aanleveren:
+    </p>
+    <ul>
+        <li>Boeken zijn altijd in PDF-formaat, omslag en binnenwerk apart</li>
+        <li>Producten zonder pagina's, zoals posters, mogen in PDF-, PNG- of JPEG-formaat</li>
+    </ul>
+    <p>
+        De precieze aanleverspecificaties van elk product zijn te vinden in <a title="Productenlijst" href="/test/manage/productoffers">
+        onze productenlijst</a>. De API controleert of je bestanden hieraan voldoen.
+    </p>
+    <div class="alert alert-info">
+        <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
+        Bekijk ook zeker eens de <a target="_blank" href="https://www.printapi.nl/faq#aanleveren">informatie in onze FAQ</a>.
+    </div>
+
+</div>
+
+
+<div class="p-docs-section">
+    <h5>Voorbeeld</h5>
+
+        <p>
+            Om een bestelling aan te maken POST je de bestelgegevens naar de API. Met het <code>client</code> object uit
+            de <a href="/test/docs/section/auth?l=CSharp">vorige stap</a> is dat simpel. Wij
+            geven hieronder een voorbeeld: je kunt de methode <code>_getOrderData()</code> aanpassen om data uit jouw
+            app of website te gebruiken.
+        </p>
+        <pre><code class="cs">var order = await client.Orders.PostAsync(_getOrderData());</code></pre>
+        <pre><code class="cs">private PrintApi.Input.Order _getOrderData()
+{
+    var item1 = new PrintApi.Input.Order.Item
+    {
+        ProductId = "boek_hc_a5_sta",
+        PageCount = 32,
+        Quantity = 1,
+
+        Files = new PrintApi.Input.Order.Item.FileList
+        {
+            Cover = "https://www.printapi.nl/sample-book-a5-cover.pdf",
+            Content = "https://www.printapi.nl/sample-book-a5-content.pdf",
+        }
+    };
+
+    var address = new PrintApi.Input.Address
+    {
+        Name = "John Doe",
+        Line1 = "Osloweg 75",
+        PostCode = "9700 GE",
+        City = "Groningen",
+        Country = Country.NL
+    };
+
+    return new PrintApi.Input.Order
+    {
+        Email = "info@printapi.nl",
+
+        Items = new[] { item1 },
+
+        Shipping = new PrintApi.Input.Order.ShippingInfo
+        {
+            Address = address
+        }
+    };
+}</code></pre>
+
+        <strong class="p-docs-figure-label">Velden met bijzonderheden:</strong>
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Naam</th>
+                    <th>Toelichting</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>"email"</code></td>
+                    <td>Optioneel: voor e-mailbevestigingen, <a href="/test/applications/configure">als die zijn aangezet</a></td>
+                </tr>
+                <tr>
+                    <td>item[<code>"productId"</code>]</td>
+                    <td>Te vinden in je <a href="/test/manage/productoffers">productenlijst</a></td>
+                </tr>
+                <tr>
+                    <td>item[<code>"pageCount"</code>]</td>
+                    <td>Alleen nodig voor boeken en fotoprints</td>
+                </tr>
+                <tr>
+                    <td>item[<code>"files"</code>]</td>
+                    <td>Optioneel: je kunt ook naar de API <a href="/test/docs/section/files">uploaden</a></td>
+                </tr>
+                <tr>
+                    <td>address[<code>"country"</code>]</td>
+                    <td>Een ISO 3166-1 alpha 2 <a href="https://test.printapi.nl/v2/help/resourcemodel?modelname=country">landcode</a></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>
+            Wil je de bestelling en/of items je eigen ID's meegeven? Geef deze dan mee in een extra veld genaamd <code>"id"</code>
+            (max. 36 tekens). Ook kun je een veld <code>"metadata"</code> toevoegen, waar je tot 1 kilobyte aan
+            willekeurige gegevens in mag opslaan. <a href="https://test.printapi.nl/v2/help/api?apiid=post-orders" target="_blank">Zie de API reference voor details.</a>
+        </p>
+
+
+        <div class="alert alert-info">
+            <span class="glyphicon glyphicon-info-sign"></span>
+            Je vindt je bestellingen terug in het <a href="/test/manage/orders">besteloverzicht</a>.
+        </div>
+
+        <p>
+            Standaard is je bestelling in afwachting van betaling door jouw klant. Je kunt ook kiezen om zelf achteraf
+            een factuur te ontvangen. Hierover meer in de stap <a href="/test/docs/section/checkout?l=CSharp">Betalen</a>.
+        </p>
+</div>
+
+<div id="options"></div> 
+
+<hr class="p-hr-spaced" />
+
+<div class="p-docs-section">
+    <h5>
+        <span class="label label-info">Optioneel</span>
+        Productopties
+    </h5>
+
+    <p>
+        Als je wilt, kun je bij het aanmaken van een bestelling productopties meesturen. Met productopties pas je een
+        item aan naar eigen wens. Denk bijvoorbeeld aan:
+    </p>
+
+    <ul>
+        <li>Luxe linnen of kunstleren omslag (boeken)</li>
+        <li>Glans- of matlaminaat (posters)</li>
+        <li>Ophangsysteem (wanddecoratie)</li>
+    </ul>
+
+    <p>
+        Open de <a href="/test/manage/productoffers">productenlijst</a> en klik op je gewenste product om
+        te zien welke opties we aanbieden. Wil je een optie die we nog niet aanbieden, neem dan gerust contact
+        op! Om productopties mee te sturen voeg je een array <code>options</code> toe aan je item(s):
+    </p>
+
+        <pre><code class="cs">var item1 = new PrintApi.Input.Order.Item
+{
+    ProductId = "visitekaartjes_lig_50st",
+    Quantity = 1,
+    Options = new[]
+    {
+        new PrintApi.Input.Order.Item.Option { Id = "finish", Value = "laminate_matte" },
+        new PrintApi.Input.Order.Item.Option { Id = "corners", Value = "rounded" },
+    }
+};</code></pre>
+
+    <strong class="p-docs-figure-label">Velden met bijzonderheden:</strong>
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Naam</th>
+                <th>Toelichting</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>option[<code>"id"</code>]</td>
+                <td>De <i>ID</i> vermeld op de productpagina.</td>
+            </tr>
+            <tr>
+                <td>option[<code>"value"</code>]</td>
+                <td>De <i>Value</i> vermeld op de productpagina.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        Per optie ID mag je maximaal één value opgeven. Laat je een optie weg, dan gebruikt Print API automatisch de
+        standaardwaarde. Op de productpagina staat deze aangegeven met <em>"(standaard)"</em>.
+    </p>
+</div>
+
+
+
+<a href="/test/docs/section/files?l=CSharp" class="btn btn-primary">
+    Volgende
+    <i class="glyphicon glyphicon-triangle-right" aria-hidden="true"></i>
+</a>
+
+    </div>
+</div>
+
+
+
+
+            </main>
+
+
+            <footer class="p_footer">
+                <small class="p_footer__copyright">&copy; Print API 2026</small>
+            </footer>
+
+        </div>
+
+        <div id="p_loading-overlay" aria-hidden="true">Laden...</div>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+                integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.21.0/jquery.validate.min.js"
+                integrity="sha512-KFHXdr2oObHKI9w4Hv1XPKc898mE4kgYx58oqsc/JqqdLMDI4YjOLzom+EMlW8HFUd0QfjfAvxSL6sEq/a42fQ==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"
+                integrity="sha512-xq+Vm8jC94ynOikewaQXMEkJIOBp7iArs3IhFWSWdRT3Pq8wFz46p+ZDFAR7kHnSFf+zUv52B3prRYnbDRdgog==" crossorigin="anonymous"></script>
+        <script src="/test/js/bootstrap.min.js"></script>
+        <script src="/test/js/site.js"></script>
+
+        
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+
+
+
+    </body>
+</html>

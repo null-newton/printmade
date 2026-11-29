@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="robots" content="noindex, nofollow" />
+        
+        <title>Documentation - Print API</title>
+
+        <link href="/test/css/bootstrap.css" rel="stylesheet" />
+        <link href="/test/css/site.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" />
+
+        
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <style>.hljs, pre { background: #313131; }</style>
+
+
+
+
+    </head>
+    <body>
+
+        <nav class="p_navbar navbar navbar-default navbar-fixed-top">
+            <div class="container">
+                <div class="p_navbar__header navbar-header">
+                    <button type="button" class="p_navbar__toggle navbar-toggle" data-toggle="collapse" data-target="#p_js_navbar__collapse">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="p_navbar__logo" title="Print API" href="https://www.printapi.nl">
+                        <img src="/test/images/logo.svg" alt="Print API">
+                    </a>
+                </div>
+                <div id="p_js_navbar__collapse" class="navbar-collapse collapse">
+                        <ul class="nav navbar-nav navbar-right">
+                                <li class="p_navbar__register">
+                                    <a href="/test/account/register">Registreren</a>
+                                </li>
+                            <li class="p_navbar__login">
+                                <a href="/test/account/login">Inloggen</a>
+                            </li>
+                        </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p_container p_container--docs">
+
+
+            <main class="p_content">
+
+
+
+                
+<div class="row">
+    <div class="col-md-8">
+        <h3>REST API</h3>
+        <h4>Documentation</h4>
+    </div>
+    <div class="col-md-3 pull-right">
+        <div class="p-language-select">
+            <ul>
+                <li><img src="/test/images/nl.png" alt="Vlag NL" /> <a href="/test/docs/section/shipping?l=HTTP&amp;t=NL">Nederlands</a></li>
+                <li><img src="/test/images/gb.png" alt="Vlag GB" /> <span class="p-language-current">English</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<hr style="margin: 30px 0;" />
+
+<div class="row p-text">
+    <nav class="col-md-3" style="margin-bottom: 60px;">
+        <h5>Intro</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/general?l=HTTP&amp;t=EN">General</a>
+            <a class="list-group-item" href="/test/docs/section/libraries?l=HTTP&amp;t=EN">Libraries</a>
+            <a class="list-group-item" href="/test/docs/section/auth?l=HTTP&amp;t=EN">Authentication</a>
+        </div>
+        <h5>API features</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/order?l=HTTP&amp;t=EN">Orders</a>
+            <a class="list-group-item" href="/test/docs/section/files?l=HTTP&amp;t=EN">File transfer</a>
+            <a class="list-group-item" href="/test/docs/section/checkout?l=HTTP&amp;t=EN">Payment</a>
+            <a class="list-group-item" href="/test/docs/section/statuses?l=HTTP&amp;t=EN">Statuses</a>
+            <a class="list-group-item" href="/test/docs/section/tracktrace?l=HTTP&amp;t=EN">Track &amp; Trace</a>
+            <a class="list-group-item active" href="/test/docs/section/shipping?l=HTTP&amp;t=EN">Shipping cost</a>
+        </div>
+        <h5>Other</h5>
+        <div class="list-group">
+            <a class="list-group-item" href="/test/docs/section/errors?l=HTTP&amp;t=EN">Error handling</a>
+                <a class="list-group-item" href="https://test.printapi.nl/v2/swagger" target="_blank">API reference</a>
+        </div>
+    </nav>
+    <div class="col-md-9 p_docs-body">
+        
+
+<div class="p-docs-section">
+    <div class="btn-group btn-group-justified">
+        <a class="btn btn-default " href="/test/docs/section/shipping?l=PHP&amp;t=EN">PHP</a>
+        <a class="btn btn-default " href="/test/docs/section/shipping?l=CSharp&amp;t=EN">C#</a>
+        <a class="btn btn-default active" href="/test/docs/section/shipping?l=HTTP&amp;t=EN">HTTP</a>
+    </div>
+</div>
+
+
+<div class="p-docs-section">
+    <h4>Shipping costs</h4>
+    <p>
+        The costs for shipping and handling of an order depend on the items and country. You don't need to calculate
+        these yourself: you can request the shipping cost from the API before creating an order.
+    </p>
+    <p>
+        <strong>TIP:</strong> You can find an indication of the shipping and handling rates in our <a href="https://www.printapi.nl/producten">products list</a>.
+    </p>
+</div>
+
+<div class="p-docs-section">
+    <h5>Example</h5>
+
+        <span class="p-docs-figure-label">Request:</span>
+        <pre><code class="http">POST /v2/shipping/quote HTTP/1.1
+Authorization: Bearer TOKEN
+Accept: application/json
+Content-Type: application/json
+
+{
+    "country": "NL",
+    "items": [
+        {"productId": "canvas_30x20", "quantity": 1}
+    ]
+}</code></pre>
+
+    <strong class="p-docs-figure-label">Special fields:</strong>
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>"country"</code></td>
+                <td>An ISO 3166-1 alpha 2 <a href="https://test.printapi.nl/v2/help/resourcemodel?modelname=country">country code</a></td>
+            </tr>
+            <tr>
+                <td><code>"state"</code></td>
+                <td>Only for U.S. addresses: a ISO 3166-2:US <a href="https://nl.wikipedia.org/wiki/ISO_3166-2:US">state code</a></td>
+            </tr>
+            <tr>
+                <td>item[<code>"productId"</code>]</td>
+                <td>Can be found in the <a href="/test/manage/productoffers">products list</a></td>
+            </tr>
+            <tr>
+                <td>item[<code>"pageCount"</code>]</td>
+                <td>Needed only for books and photo prints</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        The API response contains the cost prices for shipping and handling, excluding VAT. If you use our payment
+        screen, you can find the payment due in the field <code>payment</code>: this is the shipping + handling cost
+        <em>including</em> VAT, rounded up to a consumer-friendly amount.
+    </p>
+
+    <span class="p-docs-figure-label">Response:</span>
+    <pre><code class="http">HTTP/1.1 200 OK
+Content-Type: application/json;charset=UTF-8
+Content-Length: 109
+
+{
+    "shipping": 1.38,
+    "handling": 0.40,
+    "method": "Brief (50 g)",
+    "payment": 2.15,
+    "taxRate": 0.21
+}</code></pre>
+        <strong class="p-docs-figure-label">Special fields:</strong>
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>"shipping"</code></td>
+                    <td>The shipping cost, excluding VAT.</td>
+                </tr>
+                <tr>
+                    <td><code>"handling"</code></td>
+                    <td>The handling cost, excluding VAT.</td>
+                </tr>
+                <tr>
+                    <td><code>"method"</code></td>
+                    <td>The selected shipping method.</td>
+                </tr>
+                <tr>
+                    <td><code>"payment"</code></td>
+                    <td>The payment due in our <a href="/test/docs/section/checkout?l=HTTP">payment screen</a>, including VAT.</td>
+                </tr>
+            </tbody>
+        </table>
+</div>
+
+<a href="/test/docs/section/errors?l=HTTP" class="btn btn-primary">
+    Next
+    <i class="glyphicon glyphicon-triangle-right" aria-hidden="true"></i>
+</a>
+
+    </div>
+</div>
+
+
+
+
+            </main>
+
+
+            <footer class="p_footer">
+                <small class="p_footer__copyright">&copy; Print API 2026</small>
+            </footer>
+
+        </div>
+
+        <div id="p_loading-overlay" aria-hidden="true">Laden...</div>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+                integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.21.0/jquery.validate.min.js"
+                integrity="sha512-KFHXdr2oObHKI9w4Hv1XPKc898mE4kgYx58oqsc/JqqdLMDI4YjOLzom+EMlW8HFUd0QfjfAvxSL6sEq/a42fQ==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"
+                integrity="sha512-xq+Vm8jC94ynOikewaQXMEkJIOBp7iArs3IhFWSWdRT3Pq8wFz46p+ZDFAR7kHnSFf+zUv52B3prRYnbDRdgog==" crossorigin="anonymous"></script>
+        <script src="/test/js/bootstrap.min.js"></script>
+        <script src="/test/js/site.js"></script>
+
+        
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+
+
+
+    </body>
+</html>
