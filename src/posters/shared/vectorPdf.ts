@@ -654,6 +654,18 @@ export async function downloadVectorPdf(o: VectorPdfOptions & { fileName: string
   doc.save(`${o.fileName}.pdf`)
 }
 
+/** The poster as a print-ready PDF blob (vector, or an image PDF should that fail), for print orders. */
+export async function renderPrintPdf(o: VectorPdfOptions): Promise<Blob> {
+  let doc: jsPDF
+  try {
+    doc = await renderVectorPdf(o)
+  } catch (e) {
+    console.error('Vector PDF for the print file failed; using an image PDF instead', e)
+    doc = await renderImagePdf(o)
+  }
+  return doc.output('blob')
+}
+
 async function renderImagePdf(o: VectorPdfOptions) {
   const { jsPDF } = await import('jspdf')
   let pw = (o.paper.w / 25.4) * o.dpi, ph = (o.paper.h / 25.4) * o.dpi

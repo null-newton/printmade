@@ -6,6 +6,7 @@ import { useMockup } from '../../hooks/useMockup'
 import { useCloudConfig } from '../../hooks/useCloudConfig'
 import { useLang, useT } from '../../i18n/LanguageContext'
 import { BrandMark } from '../../components/BrandMark'
+import { CartButton, OrderPrint } from '../../shop/ui'
 import { PlaceSearch } from '../../components/PlaceSearch'
 import { BRAND } from '../../lib/brand'
 import { downloadVectorPdf } from '../shared/vectorPdf'
@@ -259,11 +260,12 @@ export function Studio() {
       <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line bg-paper/90 px-3 backdrop-blur sm:gap-3 sm:px-6">
         <BrandMark current="star-map" />
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-          <span className={`hidden items-center gap-1.5 text-xs lg:flex ${saveState.cls}`}>{saveState.icon}{saveState.text}</span>
+          <span className={`hidden items-center gap-1.5 text-xs 2xl:flex ${saveState.cls}`}>{saveState.icon}{saveState.text}</span>
           <LanguageSwitch />
           <AccountMenu onLogin={() => setAuthOpen('login')} />
+          <CartButton hideOnPhone />
           <div ref={exportRef} className="relative">
-            <button type="button" onClick={() => (canDownload ? setExportOpen(!exportOpen) : setAuthOpen('download'))} disabled={!data || auth.loading} className="btn-ink px-3.5 sm:px-5">{canDownload ? <Download className="size-4" /> : <Lock className="size-4" />}<span className="hidden sm:inline">{t.download}</span></button>
+            <button type="button" onClick={() => (canDownload ? setExportOpen(!exportOpen) : setAuthOpen('download'))} disabled={!data || auth.loading} className="btn-ghost hidden px-4 md:inline-flex" title={t.download}>{canDownload ? <Download className="size-4" /> : <Lock className="size-4" />}<span className="hidden xl:inline">{t.download}</span></button>
             {exportOpen && (
               <div className="absolute right-0 top-12 z-40 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-5 shadow-2xl">
                 <h2 className="font-display text-2xl leading-none">{t.exportTitle}</h2>
@@ -287,6 +289,8 @@ export function Studio() {
               </div>
             )}
           </div>
+          <OrderPrint posterId="star-map" label={mapOptions?.title ?? ''} pdfTitle={mapOptions?.title || 'star-map'} paper={config.paper} setPaper={(v) => set('paper', v)}
+            draw={data && mapOptions ? (c, w, h) => renderPoster(c, w, h, data, { ...mapOptions, watermark: undefined }) : null} ready={!!(data && mapOptions)} design={config as unknown as Record<string, unknown>} />
         </div>
       </header>
 

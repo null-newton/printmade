@@ -9,6 +9,18 @@
         "dev"
       ],
       "port": 5174
+    },
+    {
+      "name": "printmade-alt",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--port",
+        "5175",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 5175
     }
   ]
 }

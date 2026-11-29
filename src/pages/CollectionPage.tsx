@@ -4,6 +4,7 @@ import { AccountMenu, AuthDialog, LanguageSwitch, LegalLinks, TermsDialog } from
 import { useAuth } from '../auth/auth-context'
 import { useLang, useT } from '../i18n/LanguageContext'
 import { BrandMark } from '../components/BrandMark'
+import { CartButton } from '../shop/ui'
 import { BRAND } from '../lib/brand'
 import { COLLECTIONS, POSTER_TYPES, type Collection, type PosterType } from '../posters/registry'
 import { MOCKUP_STYLE } from '../posters/print'
@@ -40,6 +41,7 @@ export function CollectionPage({ collection }: { collection: Collection }) {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <LanguageSwitch />
           <AccountMenu onLogin={() => setAuthOpen(true)} />
+          <CartButton />
         </div>
       </header>
 

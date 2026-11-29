@@ -32,6 +32,8 @@ export function BrandMark({ current, collection }: { current?: string; collectio
 
   const active = POSTER_TYPES.find((p) => p.id === current)
   const here = collection ?? active?.collection
+  // a poster studio's header also carries the order, cart and download buttons: open the labels later there
+  const names = current ? 'lg' : 'md', chevrons = current ? 'lg' : 'sm'
 
   return (
     <div ref={root} className="flex min-w-0 items-center gap-2 sm:gap-3">
@@ -55,8 +57,8 @@ export function BrandMark({ current, collection }: { current?: string; collectio
                 className={`flex min-w-0 max-w-full items-center rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors duration-300 sm:px-3 ${lit ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}>
                 <Icon className="size-3.5 shrink-0" />
                 {/* labels slide open and shut (grid 0fr ↔ 1fr) */}
-                <Reveal show={lit ? 'always' : 'md'}><span className="pl-1.5">{c.name[lang]}</span></Reveal>
-                <Reveal show={lit ? 'always' : 'sm'}>
+                <Reveal show={lit ? 'always' : names}><span className="pl-1.5">{c.name[lang]}</span></Reveal>
+                <Reveal show={lit ? 'always' : chevrons}>
                   <ChevronDown className={`ml-1.5 size-3 transition-transform duration-300 ${open === c.id ? 'rotate-180' : ''}`} />
                 </Reveal>
               </a>
@@ -92,6 +94,7 @@ const REVEAL = {
   never: 'grid-cols-[minmax(0,0fr)]',
   sm: 'grid-cols-[minmax(0,0fr)] sm:grid-cols-[minmax(0,1fr)]',
   md: 'grid-cols-[minmax(0,0fr)] md:grid-cols-[minmax(0,1fr)]',
+  lg: 'grid-cols-[minmax(0,0fr)] lg:grid-cols-[minmax(0,1fr)]',
 }
 
 /** Content that collapses to zero width and slides back open, from the given breakpoint up. */

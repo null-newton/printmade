@@ -94,6 +94,32 @@ Printmade shares Toolbox's Supabase project: the same login, terms
 acceptance, access rules and saved settings. A star map design saved here
 also appears in Toolbox's Star Map tool, and vice versa.
 
+## Ordering prints (shop)
+
+Every poster can be ordered as a printed art print or framed print, produced and shipped by
+[Print API](https://www.printapi.nl) with its payment links ("Betaal-links"). The code is in `src/shop/`.
+
+The customer flow:
+
+1. **Studio → "Order print"** (`shop/ui.tsx`, `OrderPrint`): bare or framed (black, white, oak; the
+   preview frame follows), size, quantity. Adding renders the print-ready vector PDF
+   (`renderPrintPdf`), uploads it and puts the design in the cart.
+2. **Cart** (`#/cart`): quantities, edit/remove, shipping estimate per country.
+3. **Checkout** (`#/checkout`): email, shipping and billing address, terms. Creates the order and
+   sends the customer to Print API's payment page.
+4. **Order status** (`#/order/<id>`, Print API's `returnUrl`): paid / waiting / cancelled, then
+   paid → in production → shipped with track & trace. Paid prints leave the cart.
+5. **Your orders** (`#/orders`): orders placed from this browser.
+
+Products, sizes and prices are in `shop/catalog.ts`; prices must match the sale prices set in the
+Print API portal ("Betaalscherm"). Sizes not in `PRINT_SIZES` stay download-only.
+
+The server side is one interface (`ShopApi` in `shop/api.ts`). With `VITE_SHOP_BACKEND=mock` (the
+default) a mock stands in, including a test payment page at `#/pay/<id>`. Still to build for
+`supabase`: a `shop` Edge Function (actions `quote`, `create-order`, `get-order`) holding the Print
+API client id/secret, a `print-files` storage bucket, a Print API webhook, and the real Print API
+product ids in `printApiProductId`.
+
 ## Run it
 
 ```sh
