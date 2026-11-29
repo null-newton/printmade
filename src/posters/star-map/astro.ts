@@ -191,3 +191,13 @@ export function moonPosition(ms: number): { ra: number; dec: number; illuminatio
   const cosElong = Math.sin(pos.dec * RAD) * Math.sin(sun.dec * RAD) + Math.cos(pos.dec * RAD) * Math.cos(sun.dec * RAD) * Math.cos((pos.ra - sun.ra) * RAD)
   return { ...pos, illumination: (1 - cosElong) / 2 }
 }
+
+/**
+ * Geocentric ecliptic longitude (degrees, equinox of date) of a planet from
+ * Mercury to Neptune: J2000 elements, then general precession added.
+ */
+export function planetEclipticLongitude(name: Exclude<SolarPlanet, 'Earth'>, ms: number): number {
+  const t = (julianDay(ms) - 2451545) / 36525
+  const p = heliocentric(name, t), e = heliocentric('Earth', t)
+  return norm360(Math.atan2(p[1] - e[1], p[0] - e[0]) * DEG + 1.397 * t)
+}
