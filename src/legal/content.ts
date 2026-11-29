@@ -5,7 +5,7 @@
  * the account itself stays under Toolbox's account terms (what sign-ups accept and
  * record as TERMS_VERSION / PRIVACY_VERSION in src/lib/supabase.ts).
  *
- * TODO before taking real orders: fill in BUSINESS.address and BUSINESS.enterpriseNumber
+ * TODO before taking real orders: fill in BUSINESS.operator, BUSINESS.address and BUSINESS.enterpriseNumber
  * (and VAT number if registered) — EU law requires them on a webshop.
  */
 
@@ -14,7 +14,8 @@ export const SHOP_TERMS_VERSION = '2026-11-29'
 export const SHOP_PRIVACY_VERSION = '2026-11-29'
 
 export const BUSINESS = {
-  operator: 'Isaac Sauer',
+  /** TODO: your own name (sole trader) or the company name — required before taking real orders */
+  operator: '[name]',
   /** TODO: postal address where customers can reach you */
   address: '[street and number], [postal code] [city], Belgium',
   /** TODO: KBO/BCE enterprise number (and VAT number if registered) */
