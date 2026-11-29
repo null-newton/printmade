@@ -70,7 +70,7 @@ export function renderWave(canvas: HTMLCanvasElement, width: number, height: num
   if (RADIAL.includes(o.style)) {
     const R = Math.min(L.w, L.h) / 2
     const cx = L.cx, cy = L.cy
-    let button = 0
+    let button: number
     if (o.style === 'circle') {
       const r0 = R * (0.62 - 0.3 * o.height)
       const lw = ((2 * Math.PI * r0) / n) * (1 - o.gap)
@@ -280,7 +280,7 @@ export function renderWave(canvas: HTMLCanvasElement, width: number, height: num
   finishPoster(ctx, L, o, watermark)
 }
 
-function drawPlay(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, pal: ArtPalette) {
+export function drawPlay(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, pal: ArtPalette) {
   ctx.fillStyle = pal.accent
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill()
   ctx.fillStyle = pal.bg
@@ -289,7 +289,7 @@ function drawPlay(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
 }
 
 /** A music-player bar under the wave: progress line, times and the three buttons. */
-function drawPlayer(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, o: WaveOptions, unit: number) {
+export function drawPlayer(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, o: Pick<WaveOptions, 'palette' | 'font' | 'progress' | 'length'>, unit: number) {
   const pal = o.palette
   const font = fontOf(o.font)
   const lw = Math.max(1, unit * 3)

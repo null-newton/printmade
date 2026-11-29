@@ -235,6 +235,23 @@ export function renderPoster(canvas: HTMLCanvasElement, width: number, height: n
     ctx.strokeRect(inset, inset, W - 2 * inset, H - 2 * inset)
   }
 
+  drawSky(ctx, data, opt, cx, cy, R)
+
+  // ---- text block
+  if (poster) drawTextBlock(ctx, { W, H, margin, textH, unit }, font, pal, opt.title, opt.subtitle, opt.lines)
+
+  if (opt.watermark) drawWatermark(ctx, W, H, opt.watermark, font.body)
+}
+
+/**
+ * The sky disc of radius R at (cx, cy), with its ring and compass letters: everything of the
+ * star map but the paper, frame and text. Other posters (the birth poster) draw it in their own layout.
+ */
+export function drawSky(ctx: CanvasRenderingContext2D, data: SkyData, opt: MapOptions, cx: number, cy: number, R: number) {
+  const pal = opt.palette
+  const font = FONTS[opt.font] ?? FONTS.playfair
+  const D = 2 * R
+  const unit = D / 1000
   const o = observer(opt.time, opt.lat, opt.lon)
   const p = new Projector(o, cx, cy, R, opt.projection)
 
@@ -447,10 +464,6 @@ export function renderPoster(canvas: HTMLCanvasElement, width: number, height: n
     ;[[0, -1], [-1, 0], [0, 1], [1, 0]].forEach(([dx, dy], i) => ctx.fillText(dirs[i], cx + dx * rr, cy + dy * rr))
   }
 
-  // ---- text block
-  if (poster) drawTextBlock(ctx, { W, H, margin, textH, unit }, font, pal, opt.title, opt.subtitle, opt.lines)
-
-  if (opt.watermark) drawWatermark(ctx, W, H, opt.watermark, font.body)
 }
 
 /** Title, dedication, a short rule and the detail lines, in the band of height `textH` above the bottom margin. */

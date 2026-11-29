@@ -67,6 +67,35 @@ Caching, so maps don't reload or redraw needlessly:
   Trees indent children under parents and join partners with `&`; they are laid out top
   down or left to right, whichever gives larger type. Timelines take one `date — moment`
   per line.
+- **Birth poster** (`#/birth-poster`): name, weight, length and time of birth under the star
+  map or the moon of that night at the birth place. The sky comes from the star map's
+  `drawSky` (the disc, ring and all, without the star map's own page layout), the moon
+  from `moon-date`. Weight and length are kept in grams and cm; lb/oz and inches are shown
+  on request.
+- **Heartbeat** (`#/heartbeat`): an ECG line drawn as a plain line, a line that turns into
+  a heart, a trace on ECG paper or a ring. Without a file the beats are synthesised from
+  the heart rate (`heartbeat/ecg.ts`, P-QRS-T as Gaussian bumps with a little beat-to-beat
+  change); with an ECG CSV (Apple Health's `electrocardiograms/ecg_*.csv`, or one value per
+  line) the real trace is used, cleaned of baseline wander and kept at 250 Hz, and its
+  heart rate measured from the R peaks.
+- **Song poster** (`#/song`): a music player in Printmade's own style: the lyrics the buyer
+  types on the cover, title, artist, a heart, a small wave and the player controls (shared
+  with the sound wave's `drawPlayer`). The wave comes from an optional audio file
+  (72 values kept) or is made up from the title.
+- **Chess game** (`#/chess`): a game in PGN, every move a line or arc from square to square
+  (white in ink, black in the accent), with the final position and the move list if wanted.
+  `chess/game.ts` replays the notation with enough chess rules (pins, castling, en passant,
+  promotion) to find each move's squares, and says where an unreadable game stops. Four
+  famous games are built in.
+- **Year in sport** (`#/activity-year`): many GPX files at once (a Strava export's
+  `activities` folder), each kept as ~160 points and its figures (at most 800). Shown as
+  every route side by side, all routes on one map, or a calendar of dots, with totals.
+  Strava's `.fit.gz` files are not read.
+- **Fingerprint** (`#/fingerprint`): ridge lines grown from a name (a whorl, loop or arch
+  field around a core, warped by seeded noise) or traced from a photo/scan (local contrast,
+  kept as a small 8-bit grid), both through the map's marching squares, chained into lines,
+  with small breaks along the ridges. Ridges can be lines or filled bands; two prints lean
+  together into a heart.
 
 **Typographic**
 

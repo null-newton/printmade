@@ -129,3 +129,46 @@ export function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number):
 }
 
 export const slug = (s: string, fallback: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || fallback
+
+/**
+ * A row of figures (weight · length · time, distance · hours · climb): each a small
+ * spaced label over a large value, separated by fine rules, centred on `cx`.
+ */
+export function drawStats(ctx: CanvasRenderingContext2D, items: { label: string; value: string }[], o: {
+  cx: number; y: number; maxW: number; size: number
+  /** title face for the values, body face for the labels */
+  valueFont: string; valueWeight: number; labelFont: string; color: string
+}) {
+  const shown = items.filter((s) => s.value.trim())
+  if (!shown.length) return
+  const colW = Math.min(o.maxW / shown.length, o.size * 7)
+  const x0 = o.cx - (colW * shown.length) / 2
+  const labelSize = o.size * 0.36
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'alphabetic'
+  shown.forEach((s, i) => {
+    const x = x0 + colW * (i + 0.5)
+    let size = o.size
+    ctx.font = `${o.valueWeight} ${size}px ${o.valueFont}`
+    const w = ctx.measureText(s.value).width
+    if (w > colW * 0.9) { size *= (colW * 0.9) / w; ctx.font = `${o.valueWeight} ${size}px ${o.valueFont}` }
+    ctx.fillStyle = o.color
+    ctx.fillText(s.value, x, o.y)
+    ctx.font = `400 ${labelSize}px ${o.labelFont}`
+    ctx.fillStyle = rgba(o.color, 0.62)
+    const label = s.label.toUpperCase()
+    // letter-spaced by hand so it matches the poster's detail lines
+    const chars = [...label], gap = labelSize * 0.2
+    const widths = chars.map((c) => ctx.measureText(c).width)
+    let lx = x - (widths.reduce((a, b) => a + b, 0) + gap * (chars.length - 1)) / 2
+    ctx.textAlign = 'left'
+    chars.forEach((c, k) => { ctx.fillText(c, lx, o.y - o.size * 1.05); lx += widths[k] + gap })
+    ctx.textAlign = 'center'
+    if (i) {
+      ctx.strokeStyle = rgba(o.color, 0.3)
+      ctx.lineWidth = Math.max(1, o.size * 0.02)
+      const rx = x0 + colW * i
+      ctx.beginPath(); ctx.moveTo(rx, o.y - o.size * 1.35); ctx.lineTo(rx, o.y + o.size * 0.12); ctx.stroke()
+    }
+  })
+}
