@@ -1,4 +1,5 @@
 import { mercX, mercY, type BBox } from '../map/geo'
+import { overpass } from '../map/overpass'
 
 /**
  * Ski pistes and lifts from OpenStreetMap. The ready-made resorts are baked into
@@ -67,8 +68,6 @@ function compact(json: { elements: OverpassWay[] }): Compact {
   return { p, l }
 }
 
-// the main server is often at capacity; the mail.ru mirror answers the same queries
-const OVERPASS = ['https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter']
 const STORE = 'printmade-ski-v1'
 const memory = new Map<string, Promise<SkiArea>>()
 
@@ -84,33 +83,9 @@ export function loadResort(id: string): Promise<SkiArea> {
   return p
 }
 
-/** Pistes and lifts in any box, from Overpass; answers are kept in Cache Storage so a design reloads instantly. */
+/** Pistes and lifts in any box, from Overpass (see map/overpass.ts). */
 export function fetchSkiArea(b: BBox): Promise<SkiArea> {
   const bb = [b.s, b.w, b.n, b.e].map((v) => v.toFixed(3)).join(',')
-  const key = `box:${bb}`
-  let p = memory.get(key)
-  if (!p) {
-    p = (async () => {
-      const cacheUrl = `https://printmade.local/ski/${bb}`
-      const cache = typeof caches === 'undefined' ? null : await caches.open(STORE).catch(() => null)
-      const hit = await cache?.match(cacheUrl)
-      if (hit) return expand(await hit.json())
-      const q = `[out:json][timeout:60];(way["piste:type"="downhill"](${bb});way["aerialway"](${bb}););out tags geom;`
-      let last: unknown = null
-      for (let attempt = 0; attempt < 4; attempt++) {
-        const url = OVERPASS[attempt % OVERPASS.length]
-        try {
-          const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }) })
-          if (!res.ok) throw new Error(`overpass ${res.status}`)
-          const c = compact(await res.json())
-          cache?.put(cacheUrl, new Response(JSON.stringify(c), { headers: { 'content-type': 'application/json' } })).catch(() => { /* quota */ })
-          return expand(c)
-        } catch (e) { last = e; await new Promise((r) => setTimeout(r, 1500 * 2 ** attempt)) }
-      }
-      throw last
-    })()
-    memory.set(key, p)
-    p.catch(() => memory.delete(key))
-  }
-  return p
+  const q = `[out:json][timeout:60];(way["piste:type"="downhill"](${bb});way["aerialway"](${bb}););out tags geom;`
+  return overpass(STORE, bb, q, compact, expand)
 }

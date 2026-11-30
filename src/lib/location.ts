@@ -165,6 +165,33 @@ export async function placeNameAt(lat: number, lon: number, lang: string): Promi
   } catch { return null }
 }
 
+export type BoundaryLevel = 'city' | 'region' | 'country'
+/** Outline rings ([lon, lat, lon, lat, …], outer rings and holes alike) of the area around a point. */
+export interface Boundary { name: string; rings: number[][] }
+const BOUNDARY_ZOOM: Record<BoundaryLevel, string> = { city: '10', region: '5', country: '3' }
+const boundaries = new Map<string, Promise<Boundary | null>>()
+
+/** The city, region or country containing a point, as a simplified outline (Nominatim). */
+export function boundaryAt(lat: number, lon: number, level: BoundaryLevel): Promise<Boundary | null> {
+  const key = `${lat.toFixed(4)},${lon.toFixed(4)},${level}`
+  let p = boundaries.get(key)
+  if (!p) {
+    p = (async () => {
+      const j = await nominatim('reverse', {
+        lat: String(lat), lon: String(lon), zoom: BOUNDARY_ZOOM[level], polygon_geojson: '1',
+        polygon_threshold: level === 'city' ? '0.0005' : level === 'region' ? '0.003' : '0.01', 'accept-language': 'en',
+      })
+      const g = j?.geojson as { type: string; coordinates: unknown } | undefined
+      const polys = g?.type === 'Polygon' ? [g.coordinates as number[][][]] : g?.type === 'MultiPolygon' ? g.coordinates as number[][][][] : []
+      const rings = polys.flat().map((ring) => ring.flat())
+      return rings.length ? { name: j.name ?? '', rings } : null
+    })()
+    boundaries.set(key, p)
+    p.catch(() => boundaries.delete(key))
+  }
+  return p
+}
+
 async function openMeteo(q: string, lang: string): Promise<PlaceResult[]> {
   try {
     const url = `https://geocoding-api.open-meteo.com/v1/search?${new URLSearchParams({ name: q, count: '6', language: lang, format: 'json' })}`

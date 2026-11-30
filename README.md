@@ -128,6 +128,19 @@ Caching, so maps don't reload or redraw needlessly:
 - **Elements name** (`#/element-name`): a name spelled with periodic-table tiles
   (`element-name/elements.ts` holds the 118 elements). Each word gets the fewest tiles;
   letters no symbol covers (J, Q) get a plain dashed tile.
+- **Word art** (`#/word-art`): a story or a list of words as a word cloud (sized by how
+  often each word comes up, chosen words first and in the accent colour) or as justified
+  text flowing line by line, inside a heart, circle, star, house, typed letters/number, or
+  the outline of a city, region or country (Nominatim reverse lookup with
+  `polygon_geojson`, `boundaryAt` in `lib/location.ts`). The shape is rasterised to a
+  mask; `word-art/layout.ts` packs the words into it, seeded by the text.
+- **Morse, braille & binary** (`#/code-name`): a name in International Morse, grade-1
+  braille cells (digits with the number sign) or the 8-bit code of each character, in
+  columns, rows or around a circle (`code-name/codes.ts`).
+- **Neighbourhoods** (`#/city-type`): a city in the names of its neighbourhoods,
+  districts and nearby villages (OpenStreetMap `place=*` nodes from Overpass, via the
+  shared `map/overpass.ts`), placed where they are, set as a justified list, or stacked
+  full width. Names can be left out or added by hand.
 
 ## Collection pages
 

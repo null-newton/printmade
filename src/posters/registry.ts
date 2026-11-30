@@ -23,7 +23,7 @@ export const COLLECTIONS: Collection[] = [
     intro: { en: 'A voice, a heartbeat, a birth, a fingerprint, a year of runs: the things only you have, turned into art for the wall.', nl: 'Een stem, een hartslag, een geboorte, een vingerafdruk, een jaar lopen: wat alleen jij hebt, omgezet in kunst voor aan de muur.' } },
   { id: 'type', name: { en: 'Typographic', nl: 'Typografie' },
     headline: { en: 'Said in letters', nl: 'Gezegd in letters' },
-    intro: { en: 'Big numbers and bold letters: the coordinates of your place, or your name built from the elements.', nl: 'Grote cijfers en stevige letters: de coördinaten van jouw plek, of je naam opgebouwd uit de elementen.' } },
+    intro: { en: 'Big numbers and bold letters: the coordinates of your place, your story shaped like a heart, your name in Morse or built from the elements, your city in the names of its neighbourhoods.', nl: 'Grote cijfers en stevige letters: de coördinaten van jouw plek, jullie verhaal in de vorm van een hart, je naam in morse of opgebouwd uit de elementen, je stad in de namen van haar wijken.' } },
 ]
 
 export const collection = (id: string) => COLLECTIONS.find((c) => c.id === id)
@@ -283,6 +283,30 @@ export const POSTER_TYPES: PosterType[] = [
     name: { en: 'Elements name', nl: 'Elementennaam' },
     description: { en: 'Your name spelled with tiles from the periodic table.', nl: 'Je naam gespeld met tegels uit het periodiek systeem.' },
     component: lazy(() => import('./element-name/Studio').then((m) => ({ default: m.Studio }))),
+  },
+  {
+    id: 'word-art',
+    appId: 'word-art',
+    collection: 'type',
+    name: { en: 'Word art', nl: 'Woordkunst' },
+    description: { en: 'Your story or your words as a cloud or a block of text, shaped like a heart, your initials or a place.', nl: 'Jullie verhaal of woorden als wolk of tekstblok, in de vorm van een hart, jullie initialen of een plek.' },
+    component: lazy(() => import('./word-art/Studio').then((m) => ({ default: m.Studio }))),
+  },
+  {
+    id: 'code-name',
+    appId: 'code-name',
+    collection: 'type',
+    name: { en: 'Morse, braille & binary', nl: 'Morse, braille & binair' },
+    description: { en: 'A name spelled in dots and dashes, braille cells or ones and zeros.', nl: 'Een naam gespeld in punten en strepen, braillecellen of enen en nullen.' },
+    component: lazy(() => import('./code-name/Studio').then((m) => ({ default: m.Studio }))),
+  },
+  {
+    id: 'city-type',
+    appId: 'city-type',
+    collection: 'type',
+    name: { en: 'Neighbourhoods', nl: 'Wijken' },
+    description: { en: 'Your city in the names of its neighbourhoods: where they lie, as a list, or stacked big.', nl: 'Je stad in de namen van haar wijken: waar ze liggen, als lijst of groot gestapeld.' },
+    component: lazy(() => import('./city-type/Studio').then((m) => ({ default: m.Studio }))),
   },
 ]
 
