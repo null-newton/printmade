@@ -41,8 +41,16 @@ export interface MapData {
   waterways: Line[]
   /** sea, lakes and rivers */
   water: Polygon[]
+  /** the water's edges, without the lines where tiles cut the polygons */
+  shores: Line[]
   green: Polygon[]
   buildings: Polygon[]
+  /** cable cars, gondolas, chair and drag lifts */
+  aerialways: Line[]
+  /** runway centre lines with their designators ("09L/27R"), taxiways, and paved areas (aprons, runway polygons) */
+  runways: { ref: string; line: Line }[]
+  taxiways: Line[]
+  aprons: Polygon[]
 }
 
 /** How much to show: 'full' every footpath, 'streets' no paths/service roads, 'major' tertiary and up. */
@@ -158,6 +166,40 @@ function parts(geom: number[], toX: (x: number) => number, toY: (y: number) => n
   return out
 }
 
+/** The rings of a polygon cut down to their stretches inside the tile itself: the shore, without the edges where the tile clipped it. */
+function shoreParts(geom: number[], extent: number, toX: (x: number) => number, toY: (y: number) => number): Line[] {
+  const out: Line[] = []
+  let x = 0, y = 0, cur: number[] = [], ring: number[] = []
+  const zz = (n: number) => (n >> 1) ^ -(n & 1)
+  const inside = (a: number, b: number) => a >= 0 && a <= extent && b >= 0 && b <= extent
+  const flush = () => { if (cur.length > 2) out.push(Float64Array.from(cur)); cur = [] }
+  const closeRing = () => {
+    for (let k = 0; k + 3 < ring.length; k += 2) {
+      const ax = ring[k], ay = ring[k + 1], bx = ring[k + 2], by = ring[k + 3]
+      // a stretch on the tile's own border (both ends on the same edge) is a cut too
+      const onEdge = (ax === bx && (ax <= 0 || ax >= extent)) || (ay === by && (ay <= 0 || ay >= extent))
+      if (inside(ax, ay) && inside(bx, by) && !onEdge) {
+        if (!cur.length) cur.push(toX(ax), toY(ay))
+        cur.push(toX(bx), toY(by))
+      } else flush()
+    }
+    flush()
+    ring = []
+  }
+  for (let i = 0; i < geom.length;) {
+    const cmd = geom[i] & 7, count = geom[i] >> 3
+    i++
+    if (cmd === 7) { if (ring.length) { ring.push(ring[0], ring[1]); closeRing() } continue }
+    for (let k = 0; k < count; k++) {
+      x += zz(geom[i++]); y += zz(geom[i++])
+      if (cmd === 1 && ring.length) closeRing()
+      ring.push(x, y)
+    }
+  }
+  if (ring.length) closeRing()
+  return out
+}
+
 // ---------- caches ----------
 
 /** A Map that forgets its oldest entries past `max` (reads refresh an entry). */
@@ -217,11 +259,17 @@ interface TileParts {
   /** [isRiverOrCanal, line] */
   waterways: [boolean, Line][]
   water: Polygon[]
+  shores: Line[]
   green: Polygon[]
   buildings: Polygon[]
+  aerialways: Line[]
+  runways: { ref: string; line: Line }[]
+  taxiways: Line[]
+  aprons: Polygon[]
 }
 
-const LAYERS = new Set(['transportation', 'water', 'waterway', 'park', 'landcover', 'building'])
+const LAYERS = new Set(['transportation', 'water', 'waterway', 'park', 'landcover', 'building', 'aeroway'])
+const emptyParts = (): TileParts => ({ roads: { motorway: [], primary: [], tertiary: [], street: [], service: [], path: [] }, rails: [], waterways: [], water: [], shores: [], green: [], buildings: [], aerialways: [], runways: [], taxiways: [], aprons: [] })
 const decoded = new Lru<string, Promise<TileParts | null>>(160)
 
 function tileParts(z: number, x: number, y: number): Promise<TileParts | null> {
@@ -233,7 +281,7 @@ function tileParts(z: number, x: number, y: number): Promise<TileParts | null> {
     if (!res.ok) throw new Error(`tile ${res.status}`)
     const buf = new Uint8Array(await res.arrayBuffer())
     const size = (2 * HALF) / n
-    const out: TileParts = { roads: { motorway: [], primary: [], tertiary: [], street: [], service: [], path: [] }, rails: [], waterways: [], water: [], green: [], buildings: [] }
+    const out = emptyParts()
     for (const [name, layer] of decodeTile(buf, LAYERS)) {
       // x (not wx): a box crossing the antimeridian keeps its tiles side by side
       const toX = (v: number) => -HALF + (x + v / layer.extent) * size
@@ -242,14 +290,22 @@ function tileParts(z: number, x: number, y: number): Promise<TileParts | null> {
         const pr = f.props
         if (name === 'transportation') {
           if (f.type !== 2 || pr.brunnel === 'tunnel') continue
+          if (pr.class === 'aerialway') { out.aerialways.push(...parts(f.geom, toX, toY)); continue }
           if (pr.class === 'rail' || pr.class === 'transit') { if (pr.subclass !== 'subway') out.rails.push(...parts(f.geom, toX, toY)); continue }
           const cls = ROADS[pr.class as string]
           if (cls) out.roads[cls].push(...parts(f.geom, toX, toY))
         } else if (name === 'waterway') {
           if (f.type === 2 && pr.brunnel !== 'tunnel') for (const l of parts(f.geom, toX, toY)) out.waterways.push([pr.class === 'river' || pr.class === 'canal', l])
+        } else if (name === 'aeroway') {
+          if (f.type === 2) {
+            for (const l of parts(f.geom, toX, toY)) {
+              if (pr.class === 'runway') out.runways.push({ ref: String(pr.ref ?? ''), line: l })
+              else if (pr.class === 'taxiway') out.taxiways.push(l)
+            }
+          } else if (f.type === 3 && (pr.class === 'apron' || pr.class === 'runway' || pr.class === 'taxiway')) out.aprons.push(parts(f.geom, toX, toY))
         } else if (f.type === 3) {
           const rings = parts(f.geom, toX, toY)
-          if (name === 'water') { if (pr.brunnel !== 'tunnel') out.water.push(rings) }
+          if (name === 'water') { if (pr.brunnel !== 'tunnel') { out.water.push(rings); out.shores.push(...shoreParts(f.geom, layer.extent, toX, toY)) } }
           else if (name === 'park') out.green.push(rings)
           else if (name === 'landcover') { if (pr.class === 'wood' || pr.class === 'grass') out.green.push(rings) }
           else if (name === 'building') out.buildings.push(rings)
@@ -270,14 +326,16 @@ export function fetchMapData(box: BBox, detail: Detail): Promise<MapData> {
 
 async function loadMapData(box: BBox, detail: Detail): Promise<MapData> {
   const widthKm = (box.e - box.w) * 111.32 * Math.cos(((box.s + box.n) / 2) * RAD)
-  const z = Math.max(4, Math.min(14, Math.round(Math.log2((40075 * Math.cos(((box.s + box.n) / 2) * RAD) * 5) / widthKm))))
-  const n = 2 ** z
+  let z = Math.max(0, Math.min(14, Math.round(Math.log2((40075 * Math.cos(((box.s + box.n) / 2) * RAD) * 5) / widthKm))))
+  let n = 2 ** z
   const tx = (lon: number) => Math.floor(((mercX(lon) + HALF) / (2 * HALF)) * n)
   const ty = (lat: number) => Math.floor(((HALF - mercY(lat)) / (2 * HALF)) * n)
+  // a wide box (a continent, the world) would need hundreds of tiles: step down until it is a reasonable number
+  while (z > 0 && (tx(box.e) - tx(box.w) + 1) * (Math.min(n - 1, ty(box.s)) - Math.max(0, ty(box.n)) + 1) > 48) n = 2 ** --z
   const jobs: Promise<TileParts | null>[] = []
   for (let y = Math.max(0, ty(box.n)); y <= Math.min(n - 1, ty(box.s)); y++) for (let x = tx(box.w); x <= tx(box.e); x++) jobs.push(tileParts(z, x, y))
   const tiles = await Promise.all(jobs)
-  const data: MapData = { roads: { motorway: [], primary: [], tertiary: [], street: [], service: [], path: [] }, rails: [], waterways: [], water: [], green: [], buildings: [] }
+  const data: MapData = { ...emptyParts(), waterways: [] }
   const keep = KEEP[detail]
   for (const t of tiles) {
     if (!t) continue
@@ -285,8 +343,13 @@ async function loadMapData(box: BBox, detail: Detail): Promise<MapData> {
     for (const l of t.rails) data.rails.push(l)
     for (const [major, l] of t.waterways) if (detail !== 'major' || major) data.waterways.push(l)
     for (const p of t.water) data.water.push(p)
+    for (const l of t.shores) data.shores.push(l)
     for (const p of t.green) data.green.push(p)
     for (const p of t.buildings) data.buildings.push(p)
+    for (const l of t.aerialways) data.aerialways.push(l)
+    for (const r of t.runways) data.runways.push(r)
+    for (const l of t.taxiways) data.taxiways.push(l)
+    for (const p of t.aprons) data.aprons.push(p)
   }
   return data
 }

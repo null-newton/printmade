@@ -3,6 +3,7 @@ import { ArrowRight, Bookmark, Check, Cloud, Download, FileDown, HardDrive, Imag
 import { AccountMenu, AuthDialog, LanguageSwitch, LegalLinks, TermsDialog } from '../../auth/AccountUI'
 import { useAuth } from '../../auth/auth-context'
 import { useMockup } from '../../hooks/useMockup'
+import { isSample } from '../../hooks/useCloudConfig'
 import { useLang, useT } from '../../i18n/LanguageContext'
 import { BrandMark } from '../../components/BrandMark'
 import { Field, Section, Segmented, Switch } from '../../components/controls'
@@ -78,7 +79,8 @@ export function PosterStudio<C extends BaseConfig>({ appId, config, setConfig, l
   const auth = useAuth()
   const [mockup, setMockup] = useMockup()
   const canDownload = Boolean(auth.user && !auth.needsTerms && !auth.loading)
-  const watermark = canDownload ? undefined : `${BRAND.name.toUpperCase()} · ${t.watermark}`
+  // `?sample` on the dev server draws without the watermark, for the collection thumbnails
+  const watermark = canDownload || (import.meta.env.DEV && isSample()) ? undefined : `${BRAND.name.toUpperCase()} · ${t.watermark}`
   const set = <K extends keyof C>(key: K, value: C[K]) => setConfig((c) => ({ ...c, [key]: value }))
 
   const allSteps = [...steps, { id: 'designs', label: t.designs, content: null }]

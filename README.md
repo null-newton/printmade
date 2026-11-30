@@ -33,6 +33,23 @@ switcher per collection that opens its posters on hover or tap.
 - **Route** (`#/route`): a GPX track (run, ride, hike, trip) on a contour or street
   background, with distance, climb, time and an elevation profile. The track is
   thinned to ~2,500 points and saved with the design.
+- **Peaks & parks** (`#/peak`): 18 famous peaks and 10 national parks ready-made (`peak/peaks.ts`), or any
+  place, as contours, layer tints (each contour band a step darker) or stacked ridgelines (west–east cuts
+  through the elevation, nearer ones hiding those behind).
+- **Depth map** (`#/depth-map`): a lake or sea in depth bands, depth lines and a shore line. Water comes
+  from the tiles' water polygons; every separate body of water gets its own surface (sea level, or a lake's
+  flat top), so depth is read against it (`depth-map/render.ts`, `depthsOf`). Only waters whose bottom is in
+  the Terrain Tiles have depths: the oceans, NOAA's US coasts and the Great Lakes. Most other lakes come out
+  flat (Lake Tahoe, Crater Lake), so they are not among the ready-made waters.
+- **Places we've lived** (`#/places`): up to nine places with a name and years, on one map joined in order
+  (straight or curved, numbered if wanted), or as a grid of little street maps.
+- **Flight & runways** (`#/flight`): two places and the great circle between them, with the distance, on a
+  world map with latitude/longitude lines; or one airport as a runway diagram (runways with their numbers
+  at the right ends, taxiways, aprons; from the tiles' `aeroway` layer).
+- **Marathon & race** (`#/race`): six big city marathons ready-made, or any GPX, with name, finish time,
+  bib and kilometre (or mile) markers spread over the official distance.
+- **Ski resort** (`#/ski-map`): pistes coloured by difficulty (European or North American colours) and
+  lifts over the shaded mountain, with the height range of the slopes.
 
 Map data:
 
@@ -41,6 +58,12 @@ Map data:
 - Elevation comes from the open [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
   on AWS (Terrarium PNGs).
 - Posters print the data credit in the bottom margin.
+- Ready-made marathon courses and ski resorts are baked by `node scripts/build-map-data.mjs [courses|ski] [id…]`:
+  courses are routed on foot (routing.openstreetmap.de) through waypoints taken from each race's course
+  map, into `src/posters/race/courses.json`; check a course against the organiser's current map before
+  selling it, since courses change. Ski pistes and lifts come from Overpass into `public/data/ski/<id>.json`.
+  Any other ski area is asked from Overpass at run time (the mail.ru mirror first: the main server is
+  often at capacity), and the answer is kept in Cache Storage (`printmade-ski-v1`).
 
 Caching, so maps don't reload or redraw needlessly:
 
@@ -116,8 +139,9 @@ hovering it (with a mouse) shows the quick menu.
 
 The cards show `public/thumbs/<lang>/<id>.jpg`: each poster in its default design, in English
 and Dutch. To remake them after changing a poster, open the poster with `?sample`
-(`#/star-map?sample`): saved settings are then neither read nor written. Save the preview
-canvas at 520 px wide as JPEG.
+(`#/star-map?sample`): saved settings are then neither read nor written, and on the dev server
+the preview has no watermark. Save the preview canvas at 520 px wide as JPEG (the tab must be in
+front: the preview draws on animation frames).
 
 Printmade shares Toolbox's Supabase project: the same login, terms
 acceptance, access rules and saved settings. A star map design saved here

@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { fetchElevation, fetchMapData, type BBox, type Detail, type Elevation, type MapData } from './geo'
 
-interface Loaded<T> { data: T | null; loading: boolean; error: boolean }
+export interface Loaded<T> { data: T | null; loading: boolean; error: boolean }
 
 /**
  * Load something identified by `key` (null = nothing to load), waiting `delay` ms
  * after the last change so sliders don't fire a request per step. The previous
  * result stays available while the next one loads.
  */
-function useLoaded<T>(key: string | null, load: () => Promise<T>, delay = 700): Loaded<T> {
+export function useLoaded<T>(key: string | null, load: () => Promise<T>, delay = 700): Loaded<T> {
   const [state, setState] = useState<Loaded<T>>({ data: null, loading: key !== null, error: false })
   const loadRef = useRef(load)
   useEffect(() => { loadRef.current = load })
@@ -35,4 +35,9 @@ export function useMapData(box: BBox | null, detail: Detail): Loaded<MapData> {
 
 export function useElevation(box: BBox | null, samples = 520): Loaded<Elevation> {
   return useLoaded(box ? `${boxKey(box)}|${samples}` : null, () => fetchElevation(box!, samples), 500)
+}
+
+/** Map data for several boxes at once (one result per box, in order). */
+export function useMapDataList(boxes: BBox[] | null, detail: Detail): Loaded<MapData[]> {
+  return useLoaded(boxes && boxes.length ? `${boxes.map(boxKey).join(';')}|${detail}` : null, () => Promise.all(boxes!.map((b) => fetchMapData(b, detail))), 450)
 }

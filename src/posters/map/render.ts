@@ -142,7 +142,7 @@ export function drawLayer(ctx: CanvasRenderingContext2D, key: string, W: number,
 /** Linear mercator-metre → pixel transform. */
 export interface Proj { x: (mx: number) => number; y: (my: number) => number; k: number }
 
-function addLine(ctx: CanvasRenderingContext2D, p: Proj, l: Float64Array) {
+export function addLine(ctx: CanvasRenderingContext2D, p: Proj, l: Float64Array) {
   ctx.moveTo(p.x(l[0]), p.y(l[1]))
   for (let i = 2; i < l.length; i += 2) ctx.lineTo(p.x(l[i]), p.y(l[i + 1]))
 }
@@ -157,7 +157,7 @@ export interface StreetLayers { water: boolean; green: boolean; rails: boolean; 
  * Tile polygons keep their winding (holes run the other way), so the non-zero rule fills
  * them right even where neighbouring tiles overlap in their buffers.
  */
-function fillPolygons(ctx: CanvasRenderingContext2D, polys: Float64Array[][], p: Proj, color: string) {
+export function fillPolygons(ctx: CanvasRenderingContext2D, polys: Float64Array[][], p: Proj, color: string) {
   const W = ctx.canvas.width, H = ctx.canvas.height
   ctx.fillStyle = color
   let n = 0
@@ -219,7 +219,7 @@ export function drawStreets(ctx: CanvasRenderingContext2D, d: MapData, p: Proj, 
   }
 }
 
-function mix(a: string, b: string, f: number) {
+export function mix(a: string, b: string, f: number) {
   const h = (c: string) => { const n = parseInt(c.replace('#', '').slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255] }
   const A = h(a), B = h(b)
   return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * f)).join(',')})`
@@ -241,14 +241,14 @@ export interface ContourLayers {
 // Everything here depends only on the elevation grid (not on the poster size or the text),
 // so it is computed once per grid and reused for every redraw, thumbnail and export.
 const gridCache = new WeakMap<object, Map<string, unknown>>()
-function perGrid<T>(owner: object, key: string, make: () => T): T {
+export function perGrid<T>(owner: object, key: string, make: () => T): T {
   let m = gridCache.get(owner)
   if (!m) gridCache.set(owner, (m = new Map()))
   if (!m.has(key)) m.set(key, make())
   return m.get(key) as T
 }
 
-const SEA = -2
+export const SEA = -2
 
 /** Contour segments in grid coordinates: [x0, y0, x1, y1, …] for ordinary and for heavier lines. */
 function contourSegments(grid: Float32Array, w: number, h: number, interval: number, majorEvery: number, sea: boolean) {
@@ -262,7 +262,7 @@ function contourSegments(grid: Float32Array, w: number, h: number, interval: num
   })
 }
 
-function gridImage(e: Elevation, key: string, fill: (img: ImageData) => void) {
+export function gridImage(e: Elevation, key: string, fill: (img: ImageData) => void) {
   return perGrid(e, key, () => {
     const c = document.createElement('canvas')
     c.width = e.w; c.height = e.h
@@ -466,4 +466,36 @@ export function drawProfile(ctx: CanvasRenderingContext2D, t: Track, box: { x: n
   ctx.fillText(`${Math.round(hi)} m`, box.x, box.y + box.h * 0.1)
   ctx.textAlign = 'right'
   ctx.fillText(`${(Math.round(total * 10) / 10).toLocaleString()} km`, box.x + box.w, box.y + box.h - unit * 4)
+}
+
+// ---------- helpers for the newer map posters ----------
+
+/** '#rrggbb' → [r, g, b] */
+export function hexRgb(c: string): [number, number, number] {
+  const n = parseInt(c.replace('#', '').slice(0, 6), 16)
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+}
+
+/** Pixel → mercator metres, the inverse of a `Proj`. */
+export function unproject(p: Proj) {
+  const ax = p.x(0), ay = p.y(0)
+  return { mx: (x: number) => (x - ax) / p.k, my: (y: number) => (ay - y) / p.k }
+}
+
+/** Bilinear elevation (or any grid on the elevation's raster) at mercator metres; NaN outside the grid. */
+export function sampleGrid(e: Elevation, grid: Float32Array, mx: number, my: number) {
+  const gx = (mx - e.x0) / e.step, gy = (e.y0 - my) / e.step
+  if (gx < 0 || gy < 0 || gx > e.w - 1 || gy > e.h - 1) return NaN
+  const i = Math.min(e.w - 2, Math.floor(gx)), j = Math.min(e.h - 2, Math.floor(gy)), fx = gx - i, fy = gy - j
+  const k = j * e.w + i
+  return (grid[k] * (1 - fx) + grid[k + 1] * fx) * (1 - fy) + (grid[k + e.w] * (1 - fx) + grid[k + e.w + 1] * fx) * fy
+}
+
+/** Draw a grid-sized canvas over the map area, aligned to its elevation raster. */
+export function putGridImage(ctx: CanvasRenderingContext2D, e: Elevation, p: Proj, c: HTMLCanvasElement) {
+  const ax = p.x(e.x0), sx = p.x(e.x0 + e.step) - ax
+  const ay = p.y(e.y0), sy = p.y(e.y0 - e.step) - ay
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(c, ax - sx / 2, ay - sy / 2, sx * e.w, sy * e.h)
 }
