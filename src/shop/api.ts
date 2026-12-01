@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import type { PrintApiOption } from './catalog'
 import { localStore } from './store'
@@ -126,9 +127,23 @@ export function mockSettlePayment(id: string, paid: boolean): string | null {
 
 /* ---------------- Supabase Edge Function ---------------- */
 
+/** An error the `shop` function answered with; `message` is its `error` field (e.g. 'prices-changed'). */
+export class ShopError extends Error {
+  status: number
+  constructor(message: string, status: number) { super(message); this.status = status }
+}
+
 async function call<T>(action: string, body: object): Promise<T> {
   const { data, error } = await supabase.functions.invoke('shop', { body: { action, ...body } })
-  if (error) throw error
+  if (error) {
+    // on a non-2xx answer supabase-js only says so; the function's own message is in the response
+    if (error instanceof FunctionsHttpError) {
+      const res = error.context as Response
+      const payload = await res.json().catch(() => null) as { error?: unknown } | null
+      if (typeof payload?.error === 'string') throw new ShopError(payload.error, res.status)
+    }
+    throw error
+  }
   return data as T
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Check, Frame, Loader2, Minus, Plus, ShoppingBag, Truck } from 'lucide-react'
+import { Check, Frame, Loader2, Minus, Plus, RotateCw, ShoppingBag, Truck } from 'lucide-react'
 import { AccountMenu, AuthDialog, LanguageSwitch, LegalLinks, TermsDialog } from '../auth/AccountUI'
 import { useAuth } from '../auth/auth-context'
 import { BrandMark } from '../components/BrandMark'
@@ -16,14 +16,28 @@ const STR = {
     cart: 'Cart', order: 'Order print', title: 'Order a print', lead: 'Printed on demand and shipped to your door, usually within 3–5 working days.',
     product: 'Print', size: 'Size', quantity: 'Quantity', notPrintable: 'This size can’t be printed. Pick one of the sizes below; your design is redrawn to fit.',
     add: 'Add to cart', preparing: 'Preparing…', added: 'Added to your cart', viewCart: 'View cart', keep: 'Keep designing', failed: 'The print file could not be prepared. Try again.',
-    shipping: 'Plus shipping',
+    shipping: 'Plus shipping', quoteFailed: 'Couldn’t load', retry: 'Try again',
   },
   nl: {
     cart: 'Winkelmand', order: 'Print bestellen', title: 'Een print bestellen', lead: 'Op aanvraag gedrukt en bij je thuisbezorgd, meestal binnen 3–5 werkdagen.',
     product: 'Print', size: 'Formaat', quantity: 'Aantal', notPrintable: 'Dit formaat kunnen we niet drukken. Kies hieronder een formaat; je ontwerp wordt opnieuw getekend.',
     add: 'In winkelmand', preparing: 'Bezig…', added: 'Toegevoegd aan je winkelmand', viewCart: 'Naar winkelmand', keep: 'Verder ontwerpen', failed: 'Het printbestand kon niet gemaakt worden. Probeer opnieuw.',
-    shipping: 'Excl. verzending',
+    shipping: 'Excl. verzending', quoteFailed: 'Kon niet laden', retry: 'Opnieuw proberen',
   },
+}
+
+/** The shipping amount in an order summary: a spinner while loading, a retry link if the quote failed. */
+export function ShippingAmount({ quote }: { quote: { shipping: number | null; failed: boolean; retry: () => void } }) {
+  const t = useT(STR)
+  const { locale } = useLang()
+  if (quote.shipping !== null) return <>{formatPrice(quote.shipping, locale)}</>
+  if (!quote.failed) return <Loader2 className="size-3.5 animate-spin text-muted" />
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs text-rose-700">
+      {t.quoteFailed}
+      <button type="button" onClick={quote.retry} className="inline-flex items-center gap-1 font-medium underline hover:text-rose-900"><RotateCw className="size-3" />{t.retry}</button>
+    </span>
+  )
 }
 
 /** Header link to the cart, with the number of prints in it. */

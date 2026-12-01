@@ -1,10 +1,10 @@
-import { ArrowRight, Loader2, Pencil, ShieldCheck, ShoppingBag, Trash2, Truck } from 'lucide-react'
+import { ArrowRight, Pencil, ShieldCheck, ShoppingBag, Trash2, Truck } from 'lucide-react'
 import { useLang, useT } from '../i18n/LanguageContext'
 import { posterType } from '../posters/registry'
 import { itemCount, lineTotal, removeFromCart, setQuantity, subtotal, useCart, type CartItem } from './cart'
 import { COUNTRIES, countryName, formatPrice, productLine, sizeLabel, unitPrice } from './catalog'
 import { shipCountry, useShippingQuote } from './quote'
-import { QuantityStepper, ShopShell, Steps } from './ui'
+import { QuantityStepper, ShippingAmount, ShopShell, Steps } from './ui'
 
 const STR = {
   en: {
@@ -34,7 +34,8 @@ export function CartPage() {
   const { lang, locale } = useLang()
   const items = useCart()
   const country = shipCountry.use()
-  const shipping = useShippingQuote(items, country)
+  const quote = useShippingQuote(items, country)
+  const shipping = quote.shipping
   const sub = subtotal(items)
 
   if (items.length === 0) return (
@@ -92,7 +93,7 @@ export function CartPage() {
             <div className="flex justify-between"><dt className="text-muted">{t.subtotal}</dt><dd className="tabular-nums">{formatPrice(sub, locale)}</dd></div>
             <div className="flex items-center justify-between gap-3">
               <dt className="text-muted">{t.shipping}</dt>
-              <dd className="tabular-nums">{shipping === null ? <Loader2 className="size-3.5 animate-spin text-muted" /> : formatPrice(shipping, locale)}</dd>
+              <dd className="tabular-nums"><ShippingAmount quote={quote} /></dd>
             </div>
             <label className="flex items-center justify-between gap-3 text-xs text-muted">
               {t.shipTo}

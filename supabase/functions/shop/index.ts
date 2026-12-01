@@ -136,7 +136,13 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
     id, printapi_id: order.id, user_id: userId, email, status: order.status,
     items: lines, shipping_address: shipping, expected_total: expectedTotal,
   })
-  if (insertError) console.error('shop_orders insert failed', id, order.id, insertError)
+  // Without the row the customer could pay but never see the order (get-order and the
+  // webhook both look it up), so stop here instead of sending them to the payment page.
+  if (insertError) {
+    console.error('shop_orders insert failed; cancelling', id, order.id, insertError)
+    await printApi('POST', `/orders/${encodeURIComponent(order.id)}/cancellation`, { reason: 'Could not record order' }).catch((e) => console.error(e))
+    throw new Error(`shop_orders insert failed for ${id}`)
+  }
 
   const setupUrl = order.checkout?.setupUrl
   if (!setupUrl) throw new Error(`Order ${order.id} has no checkout.setupUrl; is the payment screen enabled for this application?`)

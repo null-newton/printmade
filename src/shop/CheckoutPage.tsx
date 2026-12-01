@@ -4,14 +4,14 @@ import { useAuth } from '../auth/auth-context'
 import { Switch } from '../components/controls'
 import { useLang, useT } from '../i18n/LanguageContext'
 import { posterType } from '../posters/registry'
-import { SHOP_BACKEND, shopApi, siteUrl, type Address } from './api'
+import { SHOP_BACKEND, ShopError, shopApi, siteUrl, type Address } from './api'
 import { lineTotal, subtotal, useCart } from './cart'
 import { CartThumb } from './CartPage'
 import { COUNTRIES, countryName, formatPrice, needsState, printApiItem, productLine, sizeLabel, unitPrice } from './catalog'
 import { recordOrder } from './orders'
 import { shipCountry, useShippingQuote } from './quote'
 import { localStore } from './store'
-import { ShopShell, Steps } from './ui'
+import { ShippingAmount, ShopShell, Steps } from './ui'
 
 const STR = {
   en: {
@@ -24,6 +24,7 @@ const STR = {
     pay: 'Continue to payment', paying: 'Creating your order…', secure: 'You’ll pay on our payment partner’s secure page (iDEAL, card, Bancontact).',
     empty: 'Your cart is empty.', required: 'Please fill in the highlighted fields.', badEmail: 'Enter a valid email address.', badPostCode: 'Enter a valid postal code.',
     agree: 'Please accept the terms to continue.', failed: 'Your order could not be created. Nothing was charged; please try again.',
+    pricesChanged: 'Our prices have just changed, so we stopped this order. Nothing was charged; please contact us or try again later.',
     mock: 'Test mode: no real order or payment is made.',
   },
   nl: {
@@ -36,6 +37,7 @@ const STR = {
     pay: 'Verder naar betalen', paying: 'Je bestelling aanmaken…', secure: 'Je betaalt op de beveiligde pagina van onze betaalpartner (iDEAL, kaart, Bancontact).',
     empty: 'Je winkelmand is leeg.', required: 'Vul de gemarkeerde velden in.', badEmail: 'Vul een geldig e-mailadres in.', badPostCode: 'Vul een geldige postcode in.',
     agree: 'Ga akkoord met de voorwaarden om verder te gaan.', failed: 'Je bestelling kon niet aangemaakt worden. Er is niets afgeschreven; probeer het opnieuw.',
+    pricesChanged: 'Onze prijzen zijn net gewijzigd, dus we hebben deze bestelling gestopt. Er is niets afgeschreven; neem contact met ons op of probeer het later opnieuw.',
     mock: 'Testmodus: er wordt geen echte bestelling of betaling gedaan.',
   },
 }
@@ -104,7 +106,8 @@ export function CheckoutPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const shippingCost = useShippingQuote(items, shipping.country)
+  const quote = useShippingQuote(items, shipping.country)
+  const shippingCost = quote.shipping
   const sub = subtotal(items)
   const total = shippingCost === null ? null : sub + shippingCost
 
@@ -145,7 +148,7 @@ export function CheckoutPage() {
       window.location.assign(paymentUrl)
     } catch (err) {
       console.error('createOrder failed', err)
-      setMessage(t.failed)
+      setMessage(err instanceof ShopError && err.message === 'prices-changed' ? t.pricesChanged : t.failed)
       setBusy(false)
     }
   }
@@ -216,7 +219,7 @@ export function CheckoutPage() {
           </ul>
           <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
             <div className="flex justify-between"><dt className="text-muted">{t.subtotal}</dt><dd className="tabular-nums">{formatPrice(sub, locale)}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">{t.ship} · {countryName(shipping.country, locale)}</dt><dd className="tabular-nums">{shippingCost === null ? <Loader2 className="size-3.5 animate-spin text-muted" /> : formatPrice(shippingCost, locale)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">{t.ship} · {countryName(shipping.country, locale)}</dt><dd className="tabular-nums"><ShippingAmount quote={quote} /></dd></div>
           </dl>
           <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
             <span className="font-semibold">{t.total}</span>

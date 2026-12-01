@@ -50,23 +50,34 @@ export function OrderPage({ id }: { id: string }) {
   useEffect(() => {
     let live = true
     let timer: ReturnType<typeof setTimeout>
+    const started = Date.now()
+    let errors = 0, shown = false
     const load = async () => {
       try {
         const s = await shopApi.getOrder(id)
         if (!live) return
         setStatus(s)
+        shown = true
         updateOrderStatus(id, s.checkoutStatus, s.status)
         // paid: the prints have left the cart
         if (s.checkoutStatus === 'Successful') {
           const ids = new Set(getOrderRecord(id)?.cartItemIds ?? [])
           getCart().filter((i) => ids.has(i.id)).forEach((i) => removeFromCart(i.id))
         }
-        // keep checking while the payment is pending, and slowly while the order is on its way
-        if (s.checkoutStatus === 'Open') timer = setTimeout(load, 4000)
+        errors = 0
+        // keep checking while the payment is pending (quickly at first: the customer has just
+        // come back from paying), and slowly while the order is on its way; a page left open
+        // stops after half an hour and picks up again when reloaded
+        const age = Date.now() - started
+        if (age > 30 * 60_000) return
+        if (s.checkoutStatus === 'Open') timer = setTimeout(load, age < 2 * 60_000 ? 4000 : 30000)
         else if (s.checkoutStatus === 'Successful' && s.status !== 'Shipped') timer = setTimeout(load, 30000)
       } catch (e) {
         console.error('getOrder failed', e)
-        if (live) setFailed(true)
+        if (!live) return
+        // a hiccup while already showing the order: try again a few times before giving up
+        if (shown && ++errors <= 3 && Date.now() - started < 30 * 60_000) timer = setTimeout(load, 5000 * errors)
+        else setFailed(true)
       }
     }
     void load()
