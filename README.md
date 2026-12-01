@@ -180,10 +180,10 @@ Products, sizes and prices are in `shop/catalog.ts`; prices must match the sale 
 Print API portal ("Betaalscherm"). Sizes not in `PRINT_SIZES` stay download-only.
 
 The server side is one interface (`ShopApi` in `shop/api.ts`). With `VITE_SHOP_BACKEND=mock` (the
-default) a mock stands in, including a test payment page at `#/pay/<id>`. Still to build for
-`supabase`: a `shop` Edge Function (actions `quote`, `create-order`, `get-order`) holding the Print
-API client id/secret, a `print-files` storage bucket, a Print API webhook, and the real Print API
-product ids in `printApiProductId`.
+default) a mock stands in, including a test payment page at `#/pay/<id>`. With `supabase`, print
+PDFs go to the `print-files` bucket and the `shop` Edge Function (actions `quote`, `create-order`,
+`get-order`) talks to Print API; see "Print shop setup" below. The site stays on the mock until
+every product id in `PRINTAPI_IDS` (`shop/catalog.ts`) is filled in.
 
 ## Terms and privacy
 
@@ -236,6 +236,41 @@ Printmade has its own Supabase project; the schema is in `supabase/migrations/`.
 4. **Auth → Sign In / Providers:** keep email sign-up and **Confirm email** on.
 5. **Suspending an account:** set `suspended = true` on its row in `public.accounts`
    (Table Editor). It can still read, export and delete its data, but not save.
+
+## Print shop setup
+
+The server side lives in `supabase/functions/` (`shop`, `printapi-webhook`, shared
+`_shared/printapi.ts`) and `supabase/migrations/202612010002_shop.sql`.
+
+1. **Database and bucket:** apply the migration (`supabase db push`, or paste it into the SQL
+   Editor). It creates the private `print-files` bucket (PDF only, 50 MB; anyone may upload,
+   nobody may read back) and `shop_orders`, written only by the Edge Functions.
+2. **Secrets:** with your Print API keys (portal → Applications):
+
+   ```sh
+   supabase secrets set PRINTAPI_CLIENT_ID=… PRINTAPI_CLIENT_SECRET=… \
+     SITE_ORIGINS=https://your-site.example,http://localhost:5174
+   ```
+
+   `PRINTAPI_BASE_URL` defaults to `https://test.printapi.nl/v2`; set it to the live URL once
+   Print API gives you a live account. `SITE_ORIGINS` lists where customers may return to after
+   paying.
+3. **Deploy the functions:** `supabase functions deploy shop` and
+   `supabase functions deploy printapi-webhook` (both run without JWT verification, set in
+   `config.jsonc`).
+4. **Print API portal → Applications → Configure:** turn on the payment screen (payment links)
+   and set the webhook URL to `https://<project-ref>.supabase.co/functions/v1/printapi-webhook`.
+   Under product offers, set sale prices equal to `PRICES` in `shop/catalog.ts`: `create-order`
+   cancels any order whose Print API amount differs from what the customer saw.
+5. **Product ids:** fill in `PRINTAPI_IDS` in `shop/catalog.ts`. To list yours:
+
+   ```sh
+   PRINTAPI_CLIENT_ID=… PRINTAPI_CLIENT_SECRET=… node scripts/printapi-products.mjs poster
+   ```
+6. **Switch on:** `VITE_SHOP_BACKEND=supabase` in `.env`, and as the repository variable
+   `VITE_SHOP_BACKEND` (Settings → Secrets and variables → Actions → Variables) for the deploy.
+
+Uploaded print files are never deleted automatically; clear old ones from the bucket now and then.
 
 ## Adding a poster type
 

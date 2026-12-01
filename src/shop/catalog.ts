@@ -8,8 +8,8 @@ import { PAPERS } from '../posters/print'
  * sale prices set per product in the Print API portal under "Betaalscherm"
  * (manage/productoffers), because Print API's payment page charges those.
  *
- * TODO(backend): replace the placeholder `productId`s with the real ones from the
- * Print API portal's product list (Producten → product offers).
+ * Print API product ids are in PRINTAPI_IDS below. List the ones on your account with
+ * `PRINTAPI_CLIENT_ID=… PRINTAPI_CLIENT_SECRET=… node scripts/printapi-products.mjs`.
  */
 
 export type ProductKind = 'poster' | 'framed'
@@ -48,10 +48,27 @@ export function unitPrice(kind: ProductKind, size: PrintSize): number {
   return PRICES[kind][size]
 }
 
-/** Print API product id for a print. Placeholder ids until the real ones are filled in (see TODO above). */
-export function printApiProductId(kind: ProductKind, size: PrintSize, frame?: FrameColor): string {
-  return kind === 'framed' ? `framed_${size}_${frame ?? 'black'}` : `poster_${size}`
+/**
+ * Print API product id per print. TODO(backend): every value is a placeholder until it is
+ * replaced with the id from the Print API portal (Producten → product offers); the shop
+ * refuses to place real orders while any placeholder is left (see SHOP_READY).
+ */
+const PRINTAPI_IDS: { poster: Record<PrintSize, string>; framed: Record<FrameColor, Record<PrintSize, string>> } = {
+  poster: { a4: 'TODO_poster_a4', a3: 'TODO_poster_a3', a2: 'TODO_poster_a2', '50x70': 'TODO_poster_50x70', sq30: 'TODO_poster_sq30', sq50: 'TODO_poster_sq50' },
+  framed: {
+    black: { a4: 'TODO_framed_a4_black', a3: 'TODO_framed_a3_black', a2: 'TODO_framed_a2_black', '50x70': 'TODO_framed_50x70_black', sq30: 'TODO_framed_sq30_black', sq50: 'TODO_framed_sq50_black' },
+    white: { a4: 'TODO_framed_a4_white', a3: 'TODO_framed_a3_white', a2: 'TODO_framed_a2_white', '50x70': 'TODO_framed_50x70_white', sq30: 'TODO_framed_sq30_white', sq50: 'TODO_framed_sq50_white' },
+    oak: { a4: 'TODO_framed_a4_oak', a3: 'TODO_framed_a3_oak', a2: 'TODO_framed_a2_oak', '50x70': 'TODO_framed_50x70_oak', sq30: 'TODO_framed_sq30_oak', sq50: 'TODO_framed_sq50_oak' },
+  },
 }
+
+/** Print API product id for a print. */
+export function printApiProductId(kind: ProductKind, size: PrintSize, frame?: FrameColor): string {
+  return kind === 'framed' ? PRINTAPI_IDS.framed[frame ?? 'black'][size] : PRINTAPI_IDS.poster[size]
+}
+
+/** False while any product id above is still a placeholder. */
+export const PRODUCT_IDS_READY = ![...Object.values(PRINTAPI_IDS.poster), ...Object.values(PRINTAPI_IDS.framed).flatMap(Object.values)].some((id) => id.startsWith('TODO_'))
 
 export const sizeLabel = (size: string) => PAPERS[size]?.label ?? size
 

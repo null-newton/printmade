@@ -28,6 +28,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          # repository variable (Settings → Secrets and variables → Actions → Variables): mock or supabase
+          VITE_SHOP_BACKEND: ${{ vars.VITE_SHOP_BACKEND }}
       - name: Publish to gh-pages branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

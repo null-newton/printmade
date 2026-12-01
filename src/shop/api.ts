@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { PRODUCT_IDS_READY } from './catalog'
 import { localStore } from './store'
 
 /**
@@ -93,7 +94,7 @@ const mockApi: ShopApi = {
   async quote(country, items) {
     await wait(250)
     const base = ZONES.find(([cs]) => cs.includes(country))?.[1] ?? 19.95
-    const framed = items.filter((i) => i.productId.startsWith('framed')).reduce((s, i) => s + i.quantity, 0)
+    const framed = items.filter((i) => /framed|frame|lijst/i.test(i.productId)).reduce((s, i) => s + i.quantity, 0)
     return { shipping: Math.round((base + Math.max(0, framed - 1) * 2.5) * 100) / 100 }
   },
   async createOrder(req) {
@@ -142,5 +143,8 @@ const remoteApi: ShopApi = {
   getOrder: (id) => call('get-order', { id }),
 }
 
-export const SHOP_BACKEND = (import.meta.env.VITE_SHOP_BACKEND as string | undefined) === 'supabase' ? 'supabase' : 'mock'
+// Real orders need the real Print API product ids: until they are filled in, stay on the mock.
+const wantsSupabase = (import.meta.env.VITE_SHOP_BACKEND as string | undefined) === 'supabase'
+if (wantsSupabase && !PRODUCT_IDS_READY) console.warn('VITE_SHOP_BACKEND=supabase ignored: fill in PRINTAPI_IDS in src/shop/catalog.ts first')
+export const SHOP_BACKEND = wantsSupabase && PRODUCT_IDS_READY ? 'supabase' : 'mock'
 export const shopApi: ShopApi = SHOP_BACKEND === 'supabase' ? remoteApi : mockApi

@@ -449,6 +449,13 @@
     }
   },
 
+  // Both are called without a Supabase login: `shop` by guests at checkout (it reads the
+  // caller's session itself when there is one), `printapi-webhook` by Print API.
+  "functions": {
+    "shop": { "verify_jwt": false },
+    "printapi-webhook": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.
