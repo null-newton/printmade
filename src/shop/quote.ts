@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { shopApi } from './api'
 import type { CartItem } from './cart'
-import { printApiProductId } from './catalog'
+import { printApiItem } from './catalog'
 import { localStore } from './store'
 
 /** The country shipping is estimated for, shared with the checkout form. */
@@ -10,7 +10,7 @@ export const shipCountry = localStore<string>('ship-country', 'NL')
 /** Shipping for the cart and a country, from shopApi.quote; null while loading. */
 export function useShippingQuote(items: CartItem[], country: string) {
   const [quote, setQuote] = useState<{ key: string; shipping: number | null }>({ key: '', shipping: null })
-  const lines = items.map((i) => ({ productId: printApiProductId(i.product, i.size, i.frame), quantity: i.quantity }))
+  const lines = items.map((i) => ({ ...printApiItem(i.product, i.size), quantity: i.quantity }))
   const key = `${country}|${JSON.stringify(lines)}`
   useEffect(() => {
     const cut = key.indexOf('|')

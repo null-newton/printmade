@@ -8,7 +8,7 @@ export interface PlacedOrder {
   createdAt: string
   email: string
   shipping: Address
-  items: (Pick<CartItem, 'posterId' | 'label' | 'thumb' | 'size' | 'product' | 'frame' | 'quantity'> & { unitPrice: number })[]
+  items: (Pick<CartItem, 'posterId' | 'label' | 'thumb' | 'size' | 'product' | 'quantity'> & { unitPrice: number })[]
   subtotal: number
   shippingCost: number
   total: number

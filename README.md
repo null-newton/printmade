@@ -182,8 +182,9 @@ Print API portal ("Betaalscherm"). Sizes not in `PRINT_SIZES` stay download-only
 The server side is one interface (`ShopApi` in `shop/api.ts`). With `VITE_SHOP_BACKEND=mock` (the
 default) a mock stands in, including a test payment page at `#/pay/<id>`. With `supabase`, print
 PDFs go to the `print-files` bucket and the `shop` Edge Function (actions `quote`, `create-order`,
-`get-order`) talks to Print API; see "Print shop setup" below. The site stays on the mock until
-every product id in `PRINTAPI_IDS` (`shop/catalog.ts`) is filled in.
+`get-order`) talks to Print API; see "Print shop setup" below. Prints are Print API posters in A4,
+A3, A2 and 50 × 70 cm (`PRINT_SPECS` in `shop/catalog.ts`: product id, paper option and bleed);
+square and inch sizes stay download-only.
 
 ## Terms and privacy
 
@@ -260,9 +261,11 @@ The server side lives in `supabase/functions/` (`shop`, `printapi-webhook`, shar
    `config.jsonc`).
 4. **Print API portal → Applications → Configure:** turn on the payment screen (payment links)
    and set the webhook URL to `https://<project-ref>.supabase.co/functions/v1/printapi-webhook`.
-   Under product offers, set sale prices equal to `PRICES` in `shop/catalog.ts`: `create-order`
-   cancels any order whose Print API amount differs from what the customer saw.
-5. **Product ids:** fill in `PRINTAPI_IDS` in `shop/catalog.ts`. To list yours:
+   Under product offers, set sale prices so that product + options add up to `PRICES` in
+   `shop/catalog.ts` (A2 includes the `laminate_gloss` option): `create-order` cancels any
+   order whose Print API amount differs from what the customer saw. Do this in the test and
+   the live portal.
+5. **Products:** `PRINT_SPECS` in `shop/catalog.ts`. To list what an account offers:
 
    ```sh
    PRINTAPI_CLIENT_ID=… PRINTAPI_CLIENT_SECRET=… node scripts/printapi-products.mjs poster

@@ -3,26 +3,24 @@ import { Check, Frame, Loader2, Minus, Plus, ShoppingBag, Truck } from 'lucide-r
 import { AccountMenu, AuthDialog, LanguageSwitch, LegalLinks, TermsDialog } from '../auth/AccountUI'
 import { useAuth } from '../auth/auth-context'
 import { BrandMark } from '../components/BrandMark'
-import { Field, Segmented } from '../components/controls'
-import { useMockup } from '../hooks/useMockup'
 import { useLang, useT } from '../i18n/LanguageContext'
 import { BRAND } from '../lib/brand'
-import { MOCKUP_STYLE, PAPERS } from '../posters/print'
+import { PAPERS } from '../posters/print'
 import { renderPrintPdf } from '../posters/shared/vectorPdf'
 import { shopApi } from './api'
 import { addToCart, itemCount, MAX_QUANTITY, useCart } from './cart'
-import { FRAMES, PRINT_SIZES, PRODUCTS, formatPrice, isPrintSize, sizeLabel, unitPrice, type FrameColor, type ProductKind } from './catalog'
+import { PRINT_SIZES, formatPrice, isPrintSize, printBleed, productDetail, sizeLabel, unitPrice } from './catalog'
 
 const STR = {
   en: {
     cart: 'Cart', order: 'Order print', title: 'Order a print', lead: 'Printed on demand and shipped to your door, usually within 3–5 working days.',
-    product: 'Print', frame: 'Frame', size: 'Size', quantity: 'Quantity', notPrintable: 'This size can’t be printed. Pick one of the sizes below; your design is redrawn to fit.',
+    product: 'Print', size: 'Size', quantity: 'Quantity', notPrintable: 'This size can’t be printed. Pick one of the sizes below; your design is redrawn to fit.',
     add: 'Add to cart', preparing: 'Preparing…', added: 'Added to your cart', viewCart: 'View cart', keep: 'Keep designing', failed: 'The print file could not be prepared. Try again.',
     shipping: 'Plus shipping',
   },
   nl: {
     cart: 'Winkelmand', order: 'Print bestellen', title: 'Een print bestellen', lead: 'Op aanvraag gedrukt en bij je thuisbezorgd, meestal binnen 3–5 werkdagen.',
-    product: 'Print', frame: 'Lijst', size: 'Formaat', quantity: 'Aantal', notPrintable: 'Dit formaat kunnen we niet drukken. Kies hieronder een formaat; je ontwerp wordt opnieuw getekend.',
+    product: 'Print', size: 'Formaat', quantity: 'Aantal', notPrintable: 'Dit formaat kunnen we niet drukken. Kies hieronder een formaat; je ontwerp wordt opnieuw getekend.',
     add: 'In winkelmand', preparing: 'Bezig…', added: 'Toegevoegd aan je winkelmand', viewCart: 'Naar winkelmand', keep: 'Verder ontwerpen', failed: 'Het printbestand kon niet gemaakt worden. Probeer opnieuw.',
     shipping: 'Excl. verzending',
   },
@@ -54,20 +52,8 @@ export function QuantityStepper({ value, onChange, small }: { value: number; onC
   )
 }
 
-/** A frame color swatch, drawn like the studio's preview frames. */
-export function FrameSwatch({ color, active, onClick, title }: { color: FrameColor; active: boolean; onClick: () => void; title: string }) {
-  return (
-    <button type="button" onClick={onClick} title={title} aria-label={title} aria-pressed={active}
-      className={`flex flex-col items-center gap-1 text-[11px] ${active ? 'font-semibold text-ink' : 'text-muted hover:text-ink'}`}>
-      <span className={`block size-9 rounded-full transition ${active ? 'ring-2 ring-ink ring-offset-2 ring-offset-card' : 'ring-1 ring-black/15'}`} style={MOCKUP_STYLE[color]} />
-      {title}
-    </button>
-  )
-}
-
 /**
- * The studio's "Order print" button and panel: choose bare or framed, frame
- * colour, size and quantity; adding renders the print-ready PDF, uploads it and
+ * The studio's "Order print" button and panel: size and quantity; adding renders the print-ready PDF, uploads it and
  * puts the design in the cart.
  */
 export function OrderPrint({ posterId, label, paper, setPaper, draw, ready, design, pdfTitle }: {
@@ -85,10 +71,8 @@ export function OrderPrint({ posterId, label, paper, setPaper, draw, ready, desi
 }) {
   const t = useT(STR)
   const { lang, locale } = useLang()
-  const [, setMockup] = useMockup()
   const [open, setOpen] = useState(false)
-  const [product, setProduct] = useState<ProductKind>('poster')
-  const [frame, setFrame] = useState<FrameColor>('black')
+  const product = 'poster' as const
   const [quantity, setQty] = useState(1)
   const [state, setState] = useState<'idle' | 'busy' | 'added' | 'failed'>('idle')
   const inCart = itemCount(useCart())
@@ -104,9 +88,6 @@ export function OrderPrint({ posterId, label, paper, setPaper, draw, ready, desi
   const printable = isPrintSize(paper)
   const price = printable ? unitPrice(product, paper) : 0
 
-  const pickProduct = (p: ProductKind) => { setProduct(p); setState('idle'); setMockup(p === 'framed' ? frame : 'none') }
-  const pickFrame = (f: FrameColor) => { setFrame(f); setState('idle'); setMockup(f) }
-
   const add = async () => {
     if (!draw || !ready || !isPrintSize(paper)) return
     setState('busy')
@@ -116,9 +97,9 @@ export function OrderPrint({ posterId, label, paper, setPaper, draw, ready, desi
       const c = document.createElement('canvas')
       draw(c, 240, (240 * p.h) / p.w)
       const thumb = c.toDataURL('image/jpeg', 0.78)
-      const pdf = await renderPrintPdf({ draw, paper: p, dpi: 300, title: pdfTitle })
+      const pdf = await renderPrintPdf({ draw, paper: p, dpi: 300, title: pdfTitle, bleed: printBleed(paper) })
       const printFile = await shopApi.uploadPrintFile(pdf, `${BRAND.slug}-${posterId}-${paper}.pdf`)
-      addToCart({ posterId, label, thumb, size: paper, product, frame: product === 'framed' ? frame : undefined, quantity, printFile, design: Object.fromEntries(Object.entries(design).filter(([k]) => k !== 'presets' && k !== 'mockup')) })
+      addToCart({ posterId, label, thumb, size: paper, product, quantity, printFile, design: Object.fromEntries(Object.entries(design).filter(([k]) => k !== 'presets' && k !== 'mockup')) })
       setState('added')
       setQty(1)
     } catch (e) {
@@ -155,16 +136,7 @@ export function OrderPrint({ posterId, label, paper, setPaper, draw, ready, desi
                 </div>
                 <p className="mt-1.5 text-xs text-muted">{t.lead}</p>
               </div>
-              <Field label={t.product} hint={PRODUCTS[product].detail[lang]}>
-                <Segmented value={product} onChange={pickProduct} options={(Object.keys(PRODUCTS) as ProductKind[]).map((k) => [k, PRODUCTS[k].name[lang]])} />
-              </Field>
-              {product === 'framed' && (
-                <Field label={t.frame}>
-                  <div className="flex gap-4">
-                    {(Object.keys(FRAMES) as FrameColor[]).map((f) => <FrameSwatch key={f} color={f} active={frame === f} onClick={() => pickFrame(f)} title={FRAMES[f][lang]} />)}
-                  </div>
-                </Field>
-              )}
+              {printable && <p className="text-xs text-muted">{productDetail(paper, lang)}</p>}
               {!printable && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{t.notPrintable}</p>}
               <div className="flex items-end gap-3">
                 <label className="block min-w-0 flex-1">

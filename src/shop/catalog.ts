@@ -1,74 +1,73 @@
 import { PAPERS } from '../posters/print'
 
 /**
- * What Printmade sells: every poster as a printed art print, bare or framed,
- * produced and shipped by Print API (printapi.nl).
+ * What Printmade sells: every poster as a printed art print, produced and shipped by
+ * Print API (printapi.nl). Print API has no square paper posters, so 30 × 30 and
+ * 50 × 50 cm stay download-only, as do the inch sizes.
  *
- * Prices are what the customer pays, in euros including VAT. They must equal the
- * sale prices set per product in the Print API portal under "Betaalscherm"
- * (manage/productoffers), because Print API's payment page charges those.
+ * Prices are what the customer pays, in euros including VAT. Print API's payment page
+ * charges the sale prices set in its portal (manage/productoffers): the product's price
+ * plus the price of each option in PRINT_SPECS. Those must add up to PRICES, or the
+ * `shop` function cancels the order instead of charging a different amount.
  *
- * Print API product ids are in PRINTAPI_IDS below. List the ones on your account with
- * `PRINTAPI_CLIENT_ID=… PRINTAPI_CLIENT_SECRET=… node scripts/printapi-products.mjs`.
+ * List the products on a Print API account with
+ * `PRINTAPI_CLIENT_ID=… PRINTAPI_CLIENT_SECRET=… node scripts/printapi-products.mjs poster`.
  */
 
-export type ProductKind = 'poster' | 'framed'
-export type FrameColor = 'black' | 'white' | 'oak'
+export type ProductKind = 'poster'
 
 /** Paper sizes (keys of PAPERS) that can be ordered as a print. The other sizes stay download-only. */
-export const PRINT_SIZES = ['a4', 'a3', 'a2', '50x70', 'sq30', 'sq50'] as const
+export const PRINT_SIZES = ['a4', 'a3', 'a2', '50x70'] as const
 export type PrintSize = (typeof PRINT_SIZES)[number]
 
 export const isPrintSize = (paper: string): paper is PrintSize => (PRINT_SIZES as readonly string[]).includes(paper)
 
 /** Price in euros incl. VAT per product and size. */
 const PRICES: Record<ProductKind, Record<PrintSize, number>> = {
-  poster: { a4: 19.95, a3: 24.95, a2: 34.95, '50x70': 39.95, sq30: 24.95, sq50: 36.95 },
-  framed: { a4: 49.95, a3: 64.95, a2: 89.95, '50x70': 109.95, sq30: 64.95, sq50: 99.95 },
+  poster: { a4: 19.95, a3: 24.95, a2: 34.95, '50x70': 39.95 },
 }
 
-export const PRODUCTS: Record<ProductKind, { name: { en: string; nl: string }; detail: { en: string; nl: string } }> = {
-  poster: {
-    name: { en: 'Art print', nl: 'Kunstprint' },
-    detail: { en: 'Heavy matte paper, 200 g/m², rolled in a sturdy tube', nl: 'Stevig mat papier, 200 g/m², opgerold in een stevige koker' },
-  },
-  framed: {
-    name: { en: 'Framed print', nl: 'Ingelijste print' },
-    detail: { en: 'The art print in a wooden frame with acrylic glass, ready to hang', nl: 'De kunstprint in een houten lijst met acrylglas, klaar om op te hangen' },
-  },
+export interface PrintApiOption { id: string; value: string }
+
+/**
+ * The Print API product behind each size. `bleed` (mm per side) is what Print API's
+ * file spec asks on top of the trim size: A4 and A3 files must be 216 × 303 and
+ * 303 × 426 mm. Paper: 210 g matte for A4/A3, 210 g gloss for A2 (the default would
+ * be 140 g), Print API's standard poster paper for 50 × 70 (it has no paper choice).
+ */
+const PRINT_SPECS: Record<PrintSize, { productId: string; options?: PrintApiOption[]; bleed: number }> = {
+  a4: { productId: 'poster_a4_sta', options: [{ id: 'paper', value: 'uncoated_210' }], bleed: 3 },
+  a3: { productId: 'poster_a3_sta', options: [{ id: 'paper', value: 'uncoated_210' }], bleed: 3 },
+  a2: { productId: 'poster_a2_sta', options: [{ id: 'finish', value: 'laminate_gloss' }], bleed: 0 },
+  '50x70': { productId: 'poster_50x70', bleed: 0 },
 }
 
-export const FRAMES: Record<FrameColor, { en: string; nl: string }> = {
-  black: { en: 'Black', nl: 'Zwart' },
-  white: { en: 'White', nl: 'Wit' },
-  oak: { en: 'Oak', nl: 'Eiken' },
+export const PRODUCTS: Record<ProductKind, { name: { en: string; nl: string } }> = {
+  poster: { name: { en: 'Art print', nl: 'Kunstprint' } },
+}
+
+/** The paper, as told to the customer, per size. */
+export function productDetail(size: PrintSize, lang: 'en' | 'nl'): string {
+  const paper = size === 'a4' || size === 'a3'
+    ? { en: 'Matte paper, 210 g/m²', nl: 'Mat papier, 210 g/m²' }
+    : size === 'a2'
+      ? { en: 'Gloss paper, 210 g/m²', nl: 'Glanzend papier, 210 g/m²' }
+      : { en: 'Poster paper', nl: 'Posterpapier' }
+  return `${paper[lang]} · ${lang === 'nl' ? 'gedrukt en verzonden vanuit Nederland' : 'printed and shipped from the Netherlands'}`
 }
 
 export function unitPrice(kind: ProductKind, size: PrintSize): number {
   return PRICES[kind][size]
 }
 
-/**
- * Print API product id per print. TODO(backend): every value is a placeholder until it is
- * replaced with the id from the Print API portal (Producten → product offers); the shop
- * refuses to place real orders while any placeholder is left (see SHOP_READY).
- */
-const PRINTAPI_IDS: { poster: Record<PrintSize, string>; framed: Record<FrameColor, Record<PrintSize, string>> } = {
-  poster: { a4: 'TODO_poster_a4', a3: 'TODO_poster_a3', a2: 'TODO_poster_a2', '50x70': 'TODO_poster_50x70', sq30: 'TODO_poster_sq30', sq50: 'TODO_poster_sq50' },
-  framed: {
-    black: { a4: 'TODO_framed_a4_black', a3: 'TODO_framed_a3_black', a2: 'TODO_framed_a2_black', '50x70': 'TODO_framed_50x70_black', sq30: 'TODO_framed_sq30_black', sq50: 'TODO_framed_sq50_black' },
-    white: { a4: 'TODO_framed_a4_white', a3: 'TODO_framed_a3_white', a2: 'TODO_framed_a2_white', '50x70': 'TODO_framed_50x70_white', sq30: 'TODO_framed_sq30_white', sq50: 'TODO_framed_sq50_white' },
-    oak: { a4: 'TODO_framed_a4_oak', a3: 'TODO_framed_a3_oak', a2: 'TODO_framed_a2_oak', '50x70': 'TODO_framed_50x70_oak', sq30: 'TODO_framed_sq30_oak', sq50: 'TODO_framed_sq50_oak' },
-  },
+/** The Print API product and options for a print, as sent in quotes and orders. */
+export function printApiItem(_kind: ProductKind, size: PrintSize): { productId: string; options?: PrintApiOption[] } {
+  const { productId, options } = PRINT_SPECS[size]
+  return options ? { productId, options } : { productId }
 }
 
-/** Print API product id for a print. */
-export function printApiProductId(kind: ProductKind, size: PrintSize, frame?: FrameColor): string {
-  return kind === 'framed' ? PRINTAPI_IDS.framed[frame ?? 'black'][size] : PRINTAPI_IDS.poster[size]
-}
-
-/** False while any product id above is still a placeholder. */
-export const PRODUCT_IDS_READY = ![...Object.values(PRINTAPI_IDS.poster), ...Object.values(PRINTAPI_IDS.framed).flatMap(Object.values)].some((id) => id.startsWith('TODO_'))
+/** Bleed in mm on each side that the print file needs. */
+export const printBleed = (size: PrintSize) => PRINT_SPECS[size].bleed
 
 export const sizeLabel = (size: string) => PAPERS[size]?.label ?? size
 
@@ -86,6 +85,5 @@ export function countryName(code: string, locale: string) {
 /** US addresses need a state (ISO 3166-2:US) for Print API. */
 export const needsState = (country: string) => country === 'US'
 
-/** "Art print" or "Framed print · Oak" */
-export const productLine = (lang: 'en' | 'nl', product: ProductKind, frame?: FrameColor) =>
-  product === 'framed' ? `${PRODUCTS.framed.name[lang]} · ${FRAMES[frame ?? 'black'][lang]}` : PRODUCTS.poster.name[lang]
+/** "Art print" */
+export const productLine = (lang: 'en' | 'nl', product: ProductKind) => PRODUCTS[product]?.name[lang] ?? PRODUCTS.poster.name[lang]

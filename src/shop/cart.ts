@@ -1,4 +1,4 @@
-import { unitPrice, type FrameColor, type PrintSize, type ProductKind } from './catalog'
+import { isPrintSize, unitPrice, type PrintSize, type ProductKind } from './catalog'
 import { localStore } from './store'
 
 /** One print in the cart: a finished design, frozen at the moment it was added. */
@@ -12,7 +12,6 @@ export interface CartItem {
   thumb: string
   size: PrintSize
   product: ProductKind
-  frame?: FrameColor
   quantity: number
   /** the print-ready PDF, as returned by shopApi.uploadPrintFile */
   printFile: string
@@ -22,6 +21,9 @@ export interface CartItem {
 }
 
 const cart = localStore<CartItem[]>('cart', [])
+
+// Framed prints and square sizes were dropped: carts from before that lose those lines.
+if (cart.get().some((i) => i.product !== 'poster' || !isPrintSize(i.size))) cart.set((items) => items.filter((i) => i.product === 'poster' && isPrintSize(i.size)))
 
 export const useCart = cart.use
 export const getCart = cart.get

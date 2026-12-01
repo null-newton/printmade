@@ -7,7 +7,7 @@
 // ../_shared/printapi.ts) and SITE_ORIGINS, a comma-separated list of the origins the
 // customer may be sent back to after paying (e.g. https://printmade.example,http://localhost:5174).
 
-import { admin, printApi, PrintApiError, syncOrder, type PrintApiOrder } from '../_shared/printapi.ts'
+import { admin, paymentStatus, printApi, PrintApiError, syncOrder, type PrintApiOrder } from '../_shared/printapi.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -43,8 +43,20 @@ function items(v: unknown, withFiles: boolean) {
     if (typeof i?.productId !== 'string' || !PRODUCT.test(i.productId)) throw new BadRequest('Invalid productId')
     if (!Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > MAX_QUANTITY) throw new BadRequest('Invalid quantity')
     if (withFiles && (typeof i.printFile !== 'string' || !PRINT_FILE.test(i.printFile))) throw new BadRequest('Invalid printFile')
-    return { productId: i.productId as string, quantity: i.quantity as number, printFile: i.printFile as string }
+    return { productId: i.productId as string, ...options(i.options), quantity: i.quantity as number, printFile: i.printFile as string }
   })
+}
+
+/** Print API product options, e.g. [{ id: 'paper', value: 'uncoated_210' }]. */
+function options(v: unknown): { options?: { id: string; value: string }[] } {
+  if (v === undefined || v === null) return {}
+  if (!Array.isArray(v) || v.length > 5) throw new BadRequest('Invalid options')
+  return {
+    options: v.map((o) => {
+      if (typeof o?.id !== 'string' || typeof o?.value !== 'string' || !PRODUCT.test(o.id) || !PRODUCT.test(o.value)) throw new BadRequest('Invalid option')
+      return { id: o.id as string, value: o.value as string }
+    }),
+  }
 }
 
 function address(v: unknown, field: string) {
@@ -86,7 +98,7 @@ function newOrderId() {
 async function quote(body: Record<string, unknown>) {
   const country = str(body.country, 'country', 2)!.toUpperCase()
   if (!COUNTRY.test(country)) throw new BadRequest('Invalid country')
-  const lines = items(body.items, false).map(({ productId, quantity }) => ({ productId, quantity }))
+  const lines = items(body.items, false).map(({ productId, options, quantity }) => ({ productId, options, quantity }))
   const q = await printApi<{ payment: number | string }>('POST', '/shipping/quote', { country, items: lines })
   return { shipping: num(q.payment) }
 }
@@ -117,7 +129,7 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
   const order = await printApi<PrintApiOrder>('POST', '/orders', {
     id,
     email,
-    items: lines.map((l, i) => ({ productId: l.productId, quantity: l.quantity, files: { content: files[i] } })),
+    items: lines.map((l, i) => ({ productId: l.productId, options: l.options, quantity: l.quantity, files: { content: files[i] } })),
     shipping: { address: shipping },
   })
   const { error: insertError } = await db.from('shop_orders').insert({
@@ -154,7 +166,7 @@ async function getOrder(body: Record<string, unknown>) {
   if (!row) throw new BadRequest('Order not found', 404)
   const o = await printApi<PrintApiOrder>('GET', `/orders/${encodeURIComponent(row.printapi_id)}`)
   await syncOrder(db, o).catch((e) => console.error('sync failed', id, e))
-  const checkoutStatus = o.checkout?.status ?? 'Open'
+  const checkoutStatus = paymentStatus(o)
   return {
     id,
     checkoutStatus,

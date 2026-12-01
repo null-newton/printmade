@@ -1,7 +1,6 @@
 import { ArrowRight, Loader2, Pencil, ShieldCheck, ShoppingBag, Trash2, Truck } from 'lucide-react'
 import { useLang, useT } from '../i18n/LanguageContext'
 import { posterType } from '../posters/registry'
-import { MOCKUP_STYLE } from '../posters/print'
 import { itemCount, lineTotal, removeFromCart, setQuantity, subtotal, useCart, type CartItem } from './cart'
 import { COUNTRIES, countryName, formatPrice, productLine, sizeLabel, unitPrice } from './catalog'
 import { shipCountry, useShippingQuote } from './quote'
@@ -22,9 +21,9 @@ const STR = {
   },
 }
 
-export function CartThumb({ item, className = 'w-20 sm:w-24' }: { item: Pick<CartItem, 'thumb' | 'product' | 'frame'>; className?: string }) {
+export function CartThumb({ item, className = 'w-20 sm:w-24' }: { item: Pick<CartItem, 'thumb'>; className?: string }) {
   return (
-    <span className={`poster-shadow block shrink-0 self-start ${className}`} style={item.product === 'framed' ? MOCKUP_STYLE[item.frame ?? 'black'] : undefined}>
+    <span className={`poster-shadow block shrink-0 self-start ${className}`}>
       <img src={item.thumb} alt="" className="block w-full" />
     </span>
   )
@@ -74,7 +73,7 @@ export function CartPage() {
                     </div>
                     <p className="shrink-0 font-semibold tabular-nums">{formatPrice(lineTotal(i), locale)}</p>
                   </div>
-                  <p className="mt-2 text-xs text-muted">{productLine(lang, i.product, i.frame)} · {sizeLabel(i.size)}</p>
+                  <p className="mt-2 text-xs text-muted">{productLine(lang, i.product)} · {sizeLabel(i.size)}</p>
                   <p className="text-xs text-muted">{formatPrice(unitPrice(i.product, i.size), locale)}</p>
                   <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-3">
                     <QuantityStepper small value={i.quantity} onChange={(q) => setQuantity(i.id, q)} />

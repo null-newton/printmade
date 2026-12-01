@@ -654,8 +654,11 @@ export async function downloadVectorPdf(o: VectorPdfOptions & { fileName: string
   doc.save(`${o.fileName}.pdf`)
 }
 
-/** The poster as a print-ready PDF blob (vector, or an image PDF should that fail), for print orders. */
-export async function renderPrintPdf(o: VectorPdfOptions): Promise<Blob> {
+/**
+ * The poster as a print-ready PDF blob (vector, or an image PDF should that fail), for
+ * print orders. With `bleed` (mm per side) the page grows by that much on every side.
+ */
+export async function renderPrintPdf(o: VectorPdfOptions & { bleed?: number }): Promise<Blob> {
   let doc: jsPDF
   try {
     doc = await renderVectorPdf(o)
@@ -663,7 +666,28 @@ export async function renderPrintPdf(o: VectorPdfOptions): Promise<Blob> {
     console.error('Vector PDF for the print file failed; using an image PDF instead', e)
     doc = await renderImagePdf(o)
   }
-  return doc.output('blob')
+  if (!o.bleed) return doc.output('blob')
+  return new Blob([await addBleed(doc.output('arraybuffer'), o.bleed) as BlobPart], { type: 'application/pdf' })
+}
+
+/**
+ * Grow a one-page PDF by `bleed` mm on each side. The bleed is filled with the design
+ * itself, stretched to the larger page, and the design is placed on top at its own size,
+ * so the printer's trim lands on the original edge whatever the background is.
+ */
+async function addBleed(pdf: ArrayBuffer, bleed: number): Promise<Uint8Array> {
+  const { PDFDocument, rgb } = await import('pdf-lib')
+  const src = await PDFDocument.load(pdf)
+  const out = await PDFDocument.create()
+  out.setTitle(src.getTitle() ?? ''); out.setCreator(src.getCreator() ?? BRAND.name)
+  const [page] = await out.embedPdf(src, [0])
+  const b = (bleed / 25.4) * 72
+  const W = page.width + 2 * b, H = page.height + 2 * b
+  const p = out.addPage([W, H])
+  p.drawPage(page, { x: 0, y: 0, width: W, height: H })
+  p.drawRectangle({ x: b, y: b, width: page.width, height: page.height, color: rgb(1, 1, 1) })
+  p.drawPage(page, { x: b, y: b, width: page.width, height: page.height })
+  return out.save()
 }
 
 async function renderImagePdf(o: VectorPdfOptions) {

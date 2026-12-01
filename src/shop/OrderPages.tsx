@@ -152,7 +152,7 @@ function OrderDetails({ order }: { order: PlacedOrder }) {
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{posterType(i.posterId)?.name[lang]}{i.quantity > 1 && <span className="text-muted"> × {i.quantity}</span>}</span>
                 {i.label && <span className="block truncate text-xs text-muted">{i.label}</span>}
-                <span className="block truncate text-xs text-muted">{productLine(lang, i.product, i.frame)} · {sizeLabel(i.size)}</span>
+                <span className="block truncate text-xs text-muted">{productLine(lang, i.product)} · {sizeLabel(i.size)}</span>
               </span>
               <span className="shrink-0 tabular-nums">{formatPrice(i.unitPrice * i.quantity, locale)}</span>
             </li>

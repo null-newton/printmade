@@ -7,7 +7,7 @@ import { posterType } from '../posters/registry'
 import { SHOP_BACKEND, shopApi, siteUrl, type Address } from './api'
 import { lineTotal, subtotal, useCart } from './cart'
 import { CartThumb } from './CartPage'
-import { COUNTRIES, countryName, formatPrice, needsState, printApiProductId, productLine, sizeLabel, unitPrice } from './catalog'
+import { COUNTRIES, countryName, formatPrice, needsState, printApiItem, productLine, sizeLabel, unitPrice } from './catalog'
 import { recordOrder } from './orders'
 import { shipCountry, useShippingQuote } from './quote'
 import { localStore } from './store'
@@ -134,11 +134,11 @@ export function CheckoutPage() {
     try {
       const { orderId, paymentUrl } = await shopApi.createOrder({
         email: email.trim(), shipping: ship, billing: bill, returnUrl: siteUrl('order/'), userId: auth.user?.id, expectedTotal: total,
-        items: items.map((i) => ({ productId: printApiProductId(i.product, i.size, i.frame), quantity: i.quantity, printFile: i.printFile })),
+        items: items.map((i) => ({ ...printApiItem(i.product, i.size), quantity: i.quantity, printFile: i.printFile })),
       })
       recordOrder({
         id: orderId, createdAt: new Date().toISOString(), email: email.trim(), shipping: ship,
-        items: items.map((i) => ({ posterId: i.posterId, label: i.label, thumb: i.thumb, size: i.size, product: i.product, frame: i.frame, quantity: i.quantity, unitPrice: unitPrice(i.product, i.size) })),
+        items: items.map((i) => ({ posterId: i.posterId, label: i.label, thumb: i.thumb, size: i.size, product: i.product, quantity: i.quantity, unitPrice: unitPrice(i.product, i.size) })),
         subtotal: sub, shippingCost: shippingCost ?? 0, total, cartItemIds: items.map((i) => i.id),
         lastStatus: { checkout: 'Open', status: 'Created' },
       })
@@ -208,7 +208,7 @@ export function CheckoutPage() {
                 <CartThumb item={i} className="w-14" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{posterType(i.posterId)?.name[lang]}{i.quantity > 1 && <span className="text-muted"> × {i.quantity}</span>}</span>
-                  <span className="block truncate text-xs text-muted">{productLine(lang, i.product, i.frame)} · {sizeLabel(i.size)}</span>
+                  <span className="block truncate text-xs text-muted">{productLine(lang, i.product)} · {sizeLabel(i.size)}</span>
                 </span>
                 <span className="shrink-0 tabular-nums">{formatPrice(lineTotal(i), locale)}</span>
               </li>

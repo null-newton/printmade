@@ -60,12 +60,23 @@ export const admin = () => createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.
   auth: { persistSession: false, autoRefreshToken: false },
 })
 
+/**
+ * The payment status as the customer should see it. A cancelled order keeps
+ * `checkout.status` "Open" at Print API (seen in the test environment), but can no
+ * longer be paid.
+ */
+export function paymentStatus(o: PrintApiOrder): CheckoutStatus {
+  const s = o.checkout?.status ?? 'Open'
+  return s === 'Open' && o.status === 'Cancelled' ? 'Cancelled' : s
+}
+
 /** Copy Print API's view of an order onto its row in public.shop_orders. */
 export async function syncOrder(db: ReturnType<typeof admin>, o: PrintApiOrder) {
+  const checkout = paymentStatus(o)
   const { error } = await db.from('shop_orders').update({
     status: o.status,
-    checkout_status: o.checkout?.status ?? null,
-    payment_url: o.checkout?.status === 'Open' ? o.checkout.paymentUrl ?? null : null,
+    checkout_status: checkout,
+    payment_url: checkout === 'Open' ? o.checkout?.paymentUrl ?? null : null,
     tracking_url: o.trackingUrl ?? null,
     updated_at: new Date().toISOString(),
   }).eq('printapi_id', o.id)
