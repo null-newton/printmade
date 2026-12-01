@@ -12,8 +12,8 @@ import { ShopShell, Steps } from './ui'
 
 const STR = {
   en: {
-    loading: 'Checking your order…', notFound: 'We couldn’t find this order.', notFoundLead: 'Check the link in your confirmation email, or contact us with your order number.',
-    order: 'Order', thanks: (n: string) => (n ? `Thank you, ${n}!` : 'Thank you!'), paidLead: (e: string) => `Your payment went through. A confirmation is on its way to ${e}.`,
+    loading: 'Checking your order…', notFound: 'We couldn’t find this order.', notFoundLead: 'Check the order number in the link, or contact us with it.',
+    order: 'Order', thanks: (n: string) => (n ? `Thank you, ${n}!` : 'Thank you!'), paidLead: () => 'Your payment went through. Keep your order number: this page shows how your order is doing, and you can always find it again under “Your orders” in this browser.',
     open: 'Waiting for your payment', openLead: 'We haven’t received your payment yet. If you already paid, this page updates by itself in a moment.', continuePay: 'Continue to payment',
     cancelled: 'Payment cancelled', cancelledLead: 'Nothing was charged. Your prints are still in your cart.', backCart: 'Back to cart',
     paid: 'Paid', production: 'In production', shipped: 'Shipped', track: 'Track your parcel',
@@ -24,8 +24,8 @@ const STR = {
     payTitle: 'Test payment', payLead: 'This page stands in for Print API’s payment page while the shop runs in test mode.', payYes: 'Pay', payNo: 'Cancel payment', payMissing: 'This test order no longer exists.',
   },
   nl: {
-    loading: 'Je bestelling controleren…', notFound: 'We vinden deze bestelling niet.', notFoundLead: 'Controleer de link in je bevestigingsmail, of neem contact op met je bestelnummer.',
-    order: 'Bestelling', thanks: (n: string) => (n ? `Bedankt, ${n}!` : 'Bedankt!'), paidLead: (e: string) => `Je betaling is gelukt. Een bevestiging is onderweg naar ${e}.`,
+    loading: 'Je bestelling controleren…', notFound: 'We vinden deze bestelling niet.', notFoundLead: 'Controleer het bestelnummer in de link, of neem contact op en vermeld het.',
+    order: 'Bestelling', thanks: (n: string) => (n ? `Bedankt, ${n}!` : 'Bedankt!'), paidLead: () => 'Je betaling is gelukt. Bewaar je bestelnummer: op deze pagina volg je je bestelling, en je vindt hem altijd terug onder “Je bestellingen” in deze browser.',
     open: 'We wachten op je betaling', openLead: 'We hebben je betaling nog niet ontvangen. Heb je al betaald, dan werkt deze pagina zichzelf zo bij.', continuePay: 'Verder met betalen',
     cancelled: 'Betaling geannuleerd', cancelledLead: 'Er is niets afgeschreven. Je prints staan nog in je winkelmand.', backCart: 'Terug naar winkelmand',
     paid: 'Betaald', production: 'In productie', shipped: 'Verzonden', track: 'Volg je pakket',
@@ -98,7 +98,7 @@ export function OrderPage({ id }: { id: string }) {
         {paid ? <>
           <span className="mt-4 flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><Check className="size-6" /></span>
           <h1 className="mt-4 font-display text-4xl sm:text-5xl">{t.thanks(firstName)}</h1>
-          {record && <p className="mt-2 text-sm text-muted">{t.paidLead(record.email)}</p>}
+          <p className="mt-2 text-sm text-muted">{t.paidLead()}</p>
           <ol className="mt-8 grid grid-cols-3 gap-2">
             {[[t.paid, CreditCard], [t.production, Factory], [t.shipped, Truck]].map(([label, Icon], i) => {
               const I = Icon as typeof Truck

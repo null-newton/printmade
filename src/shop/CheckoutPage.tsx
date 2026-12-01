@@ -15,7 +15,7 @@ import { ShopShell, Steps } from './ui'
 
 const STR = {
   en: {
-    title: 'Checkout', back: 'Back to cart', contact: 'Contact', email: 'Email', emailHint: 'For your order confirmation and track & trace.',
+    title: 'Checkout', back: 'Back to cart', contact: 'Contact', email: 'Email', emailHint: 'So we can reach you about your order.',
     shipping: 'Shipping address', billing: 'Billing address', sameBilling: 'Billing address is the same as shipping',
     name: 'Full name', line1: 'Street and number', line2: 'Apartment, suite (optional)', postCode: 'Postal code', city: 'City', country: 'Country', state: 'State',
     remember: 'Remember these details in this browser',
@@ -27,7 +27,7 @@ const STR = {
     mock: 'Test mode: no real order or payment is made.',
   },
   nl: {
-    title: 'Afrekenen', back: 'Terug naar winkelmand', contact: 'Contact', email: 'E-mail', emailHint: 'Voor je orderbevestiging en track & trace.',
+    title: 'Afrekenen', back: 'Terug naar winkelmand', contact: 'Contact', email: 'E-mail', emailHint: 'Zodat we je kunnen bereiken over je bestelling.',
     shipping: 'Verzendadres', billing: 'Factuuradres', sameBilling: 'Factuuradres is hetzelfde als verzendadres',
     name: 'Volledige naam', line1: 'Straat en huisnummer', line2: 'Appartement, bus (optioneel)', postCode: 'Postcode', city: 'Plaats', country: 'Land', state: 'Staat',
     remember: 'Deze gegevens onthouden in deze browser',
