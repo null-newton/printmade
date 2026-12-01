@@ -453,7 +453,9 @@
   // caller's session itself when there is one), `printapi-webhook` by Print API.
   "functions": {
     "shop": { "verify_jwt": false },
-    "printapi-webhook": { "verify_jwt": false }
+    "printapi-webhook": { "verify_jwt": false },
+    // called nightly by pg_cron; checks its own x-cleanup-secret header instead
+    "cleanup-print-files": { "verify_jwt": false }
   },
 
   "edge_runtime": {

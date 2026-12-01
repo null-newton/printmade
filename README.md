@@ -273,7 +273,9 @@ The server side lives in `supabase/functions/` (`shop`, `printapi-webhook`, shar
 6. **Switch on:** `VITE_SHOP_BACKEND=supabase` in `.env`, and as the repository variable
    `VITE_SHOP_BACKEND` (Settings → Secrets and variables → Actions → Variables) for the deploy.
 
-Uploaded print files are never deleted automatically; clear old ones from the bucket now and then.
+Old print files are deleted every night by the `cleanup-print-files` function (files older
+than 60 days, except those of orders from the last 30 days); setting it up is step 1 of
+[LAUNCH.md](LAUNCH.md), which also lists the steps from the mock shop to real orders.
 
 ## Adding a poster type
 

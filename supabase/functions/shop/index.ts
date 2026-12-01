@@ -16,7 +16,8 @@ const CORS = {
 }
 
 class BadRequest extends Error {
-  constructor(message: string, public status = 400) { super(message) }
+  /** `extra` is sent along with `error`, e.g. which cart line it is about */
+  constructor(message: string, public status = 400, public extra: Record<string, unknown> = {}) { super(message) }
 }
 
 const json = (body: unknown, status = 200) =>
@@ -119,9 +120,10 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
   const userId = jwt ? (await db.auth.getUser(jwt)).data.user?.id ?? null : null
 
   // Print API downloads the files itself, usually within minutes; a week leaves room for retries.
-  const files = await Promise.all(lines.map(async (l) => {
+  // A file can be gone when the print sat in a cart longer than cleanup-print-files keeps it.
+  const files = await Promise.all(lines.map(async (l, line) => {
     const { data, error } = await db.storage.from('print-files').createSignedUrl(l.printFile, 7 * 24 * 3600)
-    if (error || !data) throw new BadRequest('Print file not found; add the print to the cart again')
+    if (error || !data) throw new BadRequest('print-file-missing', 400, { line })
     return data.signedUrl
   }))
 
@@ -194,7 +196,7 @@ Deno.serve(async (req) => {
       default: throw new BadRequest('Unknown action')
     }
   } catch (e) {
-    if (e instanceof BadRequest) return json({ error: e.message }, e.status)
+    if (e instanceof BadRequest) return json({ ...e.extra, error: e.message }, e.status)
     console.error(e)
     // Print API's 4xx usually means bad input (an address it rejects, an unknown product)
     if (e instanceof PrintApiError && e.status >= 400 && e.status < 500) return json({ error: 'Rejected by the print service' }, 422)

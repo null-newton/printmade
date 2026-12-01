@@ -25,6 +25,7 @@ const STR = {
     empty: 'Your cart is empty.', required: 'Please fill in the highlighted fields.', badEmail: 'Enter a valid email address.', badPostCode: 'Enter a valid postal code.',
     agree: 'Please accept the terms to continue.', failed: 'Your order could not be created. Nothing was charged; please try again.',
     pricesChanged: 'Our prices have just changed, so we stopped this order. Nothing was charged; please contact us or try again later.',
+    fileMissing: (name: string) => `The print file for “${name}” has expired. Open it from your cart with “Edit design”, add it to the cart again and remove the old one. Nothing was charged.`,
     mock: 'Test mode: no real order or payment is made.',
   },
   nl: {
@@ -38,6 +39,7 @@ const STR = {
     empty: 'Je winkelmand is leeg.', required: 'Vul de gemarkeerde velden in.', badEmail: 'Vul een geldig e-mailadres in.', badPostCode: 'Vul een geldige postcode in.',
     agree: 'Ga akkoord met de voorwaarden om verder te gaan.', failed: 'Je bestelling kon niet aangemaakt worden. Er is niets afgeschreven; probeer het opnieuw.',
     pricesChanged: 'Onze prijzen zijn net gewijzigd, dus we hebben deze bestelling gestopt. Er is niets afgeschreven; neem contact met ons op of probeer het later opnieuw.',
+    fileMissing: (name: string) => `Het printbestand van “${name}” is verlopen. Open het vanuit je winkelmand met “Ontwerp aanpassen”, voeg het opnieuw toe en verwijder het oude. Er is niets afgeschreven.`,
     mock: 'Testmodus: er wordt geen echte bestelling of betaling gedaan.',
   },
 }
@@ -148,7 +150,10 @@ export function CheckoutPage() {
       window.location.assign(paymentUrl)
     } catch (err) {
       console.error('createOrder failed', err)
-      setMessage(err instanceof ShopError && err.message === 'prices-changed' ? t.pricesChanged : t.failed)
+      const missing = err instanceof ShopError && err.message === 'print-file-missing' ? items[Number(err.data.line)] : undefined
+      setMessage(err instanceof ShopError && err.message === 'prices-changed' ? t.pricesChanged
+        : missing ? t.fileMissing(missing.label || posterType(missing.posterId)?.name[lang] || sizeLabel(missing.size))
+        : t.failed)
       setBusy(false)
     }
   }

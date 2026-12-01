@@ -127,10 +127,14 @@ export function mockSettlePayment(id: string, paid: boolean): string | null {
 
 /* ---------------- Supabase Edge Function ---------------- */
 
-/** An error the `shop` function answered with; `message` is its `error` field (e.g. 'prices-changed'). */
+/**
+ * An error the `shop` function answered with: `message` is its `error` field (e.g.
+ * 'prices-changed', or 'print-file-missing' with the cart `line` in `data`).
+ */
 export class ShopError extends Error {
   status: number
-  constructor(message: string, status: number) { super(message); this.status = status }
+  data: Record<string, unknown>
+  constructor(message: string, status: number, data: Record<string, unknown> = {}) { super(message); this.status = status; this.data = data }
 }
 
 async function call<T>(action: string, body: object): Promise<T> {
@@ -139,8 +143,8 @@ async function call<T>(action: string, body: object): Promise<T> {
     // on a non-2xx answer supabase-js only says so; the function's own message is in the response
     if (error instanceof FunctionsHttpError) {
       const res = error.context as Response
-      const payload = await res.json().catch(() => null) as { error?: unknown } | null
-      if (typeof payload?.error === 'string') throw new ShopError(payload.error, res.status)
+      const payload = await res.json().catch(() => null) as ({ error?: unknown } & Record<string, unknown>) | null
+      if (typeof payload?.error === 'string') throw new ShopError(payload.error, res.status, payload)
     }
     throw error
   }
