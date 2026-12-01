@@ -161,13 +161,13 @@ Logged-in users' designs are saved in Printmade's own Supabase project (see
 
 ## Ordering prints (shop)
 
-Every poster can be ordered as a printed art print or framed print, produced and shipped by
+Every poster can be ordered as an art print, a framed print or a textile poster, produced and shipped by
 [Print API](https://www.printapi.nl) with its payment links ("Betaal-links"). The code is in `src/shop/`.
 
 The customer flow:
 
-1. **Studio → "Order print"** (`shop/ui.tsx`, `OrderPrint`): bare or framed (black, white, oak; the
-   preview frame follows), size, quantity. Adding renders the print-ready vector PDF
+1. **Studio → "Order print"** (`shop/ui.tsx`, `OrderPrint`): product (art print, framed, textile),
+   size, quantity. Adding renders the print-ready vector PDF
    (`renderPrintPdf`), uploads it and puts the design in the cart.
 2. **Cart** (`#/cart`): quantities, edit/remove, shipping estimate per country.
 3. **Checkout** (`#/checkout`): email, shipping and billing address, terms. Creates the order and
@@ -177,14 +177,16 @@ The customer flow:
 5. **Your orders** (`#/orders`): orders placed from this browser.
 
 Products, sizes and prices are in `shop/catalog.ts`; prices must match the sale prices set in the
-Print API portal ("Betaalscherm"). Sizes not in `PRINT_SIZES` stay download-only.
+Print API portal ("Betaalscherm"). Sizes no product is sold in stay download-only.
 
 The server side is one interface (`ShopApi` in `shop/api.ts`). With `VITE_SHOP_BACKEND=mock` (the
 default) a mock stands in, including a test payment page at `#/pay/<id>`. With `supabase`, print
 PDFs go to the `print-files` bucket and the `shop` Edge Function (actions `quote`, `create-order`,
-`get-order`) talks to Print API; see "Print shop setup" below. Prints are Print API posters in A4,
-A3, A2 and 50 × 70 cm (`PRINT_SPECS` in `shop/catalog.ts`: product id, paper option and bleed);
-square and inch sizes stay download-only.
+`get-order`) talks to Print API; see "Print shop setup" below. `SPECS` in `shop/catalog.ts` maps
+each product and size to a Print API product id, options, bleed and price: art prints are posters
+in A4, A3, A2 and 50 × 70 cm, framed prints are "Foto in lijst" in 30 × 40, 40 × 50 and 50 × 70 cm,
+textile posters come in 30 × 30, 40 × 40 and 60 × 60 cm. 50 × 50 cm and the inch sizes stay
+download-only.
 
 ## Terms and privacy
 
@@ -261,11 +263,11 @@ The server side lives in `supabase/functions/` (`shop`, `printapi-webhook`, shar
    `config.jsonc`).
 4. **Print API portal → Applications → Configure:** turn on the payment screen (payment links)
    and set the webhook URL to `https://<project-ref>.supabase.co/functions/v1/printapi-webhook`.
-   Under product offers, set sale prices so that product + options add up to `PRICES` in
+   Under product offers, set sale prices so that product + options add up to the prices in `SPECS` in
    `shop/catalog.ts` (A2 includes the `laminate_gloss` option): `create-order` cancels any
    order whose Print API amount differs from what the customer saw. Do this in the test and
    the live portal.
-5. **Products:** `PRINT_SPECS` in `shop/catalog.ts`. To list what an account offers:
+5. **Products:** `SPECS` in `shop/catalog.ts`. To list what an account offers:
 
    ```sh
    PRINTAPI_CLIENT_ID=… PRINTAPI_CLIENT_SECRET=… node scripts/printapi-products.mjs poster

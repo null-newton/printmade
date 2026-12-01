@@ -35,6 +35,7 @@ export interface Address {
 export interface OrderLine {
   productId: string
   options?: PrintApiOption[]
+  pageCount?: number
   quantity: number
   /** what uploadPrintFile returned */
   printFile: string
@@ -68,7 +69,7 @@ export interface OrderStatus {
 export interface ShopApi {
   uploadPrintFile(file: Blob, name: string): Promise<string>
   /** shipping and handling in euros incl. VAT */
-  quote(country: string, items: { productId: string; options?: PrintApiOption[]; quantity: number }[]): Promise<{ shipping: number }>
+  quote(country: string, items: { productId: string; options?: PrintApiOption[]; pageCount?: number; quantity: number }[]): Promise<{ shipping: number }>
   createOrder(req: CreateOrderRequest): Promise<{ orderId: string; paymentUrl: string }>
   getOrder(id: string): Promise<OrderStatus>
 }
@@ -96,7 +97,7 @@ const mockApi: ShopApi = {
   async quote(country, items) {
     await wait(250)
     const base = ZONES.find(([cs]) => cs.includes(country))?.[1] ?? 19.95
-    const large = items.filter((i) => /a2|50x70/.test(i.productId)).reduce((s, i) => s + i.quantity, 0)
+    const large = items.filter((i) => /a2|50x70|40x50|60x60/.test(i.productId)).reduce((s, i) => s + i.quantity, 0)
     return { shipping: Math.round((base + Math.max(0, large - 1) * 1.5) * 100) / 100 }
   },
   async createOrder(req) {

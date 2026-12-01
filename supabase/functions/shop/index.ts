@@ -44,8 +44,15 @@ function items(v: unknown, withFiles: boolean) {
     if (typeof i?.productId !== 'string' || !PRODUCT.test(i.productId)) throw new BadRequest('Invalid productId')
     if (!Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > MAX_QUANTITY) throw new BadRequest('Invalid quantity')
     if (withFiles && (typeof i.printFile !== 'string' || !PRINT_FILE.test(i.printFile))) throw new BadRequest('Invalid printFile')
-    return { productId: i.productId as string, ...options(i.options), quantity: i.quantity as number, printFile: i.printFile as string }
+    return { productId: i.productId as string, ...options(i.options), ...pageCount(i.pageCount), quantity: i.quantity as number, printFile: i.printFile as string }
   })
+}
+
+/** Pages for products with a variable page count, e.g. framed prints (1–10). */
+function pageCount(v: unknown): { pageCount?: number } {
+  if (v === undefined || v === null) return {}
+  if (!Number.isInteger(v) || (v as number) < 1 || (v as number) > 10) throw new BadRequest('Invalid pageCount')
+  return { pageCount: v as number }
 }
 
 /** Print API product options, e.g. [{ id: 'paper', value: 'uncoated_210' }]. */
@@ -99,7 +106,7 @@ function newOrderId() {
 async function quote(body: Record<string, unknown>) {
   const country = str(body.country, 'country', 2)!.toUpperCase()
   if (!COUNTRY.test(country)) throw new BadRequest('Invalid country')
-  const lines = items(body.items, false).map(({ productId, options, quantity }) => ({ productId, options, quantity }))
+  const lines = items(body.items, false).map(({ productId, options, pageCount, quantity }) => ({ productId, options, pageCount, quantity }))
   const q = await printApi<{ payment: number | string }>('POST', '/shipping/quote', { country, items: lines })
   return { shipping: num(q.payment) }
 }
@@ -131,7 +138,7 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
   const order = await printApi<PrintApiOrder>('POST', '/orders', {
     id,
     email,
-    items: lines.map((l, i) => ({ productId: l.productId, options: l.options, quantity: l.quantity, files: { content: files[i] } })),
+    items: lines.map((l, i) => ({ productId: l.productId, options: l.options, pageCount: l.pageCount, quantity: l.quantity, files: { content: files[i] } })),
     shipping: { address: shipping },
   })
   const { error: insertError } = await db.from('shop_orders').insert({

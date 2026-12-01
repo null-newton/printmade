@@ -1,4 +1,4 @@
-import { isPrintSize, unitPrice, type PrintSize, type ProductKind } from './catalog'
+import { isOrderable, unitPrice, type PrintSize, type ProductKind } from './catalog'
 import { localStore } from './store'
 
 /** One print in the cart: a finished design, frozen at the moment it was added. */
@@ -22,8 +22,8 @@ export interface CartItem {
 
 const cart = localStore<CartItem[]>('cart', [])
 
-// Framed prints and square sizes were dropped: carts from before that lose those lines.
-if (cart.get().some((i) => i.product !== 'poster' || !isPrintSize(i.size))) cart.set((items) => items.filter((i) => i.product === 'poster' && isPrintSize(i.size)))
+// Lines for a product or size that is no longer sold (e.g. the old mock framed prints) are dropped.
+if (cart.get().some((i) => !isOrderable(i.product, i.size))) cart.set((items) => items.filter((i) => isOrderable(i.product, i.size)))
 
 export const useCart = cart.use
 export const getCart = cart.get

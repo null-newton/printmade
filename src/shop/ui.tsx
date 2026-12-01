@@ -3,24 +3,25 @@ import { Check, Frame, Loader2, Minus, Plus, RotateCw, ShoppingBag, Truck } from
 import { AccountMenu, AuthDialog, LanguageSwitch, LegalLinks, TermsDialog } from '../auth/AccountUI'
 import { useAuth } from '../auth/auth-context'
 import { BrandMark } from '../components/BrandMark'
+import { Segmented } from '../components/controls'
 import { useLang, useT } from '../i18n/LanguageContext'
 import { BRAND } from '../lib/brand'
 import { PAPERS } from '../posters/print'
 import { renderPrintPdf } from '../posters/shared/vectorPdf'
 import { shopApi } from './api'
 import { addToCart, itemCount, MAX_QUANTITY, useCart } from './cart'
-import { PRINT_SIZES, formatPrice, isPrintSize, printBleed, productDetail, sizeLabel, unitPrice } from './catalog'
+import { PRODUCT_KINDS, PRODUCTS, formatPrice, isOrderable, printBleed, productDetail, productSizes, sizeLabel, unitPrice, type ProductKind } from './catalog'
 
 const STR = {
   en: {
     cart: 'Cart', order: 'Order print', title: 'Order a print', lead: 'Printed on demand and shipped to your door, usually within 3–5 working days.',
-    product: 'Print', size: 'Size', quantity: 'Quantity', notPrintable: 'This size can’t be printed. Pick one of the sizes below; your design is redrawn to fit.',
+    product: 'Product', size: 'Size', quantity: 'Quantity', notPrintable: 'This product doesn’t come in this size. Pick one of the sizes below; your design is redrawn to fit.',
     add: 'Add to cart', preparing: 'Preparing…', added: 'Added to your cart', viewCart: 'View cart', keep: 'Keep designing', failed: 'The print file could not be prepared. Try again.',
     shipping: 'Plus shipping', quoteFailed: 'Couldn’t load', retry: 'Try again',
   },
   nl: {
     cart: 'Winkelmand', order: 'Print bestellen', title: 'Een print bestellen', lead: 'Op aanvraag gedrukt en bij je thuisbezorgd, meestal binnen 3–5 werkdagen.',
-    product: 'Print', size: 'Formaat', quantity: 'Aantal', notPrintable: 'Dit formaat kunnen we niet drukken. Kies hieronder een formaat; je ontwerp wordt opnieuw getekend.',
+    product: 'Product', size: 'Formaat', quantity: 'Aantal', notPrintable: 'Dit product is er niet in dit formaat. Kies hieronder een formaat; je ontwerp wordt opnieuw getekend.',
     add: 'In winkelmand', preparing: 'Bezig…', added: 'Toegevoegd aan je winkelmand', viewCart: 'Naar winkelmand', keep: 'Verder ontwerpen', failed: 'Het printbestand kon niet gemaakt worden. Probeer opnieuw.',
     shipping: 'Excl. verzending', quoteFailed: 'Kon niet laden', retry: 'Opnieuw proberen',
   },
@@ -67,8 +68,8 @@ export function QuantityStepper({ value, onChange, small }: { value: number; onC
 }
 
 /**
- * The studio's "Order print" button and panel: size and quantity; adding renders the print-ready PDF, uploads it and
- * puts the design in the cart.
+ * The studio's "Order print" button and panel: product (art print, framed, textile), size and quantity; adding
+ * renders the print-ready PDF, uploads it and puts the design in the cart.
  */
 export function OrderPrint({ posterId, label, paper, setPaper, draw, ready, design, pdfTitle }: {
   posterId: string
@@ -86,7 +87,7 @@ export function OrderPrint({ posterId, label, paper, setPaper, draw, ready, desi
   const t = useT(STR)
   const { lang, locale } = useLang()
   const [open, setOpen] = useState(false)
-  const product = 'poster' as const
+  const [product, setProduct] = useState<ProductKind>('poster')
   const [quantity, setQty] = useState(1)
   const [state, setState] = useState<'idle' | 'busy' | 'added' | 'failed'>('idle')
   const inCart = itemCount(useCart())
@@ -99,11 +100,21 @@ export function OrderPrint({ posterId, label, paper, setPaper, draw, ready, desi
     return () => document.removeEventListener('mousedown', close)
   }, [open])
 
-  const printable = isPrintSize(paper)
+  const printable = isOrderable(product, paper)
   const price = printable ? unitPrice(product, paper) : 0
 
+  /** Opening the panel picks a product that comes in the design's size, if the current one doesn't. */
+  const toggle = () => {
+    if (!open && !isOrderable(product, paper)) {
+      const fits = PRODUCT_KINDS.find((k) => isOrderable(k, paper))
+      if (fits) setProduct(fits)
+    }
+    setOpen(!open)
+    if (state !== 'busy') setState('idle')
+  }
+
   const add = async () => {
-    if (!draw || !ready || !isPrintSize(paper)) return
+    if (!draw || !ready || !isOrderable(product, paper)) return
     setState('busy')
     try {
       await new Promise((r) => setTimeout(r, 30))
@@ -111,8 +122,8 @@ export function OrderPrint({ posterId, label, paper, setPaper, draw, ready, desi
       const c = document.createElement('canvas')
       draw(c, 240, (240 * p.h) / p.w)
       const thumb = c.toDataURL('image/jpeg', 0.78)
-      const pdf = await renderPrintPdf({ draw, paper: p, dpi: 300, title: pdfTitle, bleed: printBleed(paper) })
-      const printFile = await shopApi.uploadPrintFile(pdf, `${BRAND.slug}-${posterId}-${paper}.pdf`)
+      const pdf = await renderPrintPdf({ draw, paper: p, dpi: 300, title: pdfTitle, bleed: printBleed(product, paper) })
+      const printFile = await shopApi.uploadPrintFile(pdf, `${BRAND.slug}-${posterId}-${product}-${paper}.pdf`)
       addToCart({ posterId, label, thumb, size: paper, product, quantity, printFile, design: Object.fromEntries(Object.entries(design).filter(([k]) => k !== 'presets' && k !== 'mockup')) })
       setState('added')
       setQty(1)
@@ -124,7 +135,7 @@ export function OrderPrint({ posterId, label, paper, setPaper, draw, ready, desi
 
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => { setOpen(!open); if (state !== 'busy') setState('idle') }} disabled={!draw || !ready} className="btn-ink relative px-3.5 lg:px-5">
+      <button type="button" onClick={toggle} disabled={!draw || !ready} className="btn-ink relative px-3.5 lg:px-5">
         <Frame className="size-4" /><span className="hidden lg:inline">{t.order}</span>
         {/* phones have no cart button in the studio header: show the count here */}
         {inCart > 0 && <span className="absolute -right-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brass px-1 text-[10px] font-bold tabular-nums text-white sm:hidden">{inCart}</span>}
@@ -150,14 +161,20 @@ export function OrderPrint({ posterId, label, paper, setPaper, draw, ready, desi
                 </div>
                 <p className="mt-1.5 text-xs text-muted">{t.lead}</p>
               </div>
-              {printable && <p className="text-xs text-muted">{productDetail(paper, lang)}</p>}
+              <div>
+                <span className="eyebrow">{t.product}</span>
+                <div className="mt-1.5">
+                  <Segmented value={product} onChange={(k) => { setProduct(k); setState('idle') }} options={PRODUCT_KINDS.map((k) => [k, PRODUCTS[k].short[lang]])} />
+                </div>
+              </div>
+              {printable && <p className="text-xs text-muted">{productDetail(product, paper, lang)}</p>}
               {!printable && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{t.notPrintable}</p>}
               <div className="flex items-end gap-3">
                 <label className="block min-w-0 flex-1">
                   <span className="eyebrow">{t.size}</span>
                   <select value={printable ? paper : ''} onChange={(e) => { setPaper(e.target.value); setState('idle') }} className="field mt-1.5">
                     {!printable && <option value="" disabled>{sizeLabel(paper)}</option>}
-                    {PRINT_SIZES.map((s) => <option key={s} value={s}>{sizeLabel(s)} · {formatPrice(unitPrice(product, s), locale)}</option>)}
+                    {productSizes(product).map((s) => <option key={s} value={s}>{sizeLabel(s)} · {formatPrice(unitPrice(product, s), locale)}</option>)}
                   </select>
                 </label>
                 <div className="shrink-0">

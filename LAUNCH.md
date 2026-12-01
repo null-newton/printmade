@@ -69,7 +69,7 @@ Do this in the **live** portal, as you did in the test portal:
 - **Applications → Configure:** turn on the payment screen (payment links).
 - **Webhook URL:** `https://<project-ref>.supabase.co/functions/v1/printapi-webhook`
 - **Product offers:** set sale prices so that each product plus its options adds up to the
-  prices on the site (`PRICES` in `src/shop/catalog.ts`):
+  prices on the site (`SPECS` in `src/shop/catalog.ts`):
 
   | Size | Product + options | Customer pays |
   | --- | --- | --- |
@@ -77,6 +77,12 @@ Do this in the **live** portal, as you did in the test portal:
   | A3 | `poster_a3_sta`, paper `uncoated_210` | €24.95 |
   | A2 | `poster_a2_sta`, finish `laminate_gloss` | €34.95 |
   | 50 × 70 | `poster_50x70` | €39.95 |
+  | Framed 30 × 40 | `foto_in_lijst_30x40` | €29.99 |
+  | Framed 40 × 50 | `foto_in_lijst_40x50` | €39.99 |
+  | Framed 50 × 70 | `foto_in_lijst_50x70` | €52.99 |
+  | Textile 30 × 30 | `textielposter_30x30_vierkant` | €18.99 |
+  | Textile 40 × 40 | `textielposter_40x40_vierkant` | €23.99 |
+  | Textile 60 × 60 | `textielposter_60x60_vierkant` | €33.99 |
 
   If Print API charges a different amount, the `shop` function cancels the order and the
   customer sees "Our prices have just changed".

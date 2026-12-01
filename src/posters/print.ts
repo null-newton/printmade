@@ -3,7 +3,9 @@ import type { CSSProperties } from 'react'
 /** Paper sizes every poster type can be exported at (millimetres). */
 export const PAPERS: Record<string, { label: string; w: number; h: number }> = {
   a4: { label: 'A4 · 21 × 29.7 cm', w: 210, h: 297 },
+  '30x40': { label: '30 × 40 cm', w: 300, h: 400 },
   a3: { label: 'A3 · 29.7 × 42 cm', w: 297, h: 420 },
+  '40x50': { label: '40 × 50 cm', w: 400, h: 500 },
   a2: { label: 'A2 · 42 × 59.4 cm', w: 420, h: 594 },
   '50x70': { label: '50 × 70 cm', w: 500, h: 700 },
   letter: { label: 'US Letter · 8.5 × 11 in', w: 215.9, h: 279.4 },
@@ -11,7 +13,9 @@ export const PAPERS: Record<string, { label: string; w: number; h: number }> = {
   '12x16': { label: '12 × 16 in', w: 304.8, h: 406.4 },
   '18x24': { label: '18 × 24 in', w: 457.2, h: 609.6 },
   sq30: { label: '30 × 30 cm', w: 300, h: 300 },
+  sq40: { label: '40 × 40 cm', w: 400, h: 400 },
   sq50: { label: '50 × 50 cm', w: 500, h: 500 },
+  sq60: { label: '60 × 60 cm', w: 600, h: 600 },
 }
 
 /** Frame drawn around the preview on the stage (not part of the exported file). */
