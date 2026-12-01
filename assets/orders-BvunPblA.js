@@ -1,0 +1,1 @@
+import{D as e}from"./index-C_GWNx31.js";var t=e(`orders`,[]),n=30,r=t.use,i=e=>t.get().find(t=>t.id===e);function a(e){t.set(t=>[e,...t.filter(t=>t.id!==e.id)].slice(0,n))}function o(e,n,r){t.set(t=>t.map(t=>t.id===e?{...t,lastStatus:{checkout:n,status:r}}:t))}export{r as i,a as n,o as r,i as t};

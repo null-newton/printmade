@@ -1,0 +1,1 @@
+function e(e){let[t,...n]=e.split(`,`).map(e=>e.trim());return[t??``,n.join(`, `)]}var t=e=>`${Math.round(e).toLocaleString(`en`).replace(/,/g,` `)} m`;export{e as n,t};
