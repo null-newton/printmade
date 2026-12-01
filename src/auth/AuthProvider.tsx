@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { PRIVACY_VERSION, TERMS_VERSION, isSupabaseConfigured, supabase } from '../lib/supabase'
+import { PRIVACY_VERSION, TERMS_VERSION } from '../legal/content'
+import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import { AuthContext, type AccountAccess } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -36,10 +37,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const resolved = accessState?.userId === session?.user.id ? accessState : null
   const access = resolved?.access ?? null
   const canSave = Boolean(session && access && !access.suspended && access.terms_accepted)
-  const canUseApp = (appId: string) => {
-    const rule = access?.apps.find((a) => a.app_id === appId)
-    return canSave && (rule ? rule.allowed : true)
-  }
 
   return (
     <AuthContext.Provider value={{
@@ -48,7 +45,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       access,
       accessError: resolved?.error ?? null,
       canSave,
-      canUseApp,
       needsTerms: Boolean(session && access && !access.terms_accepted),
       refreshAccess,
       signIn: async (email, password) => {
@@ -71,6 +67,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: error?.message ?? null }
       },
       signOut: async () => { await supabase.auth.signOut() },
+      exportData: async () => {
+        const { data, error } = await supabase.rpc('export_own_data')
+        return { data, error: error?.message ?? null }
+      },
+      deleteAccount: async (password) => {
+        const email = session?.user.email
+        if (!email) return { error: 'Not logged in.' }
+        // delete_own_account requires a password login from the last five minutes.
+        const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
+        if (authError) return { error: authError.message }
+        const { error } = await supabase.rpc('delete_own_account', { p_confirmation: 'DELETE' })
+        if (error) return { error: error.message }
+        await supabase.auth.signOut({ scope: 'local' })
+        return { error: null }
+      },
     }}>
       {children}
     </AuthContext.Provider>

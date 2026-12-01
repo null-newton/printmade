@@ -16,14 +16,13 @@ function readLocal<T>(id: string): Partial<T> {
 }
 
 /**
- * Settings object that lives in the shared `utility_configs` table (same row
- * as Toolbox's tool) for logged-in users, and in localStorage for guests.
+ * Settings object that lives in the `poster_settings` table (one row per poster
+ * type) for logged-in users, and in localStorage for guests.
  * When a guest logs in to an account without saved settings, their current
  * design is kept and becomes the account's on the next change.
  */
 export function useCloudConfig<T extends Record<string, unknown>>(appId: string, defaults: T, debounceMs = 800) {
-  const { user, loading: authLoading, canUseApp } = useAuth()
-  const canSave = canUseApp(appId)
+  const { user, loading: authLoading, canSave } = useAuth()
   const defaultsRef = useRef(defaults)
   const [sample] = useState(isSample)
   const [config, setState] = useState<T>(() => (sample ? defaults : { ...defaults, ...readLocal<T>(appId) }))
@@ -40,7 +39,7 @@ export function useCloudConfig<T extends Record<string, unknown>>(appId: string,
     if (!user) { setState({ ...defaultsRef.current, ...readLocal<T>(appId) }); setLoading(false); return }
     let cancelled = false
     setLoading(true)
-    supabase.from('utility_configs').select('config').eq('utility_id', appId).maybeSingle().then(({ data, error: e }) => {
+    supabase.from('poster_settings').select('config').eq('poster_id', appId).maybeSingle().then(({ data, error: e }) => {
       if (cancelled) return
       if (e) setError(e.message)
       else if (data?.config) setState({ ...defaultsRef.current, ...(data.config as Partial<T>) })
@@ -58,7 +57,7 @@ export function useCloudConfig<T extends Record<string, unknown>>(appId: string,
     }
     if (!allowed) return
     setSaving(true)
-    const { error: e } = await supabase.from('utility_configs').upsert({ user_id: userId, utility_id: appId, config: next }, { onConflict: 'user_id,utility_id' })
+    const { error: e } = await supabase.from('poster_settings').upsert({ user_id: userId, poster_id: appId, config: next }, { onConflict: 'user_id,poster_id' })
     setError(e?.message ?? null)
     setSaving(false)
   }, [appId, sample])

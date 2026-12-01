@@ -1,17 +1,18 @@
 /**
  * Printmade's own Terms of Sale & Use and Privacy Policy, in English and Dutch.
  *
- * These cover the website and the print shop. Accounts are shared with Toolbox, so
- * the account itself stays under Toolbox's account terms (what sign-ups accept and
- * record as TERMS_VERSION / PRIVACY_VERSION in src/lib/supabase.ts).
+ * These cover the website, accounts and the print shop. Sign-ups and the terms dialog
+ * record acceptance of TERMS_VERSION / PRIVACY_VERSION. When you change either document,
+ * bump its version here AND in private.current_legal in Supabase (new migration in
+ * supabase/migrations/): until both match, nobody can accept the terms and saving stops.
  *
  * TODO before taking real orders: fill in BUSINESS.operator, BUSINESS.address and BUSINESS.enterpriseNumber
  * (and VAT number if registered) — EU law requires them on a webshop.
  */
 
-export const LEGAL_DATE = '2026-11-29'
-export const SHOP_TERMS_VERSION = '2026-11-29'
-export const SHOP_PRIVACY_VERSION = '2026-11-29'
+export const LEGAL_DATE = '2026-12-01'
+export const TERMS_VERSION = '2026-12-01'
+export const PRIVACY_VERSION = '2026-12-01'
 
 export const BUSINESS = {
   /** TODO: your own name (sole trader) or the company name — required before taking real orders */
@@ -35,7 +36,12 @@ export const TERMS: { en: Doc; nl: Doc } = {
     sections: [
       { title: 'Who we are', paragraphs: [
         `Printmade (this website) is run by ${B.operator}, ${B.address}, enterprise number ${B.enterpriseNumber}. You can reach us at ${B.email}.`,
-        'These terms cover using the product designer and buying printed products. How we handle personal data is described in our Privacy Policy. Printmade accounts are shared with Toolbox; the account itself (signing up, logging in, saved settings) is governed by the Toolbox account terms you accepted when you created it.',
+        'These terms cover using the product designer and buying printed products. How we handle personal data is described in our Privacy Policy.',
+      ] },
+      { title: 'Accounts', paragraphs: [
+        'You do not need an account to design or order. An account lets you keep your designs and open them on other devices. Accounts are for adults aged 18 and over.',
+        'Keep your password to yourself; you are responsible for what happens under your account. We may suspend an account that is used to break these terms. A suspended account can still export and delete its data.',
+        'You can export your data or delete your account at any time from the account menu. Deleting removes your login and saved designs for good; orders you placed are kept as described in the Privacy Policy.',
       ] },
       { title: 'Designing products', paragraphs: [
         'You can design products in your browser without an account. Previews carry a watermark; the printed product does not.',
@@ -87,7 +93,12 @@ export const TERMS: { en: Doc; nl: Doc } = {
     sections: [
       { title: 'Wie we zijn', paragraphs: [
         `Printmade (deze website) wordt uitgebaat door ${B.operator}, ${B.address}, ondernemingsnummer ${B.enterpriseNumber}. Je bereikt ons via ${B.email}.`,
-        'Deze voorwaarden gaan over het gebruik van de productontwerper en het kopen van gedrukte producten. Hoe we met persoonsgegevens omgaan, lees je in ons Privacybeleid. Printmade-accounts worden gedeeld met Toolbox; voor het account zelf (registreren, aanmelden, bewaarde instellingen) gelden de Toolbox-accountvoorwaarden die je aanvaardde toen je het aanmaakte.',
+        'Deze voorwaarden gaan over het gebruik van de productontwerper en het kopen van gedrukte producten. Hoe we met persoonsgegevens omgaan, lees je in ons Privacybeleid.',
+      ] },
+      { title: 'Accounts', paragraphs: [
+        'Je hebt geen account nodig om te ontwerpen of te bestellen. Met een account bewaar je je ontwerpen en open je ze op andere toestellen. Accounts zijn voor personen van 18 jaar en ouder.',
+        'Houd je wachtwoord voor jezelf; je bent verantwoordelijk voor wat er met je account gebeurt. We kunnen een account schorsen dat gebruikt wordt om deze voorwaarden te overtreden. Met een geschorst account kun je je gegevens nog exporteren en verwijderen.',
+        'Je kunt je gegevens op elk moment exporteren of je account verwijderen via het accountmenu. Verwijderen wist je aanmelding en bewaarde ontwerpen definitief; bestellingen blijven bewaard zoals beschreven in het Privacybeleid.',
       ] },
       { title: 'Producten ontwerpen', paragraphs: [
         'Je kunt producten ontwerpen in je browser zonder account. Voorbeelden hebben een watermerk; het gedrukte product niet.',
@@ -142,11 +153,10 @@ export const PRIVACY: { en: Doc; nl: Doc } = {
     sections: [
       { title: 'Who is responsible', paragraphs: [
         `${B.operator} (${B.address}, enterprise number ${B.enterpriseNumber}) is the controller of the personal data processed through Printmade. Questions and requests: ${B.email}.`,
-        'Printmade accounts are shared with Toolbox, run by the same operator. The Toolbox privacy policy also covers your account data (email, login, saved settings) and how to export or delete it.',
       ] },
       { title: 'What we use and why', paragraphs: [
         'Designing: what you type or choose for a product (places, dates, names, words, styles) is processed in your browser to draw it. Audio you use for a sound wave is decoded in your browser; only a list of loudness values is kept, never the sound. GPX routes are thinned in your browser and kept with your design.',
-        'Saved designs: without an account your designs stay in this browser. With an account they are saved to your account so you can open them on other devices.',
+        'Account and saved designs: without an account your designs stay in this browser. If you create an account we store your email address, a securely hashed password, when you signed up and last logged in, which version of these documents you accepted, and your saved designs, so you can open them on other devices.',
         'Orders: to make and deliver your print we use your name, shipping (and billing) address, email address, the order contents, the print file made from your design and your payment status. We use your email for order confirmations, shipping updates and questions about your order — not for newsletters unless you separately ask for them.',
         'Technical data: like any website, our hosting and the services below receive your IP address and browser details when your browser contacts them.',
       ] },
@@ -172,7 +182,7 @@ export const PRIVACY: { en: Doc; nl: Doc } = {
         'These are needed for features you use, so no cookie banner is needed. You can remove them at any time by clearing this site’s data in your browser.',
       ] },
       { title: 'Your rights', paragraphs: [
-        `You can ask to see, correct, delete or receive a copy of your personal data, to restrict its use, or object to processing based on legitimate interest. Email ${B.email}. We reply within one month. We may ask you to confirm your identity, but never ask for your password.`,
+        `You can ask to see, correct, delete or receive a copy of your personal data, to restrict its use, or object to processing based on legitimate interest. With an account you can download a copy of your data and delete your account yourself from the account menu. For anything else, email ${B.email}. We reply within one month. We may ask you to confirm your identity, but never ask for your password.`,
         'We cannot delete order records we must keep by law before the retention period ends, but we will only keep them for that purpose.',
         'You can complain to the Belgian Data Protection Authority (dataprotectionauthority.be) or the authority in your own country.',
       ] },
@@ -187,11 +197,10 @@ export const PRIVACY: { en: Doc; nl: Doc } = {
     sections: [
       { title: 'Wie is verantwoordelijk', paragraphs: [
         `${B.operator} (${B.address}, ondernemingsnummer ${B.enterpriseNumber}) is de verwerkingsverantwoordelijke voor de persoonsgegevens die via Printmade verwerkt worden. Vragen en verzoeken: ${B.email}.`,
-        'Printmade-accounts worden gedeeld met Toolbox, van dezelfde uitbater. Het privacybeleid van Toolbox geldt ook voor je accountgegevens (e-mail, aanmelden, bewaarde instellingen) en legt uit hoe je ze exporteert of verwijdert.',
       ] },
       { title: 'Wat we gebruiken en waarom', paragraphs: [
         'Ontwerpen: wat je voor een product typt of kiest (plaatsen, data, namen, woorden, stijlen) wordt in je browser verwerkt om hem te tekenen. Audio voor een geluidsgolf wordt in je browser gedecodeerd; alleen een lijst met luidheidswaarden wordt bewaard, nooit het geluid. GPX-routes worden in je browser vereenvoudigd en bij je ontwerp bewaard.',
-        'Bewaarde ontwerpen: zonder account blijven je ontwerpen in deze browser. Met een account worden ze in je account bewaard, zodat je ze op andere toestellen kunt openen.',
+        'Account en bewaarde ontwerpen: zonder account blijven je ontwerpen in deze browser. Maak je een account, dan bewaren we je e-mailadres, een veilig gehasht wachtwoord, wanneer je je registreerde en laatst aanmeldde, welke versie van deze documenten je aanvaardde, en je bewaarde ontwerpen, zodat je ze op andere toestellen kunt openen.',
         'Bestellingen: om je print te maken en te leveren gebruiken we je naam, verzend- (en factuur)adres, e-mailadres, de inhoud van je bestelling, het printbestand van je ontwerp en de status van je betaling. Je e-mailadres gebruiken we voor orderbevestigingen, verzendinformatie en vragen over je bestelling — niet voor nieuwsbrieven, tenzij je daar apart om vraagt.',
         'Technische gegevens: zoals bij elke website ontvangen onze hosting en de diensten hieronder je IP-adres en browsergegevens wanneer je browser ze contacteert.',
       ] },
@@ -217,7 +226,7 @@ export const PRIVACY: { en: Doc; nl: Doc } = {
         'Die zijn nodig voor functies die je gebruikt, dus een cookiebanner is niet nodig. Je kunt ze altijd verwijderen door de sitegegevens van deze site in je browser te wissen.',
       ] },
       { title: 'Je rechten', paragraphs: [
-        `Je kunt vragen om je persoonsgegevens in te zien, te verbeteren, te verwijderen of een kopie te krijgen, om het gebruik te beperken, of bezwaar maken tegen verwerking op basis van gerechtvaardigd belang. Mail ${B.email}. We antwoorden binnen een maand. We kunnen je vragen je identiteit te bevestigen, maar vragen nooit je wachtwoord.`,
+        `Je kunt vragen om je persoonsgegevens in te zien, te verbeteren, te verwijderen of een kopie te krijgen, om het gebruik te beperken, of bezwaar maken tegen verwerking op basis van gerechtvaardigd belang. Met een account kun je zelf een kopie van je gegevens downloaden en je account verwijderen via het accountmenu. Voor al het andere mail je ${B.email}. We antwoorden binnen een maand. We kunnen je vragen je identiteit te bevestigen, maar vragen nooit je wachtwoord.`,
         'Bestelgegevens die we wettelijk moeten bewaren, kunnen we niet vóór het einde van de bewaartermijn verwijderen, maar we gebruiken ze dan alleen nog voor dat doel.',
         'Je kunt klacht indienen bij de Gegevensbeschermingsautoriteit (gegevensbeschermingsautoriteit.be) of bij de toezichthouder in je eigen land.',
       ] },

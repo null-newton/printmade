@@ -16,7 +16,7 @@ import { AutoText, Field, Section, Segmented, Slider, Switch } from '../../compo
 import { FONTS, THEMES, loadPosterFonts, renderPoster, type MapOptions, type Palette, type SkyData } from './render'
 import { allTimeZones, dms, wallNow, zonedToUtc } from './time'
 
-/** Settings for this poster type are stored under this utility_id (shared with Toolbox's Star Map). */
+/** Settings for this poster type are saved under this poster_id. */
 const APP_ID = 'star-map'
 
 const STR = {

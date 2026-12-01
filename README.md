@@ -156,9 +156,8 @@ and Dutch. To remake them after changing a poster, open the poster with `?sample
 the preview has no watermark. Save the preview canvas at 520 px wide as JPEG (the tab must be in
 front: the preview draws on animation frames).
 
-Printmade shares Toolbox's Supabase project: the same login, terms
-acceptance, access rules and saved settings. A star map design saved here
-also appears in Toolbox's Star Map tool, and vice versa.
+Logged-in users' designs are saved in Printmade's own Supabase project (see
+"Supabase setup" below); guests' designs stay in the browser.
 
 ## Ordering prints (shop)
 
@@ -189,36 +188,54 @@ product ids in `printApiProductId`.
 ## Terms and privacy
 
 Printmade has its own Terms of Sale & Use (`#/terms`) and Privacy Policy (`#/privacy`), in English
-and Dutch, in `src/legal/content.ts`. They cover the site and the print shop (Belgian consumer law:
-no right of withdrawal for personalised goods, two-year legal guarantee). Footers and checkout link
-to them. Sign-up and the terms dialog still link to Toolbox's account terms, because that is what
-the shared account accepts and records. Fill in `BUSINESS.address` and `BUSINESS.enterpriseNumber`
-before taking real orders.
+and Dutch, in `src/legal/content.ts`. They cover the site, accounts and the print shop (Belgian
+consumer law: no right of withdrawal for personalised goods, two-year legal guarantee). Footers,
+sign-up, the terms dialog and checkout link to them. Fill in `BUSINESS.address` and
+`BUSINESS.enterpriseNumber` before taking real orders.
+
+Sign-ups and the terms dialog record acceptance of `TERMS_VERSION` / `PRIVACY_VERSION` from
+`content.ts`. When either document changes, bump its version there **and** in the database, in a
+new migration:
+
+```sql
+update private.current_legal set terms_version = '…', privacy_version = '…';
+```
+
+Logged-in users are then asked to accept again before their designs save. Until both sides match,
+nobody can accept, so deploy the site right after the migration.
+
+The account menu has **Download my data** (JSON of everything stored about the account) and
+**Delete account** (asks for the password again, then deletes the login and saved designs).
 
 ## Run it
 
 ```sh
-cp .env.example .env   # same VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY as Toolbox
+cp .env.example .env   # VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY of Printmade's project
 npm install
 npm run dev            # http://localhost:5174
 ```
 
 Without Supabase credentials the studio still works, and designs are kept in the browser.
 
-## Supabase setup (shared with Toolbox)
+## Supabase setup
 
-- **Database:** nothing new. Settings are stored in `utility_configs` under each
-  poster type's `appId`. Each `appId` needs a row in `public.app_rules`; the star
-  map's row comes from Toolbox's `202611270001_star_map.sql` migration, the other
-  posters' rows from `202611270002_printmade_posters.sql`. Until a poster's row exists,
-  logged-in users' settings for it are not saved to their account.
-- **Auth → URL Configuration:** add this site's URL (and `http://localhost:5174`
-  for development) to **Redirect URLs**. Otherwise confirmation emails for sign-ups
-  made here send people back to Toolbox's Site URL.
-- **Terms:** sign-ups record `TERMS_VERSION` / `PRIVACY_VERSION` from
-  [src/lib/supabase.ts](src/lib/supabase.ts). Keep these equal to
-  `toolbox/src/legal/content.ts`. Terms, Privacy and account management (data
-  export, deletion) link to Toolbox (`VITE_ACCOUNT_SITE`).
+Printmade has its own Supabase project; the schema is in `supabase/migrations/`.
+
+1. **Database:** run `supabase/migrations/202612010001_init.sql` once (SQL Editor, or
+   `supabase link --project-ref <ref>` then `supabase db push`). It creates `accounts`,
+   `legal_acceptances`, `poster_settings` (one row per user and poster `appId`, at most
+   256 KB each and 200 per user) and the RPCs the site calls: `account_access`,
+   `accept_current_terms`, `export_own_data`, `delete_own_account`. New poster types need
+   no migration.
+2. **API keys:** Project Settings → API. Put the URL and anon key in `.env` and in the
+   repository's GitHub secrets `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (used by
+   the deploy workflow).
+3. **Auth → URL Configuration:** set **Site URL** to the live site and add it (and
+   `http://localhost:5174` for development) to **Redirect URLs**, so confirmation emails
+   send people back here.
+4. **Auth → Sign In / Providers:** keep email sign-up and **Confirm email** on.
+5. **Suspending an account:** set `suspended = true` on its row in `public.accounts`
+   (Table Editor). It can still read, export and delete its data, but not save.
 
 ## Adding a poster type
 
@@ -229,8 +246,8 @@ Without Supabase credentials the studio still works, and designs are kept in the
    `collection`. It is then reachable at `#/<id>` and listed in that collection's
    header menu. New posters can use `shared/PosterStudio.tsx` (as the map posters
    do) and only supply their steps and a `draw` function.
-3. Pick an `appId` and add a migration in Toolbox inserting it into
-   `public.app_rules` so logged-in users can save.
+3. Pick an `appId` (lowercase letters, digits and dashes): logged-in users' settings are
+   saved under it in `poster_settings`. Never rename it afterwards.
 
 Shared pieces live in `src/components/` (form controls, brand mark),
 `src/auth/` (login, terms, account menu) and `src/hooks/useCloudConfig.ts`

@@ -30,9 +30,9 @@ export const collection = (id: string) => COLLECTIONS.find((c) => c.id === id)
 
 /**
  * Every generated poster type lives in src/posters/<id>/ and is registered
- * here. `appId` is the utility_id its settings are stored under in Supabase
- * (shared with Toolbox where the tool also exists there) and must have a row
- * in public.app_rules so logged-in users can save.
+ * here. `appId` is the poster_id its settings are saved under in Supabase
+ * (public.poster_settings): lowercase letters, digits and dashes, at most 40.
+ * Changing it orphans designs already saved under the old id.
  */
 export interface PosterType {
   id: string

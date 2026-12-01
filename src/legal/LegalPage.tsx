@@ -1,5 +1,5 @@
 import { useLang } from '../i18n/LanguageContext'
-import { BUSINESS, LEGAL_DATE, PRIVACY, SHOP_PRIVACY_VERSION, SHOP_TERMS_VERSION, TERMS } from './content'
+import { BUSINESS, LEGAL_DATE, PRIVACY, PRIVACY_VERSION, TERMS_VERSION, TERMS } from './content'
 import { ShopShell } from '../shop/ui'
 
 const STR = {
@@ -16,7 +16,7 @@ export function LegalPage({ kind }: { kind: 'terms' | 'privacy' }) {
   return (
     <ShopShell narrow>
       <article className="rounded-2xl border border-line bg-card p-6 sm:p-10">
-        <p className="eyebrow">{t.effective} {date} · {t.version} {kind === 'terms' ? SHOP_TERMS_VERSION : SHOP_PRIVACY_VERSION}</p>
+        <p className="eyebrow">{t.effective} {date} · {t.version} {kind === 'terms' ? TERMS_VERSION : PRIVACY_VERSION}</p>
         <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">{doc.title}</h1>
         <p className="mt-3 text-muted">{doc.lead}</p>
 
